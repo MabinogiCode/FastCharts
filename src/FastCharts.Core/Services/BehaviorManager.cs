@@ -9,6 +9,7 @@ namespace FastCharts.Core.Services
     /// </summary>
     public class BehaviorManager : IBehaviorManager
     {
+        /// <inheritdoc />
         public void ConfigureDefaultBehaviors(IList<IBehavior> behaviors)
         {
             if (behaviors.Count > 0)
@@ -25,6 +26,7 @@ namespace FastCharts.Core.Services
             behaviors.Add(new Interaction.Behaviors.PanBehavior());
         }
 
+        /// <inheritdoc />
         public void EnsureBehaviorType<T>(IList<IBehavior> behaviors)
             where T : IBehavior, new()
         {
@@ -36,6 +38,7 @@ namespace FastCharts.Core.Services
             }
         }
 
+        /// <inheritdoc />
         public void RemoveBehaviorType<T>(IList<IBehavior> behaviors)
             where T : IBehavior
         {

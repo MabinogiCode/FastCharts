@@ -9,7 +9,7 @@ namespace FastCharts.Tests
     public class LogarithmicTickerTests
     {
         [Fact]
-        public void LogarithmicTicker_GetTicks_Base10_ReturnsExpectedTicks()
+        public void LogarithmicTickerGetTicksBase10ReturnsExpectedTicks()
         {
             // Arrange
             var ticker = new LogarithmicTicker(10.0);
@@ -27,7 +27,7 @@ namespace FastCharts.Tests
         }
 
         [Fact]
-        public void LogarithmicTicker_GetMinorTicks_Base10_ReturnsSubdivisions()
+        public void LogarithmicTickerGetMinorTicksBase10ReturnsSubdivisions()
         {
             // Arrange
             var ticker = new LogarithmicTicker(10.0);
@@ -47,7 +47,7 @@ namespace FastCharts.Tests
         }
 
         [Fact]
-        public void LogarithmicTicker_GetTicks_WithNegativeRange_ReturnsEmpty()
+        public void LogarithmicTickerGetTicksWithNegativeRangeReturnsEmpty()
         {
             // Arrange
             var ticker = new LogarithmicTicker(10.0);
@@ -64,7 +64,7 @@ namespace FastCharts.Tests
         [InlineData(0.0)]
         [InlineData(-1.0)]
         [InlineData(double.NaN)]
-        public void LogarithmicTicker_Constructor_WithInvalidBase_ThrowsArgumentException(double invalidBase)
+        public void LogarithmicTickerConstructorWithInvalidBaseThrowsArgumentException(double invalidBase)
         {
             // Act & Assert
             Assert.Throws<ArgumentException>(() => new LogarithmicTicker(invalidBase));

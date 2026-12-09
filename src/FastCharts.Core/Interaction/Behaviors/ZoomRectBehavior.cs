@@ -4,10 +4,14 @@ using FastCharts.Core.Primitives;
 
 namespace FastCharts.Core.Interaction.Behaviors;
 
+/// <summary>
+/// Zooms to a rectangle drawn with Shift + left-button drag.
+/// </summary>
 public sealed class ZoomRectBehavior : IBehavior
 {
     private bool _dragging;
     private PointD _start;
+    /// <inheritdoc />
     public bool OnEvent(ChartModel model, InteractionEvent ev)
     {
         model.InteractionState ??= new InteractionState();

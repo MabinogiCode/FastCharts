@@ -6,8 +6,8 @@
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
     <EnablePackageValidation>true</EnablePackageValidation>
-    <!-- Temporarily disable missing XML documentation warnings for NuGet release -->
-    <NoWarn>$(NoWarn);S3267;SA1503;IDE0011;CS1591</NoWarn>
+    <!-- S3267 (LINQ-ify loops) suppressed on purpose: no LINQ in hot paths -->
+    <NoWarn>$(NoWarn);S3267</NoWarn>
     <!-- Enforce style analyzers as errors -->
     <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
     
@@ -50,15 +50,15 @@
   
   <ItemGroup>
     <!-- ReactiveUI for MVVM support -->
-    <PackageReference Include="ReactiveUI" Version="22.3.1" />
-    <PackageReference Include="System.Reactive" Version="6.*" />
+    <PackageReference Include="ReactiveUI" />
+    <PackageReference Include="System.Reactive" />
     <!-- StyleCop Analyzers for strict SA1124, SA1503, SA1520 enforcement -->
-    <PackageReference Include="StyleCop.Analyzers" Version="1.1.118" PrivateAssets="all" IncludeAssets="analyzers" />
+    <PackageReference Include="StyleCop.Analyzers" PrivateAssets="all" IncludeAssets="analyzers" />
     <!-- SonarAnalyzer for strict S1244 floating point equality enforcement -->
-    <PackageReference Include="SonarAnalyzer.CSharp" Version="10.16.1.129956" PrivateAssets="all" IncludeAssets="analyzers" />
+    <PackageReference Include="SonarAnalyzer.CSharp" PrivateAssets="all" IncludeAssets="analyzers" />
     
     <!-- Source Link for debugging -->
-    <PackageReference Include="Microsoft.SourceLink.GitHub" Version="8.0.0" PrivateAssets="All"/>
+    <PackageReference Include="Microsoft.SourceLink.GitHub" PrivateAssets="All"/>
   </ItemGroup>
   
   <ItemGroup>

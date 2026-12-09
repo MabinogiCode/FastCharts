@@ -45,7 +45,10 @@ namespace FastCharts.Core.Performance
 
         public double Average()
         {
-            if (_size == 0 || typeof(T) != typeof(double)) return 0.0;
+            if (_size == 0 || typeof(T) != typeof(double))
+            {
+                return 0.0;
+            }
 
             double sum = 0;
             for (var i = 0; i < _size; i++)
@@ -59,14 +62,20 @@ namespace FastCharts.Core.Performance
 
         public double Maximum()
         {
-            if (_size == 0 || typeof(T) != typeof(double)) return 0.0;
+            if (_size == 0 || typeof(T) != typeof(double))
+            {
+                return 0.0;
+            }
 
             var max = double.MinValue;
             for (var i = 0; i < _size; i++)
             {
                 var index = (_start + i) % _capacity;
                 var value = Convert.ToDouble(_buffer[index]);
-                if (value > max) max = value;
+                if (value > max)
+                {
+                    max = value;
+                }
             }
 
             return max;

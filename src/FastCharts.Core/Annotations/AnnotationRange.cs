@@ -104,9 +104,13 @@ namespace FastCharts.Core.Annotations
         public LabelPosition LabelPosition { get; set; }
 
         // IAnnotation implementation
+        /// <inheritdoc />
         public string? Title { get; set; }
+        /// <inheritdoc />
         public bool IsVisible { get; set; }
+        /// <inheritdoc />
         public int ZIndex { get; set; }
+        /// <inheritdoc />
         public bool IncludeInAutoFit { get; set; }
 
         /// <summary>
@@ -129,6 +133,9 @@ namespace FastCharts.Core.Annotations
             return value >= _startValue && value <= _endValue;
         }
 
+        /// <summary>
+        /// Returns a short description with the orientation and bounds.
+        /// </summary>
         public override string ToString()
         {
             var orientationStr = Orientation == AnnotationOrientation.Horizontal ? "Horizontal" : "Vertical";

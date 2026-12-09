@@ -5,8 +5,14 @@ using FastCharts.Core.Utilities;
 
 namespace FastCharts.Core.Axes;
 
+/// <summary>
+/// Extension methods for <see cref="IAxis{T}"/>.
+/// </summary>
 public static class AxisExtensions
 {
+    /// <summary>
+    /// Sets the visible range of the axis; ignores null axes and NaN bounds.
+    /// </summary>
     public static void SetVisibleRange(this IAxis<double> axis, double min, double max)
     {
         if (axis == null)

@@ -5,8 +5,12 @@ using FastCharts.Core.Primitives;
 
 namespace FastCharts.Core.Axes.Ticks;
 
+/// <summary>
+/// Ticker that picks a "nice" step (1, 2, 5 times a power of ten) close to the requested spacing.
+/// </summary>
 public sealed class NiceTicker : ITicker<double>
 {
+    /// <inheritdoc />
     public IReadOnlyList<double> GetTicks(FRange range, double approxStep)
     {
         var span = range.Max - range.Min;
@@ -42,6 +46,7 @@ public sealed class NiceTicker : ITicker<double>
         return list;
     }
 
+    /// <inheritdoc />
     public IReadOnlyList<double> GetMinorTicks(FRange range, IReadOnlyList<double> majorTicks)
     {
         var minors = new List<double>();

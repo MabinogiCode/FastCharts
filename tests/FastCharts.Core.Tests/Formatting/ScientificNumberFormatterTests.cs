@@ -11,7 +11,7 @@ namespace FastCharts.Core.Tests.Formatting
     public class ScientificNumberFormatterTests
     {
         [Fact]
-        public void ScientificNumberFormatter_PowersOf10_FormatsNicely()
+        public void ScientificNumberFormatterPowersOf10FormatsNicely()
         {
             // Arrange
             var formatter = new ScientificNumberFormatter();
@@ -26,7 +26,7 @@ namespace FastCharts.Core.Tests.Formatting
         }
 
         [Fact]
-        public void ScientificNumberFormatter_NonPowersOf10_UsesScientificNotation()
+        public void ScientificNumberFormatterNonPowersOf10UsesScientificNotation()
         {
             // Arrange
             var formatter = new ScientificNumberFormatter(2);
@@ -39,7 +39,7 @@ namespace FastCharts.Core.Tests.Formatting
         }
 
         [Fact]
-        public void ScientificNumberFormatter_SpecialValues_HandlesCorrectly()
+        public void ScientificNumberFormatterSpecialValuesHandlesCorrectly()
         {
             // Arrange
             var formatter = new ScientificNumberFormatter();
@@ -51,7 +51,7 @@ namespace FastCharts.Core.Tests.Formatting
         }
 
         [Fact]
-        public void ScientificNumberFormatter_MultiplesOfPowersOf10_FormatsNicely()
+        public void ScientificNumberFormatterMultiplesOfPowersOf10FormatsNicely()
         {
             // Arrange
             var formatter = new ScientificNumberFormatter();

@@ -15,7 +15,7 @@ namespace FastCharts.Core.Tests.Series
     public class StreamingLineSeriesRenderingTests
     {
         [Fact]
-        public void GetRenderData_ThroughBaseReference_ReturnsStreamedPoints()
+        public void GetRenderDataThroughBaseReferenceReturnsStreamedPoints()
         {
             // Renderers hold LineSeries references; streamed points must flow through
             LineSeries series = new StreamingLineSeries(maxPointCount: 100);
@@ -30,7 +30,7 @@ namespace FastCharts.Core.Tests.Series
         }
 
         [Fact]
-        public void Data_ThroughBaseReference_SeesStreamedPoints()
+        public void DataThroughBaseReferenceSeesStreamedPoints()
         {
             LineSeries series = new StreamingLineSeries();
             ((StreamingLineSeries)series).AppendPoints(new[] { new PointD(1, 1), new PointD(2, 2), new PointD(3, 3) });
@@ -40,7 +40,7 @@ namespace FastCharts.Core.Tests.Series
         }
 
         [Fact]
-        public void RangeProvider_ThroughInterface_UsesStreamedPoints()
+        public void RangeProviderThroughInterfaceUsesStreamedPoints()
         {
             var streaming = new StreamingLineSeries();
             streaming.AppendPoints(new[] { new PointD(5, -3), new PointD(15, 7) });
@@ -55,7 +55,7 @@ namespace FastCharts.Core.Tests.Series
         }
 
         [Fact]
-        public void MaxPointCount_TrimsOldestPoints()
+        public void MaxPointCountTrimsOldestPoints()
         {
             var streaming = new StreamingLineSeries(maxPointCount: 5);
             streaming.AppendPoints(Enumerable.Range(0, 10).Select(i => new PointD(i, i)));
@@ -65,7 +65,7 @@ namespace FastCharts.Core.Tests.Series
         }
 
         [Fact]
-        public void PointsRemovedEvent_FiresOnTrim()
+        public void PointsRemovedEventFiresOnTrim()
         {
             var streaming = new StreamingLineSeries(maxPointCount: 3);
             var removed = 0;
@@ -77,7 +77,7 @@ namespace FastCharts.Core.Tests.Series
         }
 
         [Fact]
-        public void NonTimeXValues_DoNotBreakTrimming()
+        public void NonTimeXValuesDoNotBreakTrimming()
         {
             // X values far outside the OADate range must not throw
             var streaming = new StreamingLineSeries(maxPointCount: 10, rollingWindow: TimeSpan.FromMinutes(5));
@@ -89,7 +89,7 @@ namespace FastCharts.Core.Tests.Series
         }
 
         [Fact]
-        public void GetRenderData_LargeStream_IsResampled()
+        public void GetRenderDataLargeStreamIsResampled()
         {
             var streaming = new StreamingLineSeries();
             streaming.AutoResampleThreshold = 500;

@@ -58,6 +58,9 @@ namespace FastCharts.Wpf.Controls
         private bool isPainting;
         private int crossThreadRedrawQueued;
 
+        /// <summary>
+        /// Identifies the <see cref="Model"/> dependency property.
+        /// </summary>
         public static readonly DependencyProperty ModelProperty =
             DependencyProperty.Register(
                 nameof(Model),
@@ -65,6 +68,9 @@ namespace FastCharts.Wpf.Controls
                 typeof(FastChart),
                 new PropertyMetadata(null, OnModelChanged));
 
+        /// <summary>
+        /// Identifies the <see cref="MaxRefreshRate"/> dependency property.
+        /// </summary>
         public static readonly DependencyProperty MaxRefreshRateProperty =
             DependencyProperty.Register(
                 nameof(MaxRefreshRate),
@@ -72,6 +78,9 @@ namespace FastCharts.Wpf.Controls
                 typeof(FastChart),
                 new PropertyMetadata(DefaultRefreshRate, OnMaxRefreshRateChanged, CoerceMaxRefreshRate));
 
+        /// <summary>
+        /// Identifies the <see cref="UseGpu"/> dependency property.
+        /// </summary>
         public static readonly DependencyProperty UseGpuProperty =
             DependencyProperty.Register(
                 nameof(UseGpu),
@@ -86,6 +95,9 @@ namespace FastCharts.Wpf.Controls
                 new FrameworkPropertyMetadata(typeof(FastChart)));
         }
 
+        /// <summary>
+        /// Initializes a new instance of the <see cref="FastChart"/> class.
+        /// </summary>
         public FastChart()
         {
             // Model subscriptions live only while the control is in the visual tree, so a
@@ -103,6 +115,9 @@ namespace FastCharts.Wpf.Controls
             set => SetValue(MaxRefreshRateProperty, value);
         }
 
+        /// <summary>
+        /// Gets or sets the chart model to display. Redraws automatically when the model changes.
+        /// </summary>
         public ChartModel Model
         {
             get => (ChartModel)GetValue(ModelProperty);
@@ -121,6 +136,9 @@ namespace FastCharts.Wpf.Controls
             set => SetValue(UseGpuProperty, value);
         }
 
+        /// <summary>
+        /// Builds the Skia surface (CPU or GPU, see <see cref="UseGpu"/>) inside the template host.
+        /// </summary>
         public override void OnApplyTemplate()
         {
             base.OnApplyTemplate();

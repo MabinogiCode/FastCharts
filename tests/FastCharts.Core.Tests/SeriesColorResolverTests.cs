@@ -27,7 +27,7 @@ public class SeriesColorResolverTests
     }
 
     [Fact]
-    public void ResolveSeriesColor_WithNullPalette_ReturnsPrimaryColor()
+    public void ResolveSeriesColorWithNullPaletteReturnsPrimaryColor()
     {
         // Arrange
         var series = new LineSeries();
@@ -42,7 +42,7 @@ public class SeriesColorResolverTests
     [Theory]
     [InlineData(0)]
     [InlineData(-1)]
-    public void ResolveSeriesColor_WithEmptyOrInvalidPalette_ReturnsPrimaryColor(int paletteSize)
+    public void ResolveSeriesColorWithEmptyOrInvalidPaletteReturnsPrimaryColor(int paletteSize)
     {
         // Arrange
         var series = new LineSeries();
@@ -59,7 +59,7 @@ public class SeriesColorResolverTests
     [InlineData(0, 0)] // First series gets first color
     [InlineData(1, 1)] // Second series gets second color
     [InlineData(2, 2)] // Third series gets third color
-    public void ResolveSeriesColor_WithMultipleSeries_ReturnsCorrectSequentialColor(int seriesIndex, int expectedColorIndex)
+    public void ResolveSeriesColorWithMultipleSeriesReturnsCorrectSequentialColor(int seriesIndex, int expectedColorIndex)
     {
         // Arrange
         var series = CreateMultipleSeries();

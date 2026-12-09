@@ -11,7 +11,7 @@ namespace FastCharts.Core.Tests.Axes.Ticks
     public class CategoryTickerTests
     {
         [Fact]
-        public void CategoryTicker_Constructor_WithCategories_InitializesCorrectly()
+        public void CategoryTickerConstructorWithCategoriesInitializesCorrectly()
         {
             // Arrange
             var categories = new List<string> { "A", "B", "C" };
@@ -24,7 +24,7 @@ namespace FastCharts.Core.Tests.Axes.Ticks
         }
 
         [Fact]
-        public void CategoryTicker_Constructor_WithNull_HandlesGracefully()
+        public void CategoryTickerConstructorWithNullHandlesGracefully()
         {
             // Arrange & Act
             var ticker = new CategoryTicker((List<string>?)null);
@@ -36,7 +36,7 @@ namespace FastCharts.Core.Tests.Axes.Ticks
         }
 
         [Fact]
-        public void CategoryTicker_GetTicks_WithValidRange_ReturnsCorrectTicks()
+        public void CategoryTickerGetTicksWithValidRangeReturnsCorrectTicks()
         {
             // Arrange
             var categories = new List<string> { "Jan", "Feb", "Mar", "Apr", "May" };
@@ -55,7 +55,7 @@ namespace FastCharts.Core.Tests.Axes.Ticks
         }
 
         [Fact]
-        public void CategoryTicker_GetTicks_WithPartialRange_ReturnsVisibleTicks()
+        public void CategoryTickerGetTicksWithPartialRangeReturnsVisibleTicks()
         {
             // Arrange
             var categories = new List<string> { "A", "B", "C", "D", "E" };
@@ -71,7 +71,7 @@ namespace FastCharts.Core.Tests.Axes.Ticks
         }
 
         [Fact]
-        public void CategoryTicker_GetTicks_WithCustomSpacing_ReturnsCorrectPositions()
+        public void CategoryTickerGetTicksWithCustomSpacingReturnsCorrectPositions()
         {
             // Arrange
             var categories = new List<string> { "X", "Y", "Z" };
@@ -88,7 +88,7 @@ namespace FastCharts.Core.Tests.Axes.Ticks
         }
 
         [Fact]
-        public void CategoryTicker_GetTicks_WithEmptyCategories_ReturnsEmpty()
+        public void CategoryTickerGetTicksWithEmptyCategoriesReturnsEmpty()
         {
             // Arrange
             var categories = new List<string>();
@@ -102,7 +102,7 @@ namespace FastCharts.Core.Tests.Axes.Ticks
         }
 
         [Fact]
-        public void CategoryTicker_GetTicks_WithZeroRange_ReturnsEmpty()
+        public void CategoryTickerGetTicksWithZeroRangeReturnsEmpty()
         {
             // Arrange
             var categories = new List<string> { "A", "B", "C" };
@@ -116,7 +116,7 @@ namespace FastCharts.Core.Tests.Axes.Ticks
         }
 
         [Fact]
-        public void CategoryTicker_GetTicks_WithNegativeRange_HandlesCorrectly()
+        public void CategoryTickerGetTicksWithNegativeRangeHandlesCorrectly()
         {
             // Arrange
             var categories = new List<string> { "A", "B", "C" };
@@ -130,7 +130,7 @@ namespace FastCharts.Core.Tests.Axes.Ticks
         }
 
         [Fact]
-        public void CategoryTicker_GetTicks_WithRangeExceedingCategories_ReturnsOnlyValidTicks()
+        public void CategoryTickerGetTicksWithRangeExceedingCategoriesReturnsOnlyValidTicks()
         {
             // Arrange
             var categories = new List<string> { "First", "Second" };
@@ -146,7 +146,7 @@ namespace FastCharts.Core.Tests.Axes.Ticks
         }
 
         [Fact]
-        public void CategoryTicker_GetMinorTicks_ReturnsEmpty()
+        public void CategoryTickerGetMinorTicksReturnsEmpty()
         {
             // Arrange
             var categories = new List<string> { "A", "B", "C" };
@@ -166,7 +166,7 @@ namespace FastCharts.Core.Tests.Axes.Ticks
         [InlineData(1.0)]
         [InlineData(2.0)]
         [InlineData(5.0)]
-        public void CategoryTicker_Constructor_WithDifferentSpacings_HandlesCorrectly(double spacing)
+        public void CategoryTickerConstructorWithDifferentSpacingsHandlesCorrectly(double spacing)
         {
             // Arrange
             var categories = new List<string> { "A", "B" };
@@ -182,7 +182,7 @@ namespace FastCharts.Core.Tests.Axes.Ticks
         }
 
         [Fact]
-        public void CategoryTicker_Constructor_WithZeroSpacing_UsesMinimumSpacing()
+        public void CategoryTickerConstructorWithZeroSpacingUsesMinimumSpacing()
         {
             // Arrange
             var categories = new List<string> { "A", "B" };
@@ -197,7 +197,7 @@ namespace FastCharts.Core.Tests.Axes.Ticks
         }
 
         [Fact]
-        public void CategoryTicker_Constructor_WithNegativeSpacing_UsesMinimumSpacing()
+        public void CategoryTickerConstructorWithNegativeSpacingUsesMinimumSpacing()
         {
             // Arrange
             var categories = new List<string> { "A", "B" };

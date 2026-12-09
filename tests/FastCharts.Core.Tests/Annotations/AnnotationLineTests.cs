@@ -11,7 +11,7 @@ namespace FastCharts.Core.Tests.Annotations
     public class AnnotationLineTests
     {
         [Fact]
-        public void AnnotationLine_Constructor_Horizontal_InitializesCorrectly()
+        public void AnnotationLineConstructorHorizontalInitializesCorrectly()
         {
             // Arrange & Act
             var line = new AnnotationLine(50.0, AnnotationOrientation.Horizontal);
@@ -26,7 +26,7 @@ namespace FastCharts.Core.Tests.Annotations
         }
 
         [Fact]
-        public void AnnotationLine_Constructor_Vertical_InitializesCorrectly()
+        public void AnnotationLineConstructorVerticalInitializesCorrectly()
         {
             // Arrange & Act
             var line = new AnnotationLine(25.5, AnnotationOrientation.Vertical);
@@ -38,7 +38,7 @@ namespace FastCharts.Core.Tests.Annotations
         }
 
         [Fact]
-        public void AnnotationLine_Constructor_Horizontal_WithCustomTitle_UsesProvidedTitle()
+        public void AnnotationLineConstructorHorizontalWithCustomTitleUsesProvidedTitle()
         {
             // Arrange & Act
             var line = new AnnotationLine(100.0, AnnotationOrientation.Horizontal, "Support Level");
@@ -48,7 +48,7 @@ namespace FastCharts.Core.Tests.Annotations
         }
 
         [Fact]
-        public void AnnotationLine_Constructor_Vertical_WithCustomTitle_UsesProvidedTitle()
+        public void AnnotationLineConstructorVerticalWithCustomTitleUsesProvidedTitle()
         {
             // Arrange & Act
             var line = new AnnotationLine(75.0, AnnotationOrientation.Vertical, "Important Date");
@@ -58,7 +58,7 @@ namespace FastCharts.Core.Tests.Annotations
         }
 
         [Fact]
-        public void AnnotationLine_Properties_CanBeModified()
+        public void AnnotationLinePropertiesCanBeModified()
         {
             // Arrange
             var line = new AnnotationLine(0, AnnotationOrientation.Horizontal);
@@ -79,7 +79,7 @@ namespace FastCharts.Core.Tests.Annotations
         }
 
         [Fact]
-        public void AnnotationLine_DefaultTitle_GeneratesCorrectFormat()
+        public void AnnotationLineDefaultTitleGeneratesCorrectFormat()
         {
             // Arrange & Act
             var horizontalLine = new AnnotationLine(42.5, AnnotationOrientation.Horizontal);
@@ -91,7 +91,7 @@ namespace FastCharts.Core.Tests.Annotations
         }
 
         [Fact]
-        public void AnnotationLine_LineStyle_CanBeSet()
+        public void AnnotationLineLineStyleCanBeSet()
         {
             // Arrange
             var line = new AnnotationLine(10, AnnotationOrientation.Horizontal);
@@ -104,7 +104,7 @@ namespace FastCharts.Core.Tests.Annotations
         }
 
         [Fact]
-        public void AnnotationLine_LabelPosition_CanBeSet()
+        public void AnnotationLineLabelPositionCanBeSet()
         {
             // Arrange
             var line = new AnnotationLine(10, AnnotationOrientation.Horizontal);
@@ -117,7 +117,7 @@ namespace FastCharts.Core.Tests.Annotations
         }
 
         [Fact]
-        public void AnnotationLine_ShowLabel_CanBeToggled()
+        public void AnnotationLineShowLabelCanBeToggled()
         {
             // Arrange
             var line = new AnnotationLine(10, AnnotationOrientation.Horizontal);
@@ -130,7 +130,7 @@ namespace FastCharts.Core.Tests.Annotations
         }
 
         [Fact]
-        public void AnnotationLine_DefaultValues_AreSetCorrectly()
+        public void AnnotationLineDefaultValuesAreSetCorrectly()
         {
             // Arrange & Act
             var line = new AnnotationLine(10, AnnotationOrientation.Horizontal);
@@ -146,7 +146,7 @@ namespace FastCharts.Core.Tests.Annotations
         }
 
         [Fact]
-        public void AnnotationLine_Color_HasValidDefault()
+        public void AnnotationLineColorHasValidDefault()
         {
             // Arrange & Act
             var line = new AnnotationLine(10, AnnotationOrientation.Horizontal);
@@ -159,7 +159,7 @@ namespace FastCharts.Core.Tests.Annotations
         }
 
         [Fact]
-        public void AnnotationLine_Constructor_DefaultOrientation_IsHorizontal()
+        public void AnnotationLineConstructorDefaultOrientationIsHorizontal()
         {
             // Arrange & Act - Use constructor with default orientation
             var line = new AnnotationLine(42.0);

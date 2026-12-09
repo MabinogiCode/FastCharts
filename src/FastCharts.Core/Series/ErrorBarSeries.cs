@@ -11,22 +11,38 @@ namespace FastCharts.Core.Series;
 /// </summary>
 public sealed class ErrorBarSeries : SeriesBase, ISeriesRangeProvider
 {
+    /// <summary>
+    /// Gets the error bar points.
+    /// </summary>
     public IList<ErrorBarPoint> Data { get; }
+    /// <summary>
+    /// Gets or sets the width of the end caps in X units, or <c>null</c> for an automatic width.
+    /// </summary>
     public double? CapWidth { get; set; }
+    /// <inheritdoc />
     public override bool IsEmpty => Data == null || Data.Count == 0;
 
+    /// <summary>
+    /// Initializes a new, empty <see cref="ErrorBarSeries"/>.
+    /// </summary>
     public ErrorBarSeries()
     {
         Data = new List<ErrorBarPoint>();
         StrokeThickness = 1.2;
     }
 
+    /// <summary>
+    /// Initializes a new <see cref="ErrorBarSeries"/> with the given points.
+    /// </summary>
     public ErrorBarSeries(IEnumerable<ErrorBarPoint> points)
     {
         Data = new List<ErrorBarPoint>(points);
         StrokeThickness = 1.2;
     }
 
+    /// <summary>
+    /// Returns the cap width: <see cref="CapWidth"/> when set, otherwise a quarter of the smallest X spacing.
+    /// </summary>
     public double GetCapWidth()
     {
         if (CapWidth.HasValue)
@@ -53,6 +69,9 @@ public sealed class ErrorBarSeries : SeriesBase, ISeriesRangeProvider
         return 1.0;
     }
 
+    /// <summary>
+    /// Gets the X extent of the points, including half a cap width on each side.
+    /// </summary>
     public FRange GetXRange()
     {
         if (IsEmpty)
@@ -64,6 +83,9 @@ public sealed class ErrorBarSeries : SeriesBase, ISeriesRangeProvider
         return new FRange(minX - half, maxX + half);
     }
 
+    /// <summary>
+    /// Gets the Y extent of the points including their error bars.
+    /// </summary>
     public FRange GetYRange()
     {
         if (IsEmpty)

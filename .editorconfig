@@ -245,8 +245,10 @@ dotnet_diagnostic.IDE0022.severity = warning
 # Sonar S1244 floating point equality - STRICT MODE (error)
 dotnet_diagnostic.S1244.severity = error
 
-# Custom rule for method naming - NO UNDERSCORES IN METHOD NAMES
-# Note: This is enforced by naming conventions below
+# Custom rule for method naming - NO UNDERSCORES IN METHOD NAMES (tests included)
+# The naming rule below alone does NOT flag underscores (Roslyn's pascal_case tolerates them): CA1707 does.
+dotnet_diagnostic.CA1707.severity = error
+dotnet_code_quality.CA1707.api_surface = all
 dotnet_naming_rule.method_names_no_underscores.severity = error
 dotnet_naming_rule.method_names_no_underscores.symbols = method_symbols
 dotnet_naming_rule.method_names_no_underscores.style = pascal_case_no_underscores

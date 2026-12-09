@@ -10,7 +10,7 @@ namespace FastCharts.Core.Tests.Services
     public class InteractionServiceTests
     {
         [Fact]
-        public void InteractionService_ZoomAt_ValidParameters_UpdatesAxes()
+        public void InteractionServiceZoomAtValidParametersUpdatesAxes()
         {
             // Arrange
             var service = new InteractionService();
@@ -34,7 +34,7 @@ namespace FastCharts.Core.Tests.Services
         [InlineData(1.0, -1.0, 5.0, 5.0)] // Negative zoom factor Y
         [InlineData(1.0, 1.0, double.NaN, 5.0)] // NaN center X
         [InlineData(1.0, 1.0, 5.0, double.NaN)] // NaN center Y
-        public void InteractionService_ZoomAt_InvalidParameters_ThrowsArgumentException(
+        public void InteractionServiceZoomAtInvalidParametersThrowsArgumentException(
             double factorX, double factorY, double centerX, double centerY)
         {
             // Arrange
@@ -48,7 +48,7 @@ namespace FastCharts.Core.Tests.Services
         }
 
         [Fact]
-        public void InteractionService_Pan_ValidParameters_UpdatesAxes()
+        public void InteractionServicePanValidParametersUpdatesAxes()
         {
             // Arrange
             var service = new InteractionService();
@@ -70,7 +70,7 @@ namespace FastCharts.Core.Tests.Services
         [InlineData(0.0, double.NaN)] // NaN delta Y
         [InlineData(double.PositiveInfinity, 0.0)] // Infinite delta X
         [InlineData(0.0, double.NegativeInfinity)] // Infinite delta Y
-        public void InteractionService_Pan_InvalidParameters_ThrowsArgumentException(
+        public void InteractionServicePanInvalidParametersThrowsArgumentException(
             double deltaX, double deltaY)
         {
             // Arrange
@@ -84,7 +84,7 @@ namespace FastCharts.Core.Tests.Services
         }
 
         [Fact]
-        public void InteractionService_ZoomAt_WithSecondaryYAxis_UpdatesBothYAxes()
+        public void InteractionServiceZoomAtWithSecondaryYAxisUpdatesBothYAxes()
         {
             // Arrange
             var service = new InteractionService();
@@ -104,7 +104,7 @@ namespace FastCharts.Core.Tests.Services
         }
 
         [Fact]
-        public void InteractionService_UpdateInteractionState_ExecutesWithoutException()
+        public void InteractionServiceUpdateInteractionStateExecutesWithoutException()
         {
             // Arrange
             var service = new InteractionService();

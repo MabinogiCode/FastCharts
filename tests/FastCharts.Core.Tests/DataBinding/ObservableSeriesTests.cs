@@ -14,7 +14,7 @@ namespace FastCharts.Core.Tests.DataBinding
     public class ObservableSeriesTests
     {
         [Fact]
-        public void ObservableLineSeries_WithItemsSource_ShouldBindData()
+        public void ObservableLineSeriesWithItemsSourceShouldBindData()
         {
             // Arrange
             var data = new ObservableCollection<SensorReading>
@@ -36,7 +36,7 @@ namespace FastCharts.Core.Tests.DataBinding
         }
 
         [Fact]
-        public void ObservableLineSeries_WhenItemAdded_ShouldAutoUpdate()
+        public void ObservableLineSeriesWhenItemAddedShouldAutoUpdate()
         {
             // Arrange
             var data = new ObservableCollection<SensorReading>
@@ -61,7 +61,7 @@ namespace FastCharts.Core.Tests.DataBinding
         }
 
         [Fact]
-        public void ObservableScatterSeries_WithComplexPath_ShouldBindNestedProperties()
+        public void ObservableScatterSeriesWithComplexPathShouldBindNestedProperties()
         {
             // Arrange
             var data = new ObservableCollection<ComplexDataPoint>
@@ -81,7 +81,7 @@ namespace FastCharts.Core.Tests.DataBinding
         }
 
         [Fact]
-        public void ObservableBarSeries_WithCategoryData_ShouldGenerateCorrectBars()
+        public void ObservableBarSeriesWithCategoryDataShouldGenerateCorrectBars()
         {
             // Arrange
             var data = new ObservableCollection<CategoryValue>
@@ -99,7 +99,7 @@ namespace FastCharts.Core.Tests.DataBinding
         }
 
         [Fact]
-        public void PropertyPathResolver_WithValidPath_ShouldResolveValue()
+        public void PropertyPathResolverWithValidPathShouldResolveValue()
         {
             // Arrange
             var resolver = ReflectionPropertyPathResolver.Instance;
@@ -121,7 +121,7 @@ namespace FastCharts.Core.Tests.DataBinding
         }
 
         [Fact]
-        public void PropertyPathResolver_WithInvalidPath_ShouldReturnNull()
+        public void PropertyPathResolverWithInvalidPathShouldReturnNull()
         {
             // Arrange
             var resolver = ReflectionPropertyPathResolver.Instance;
@@ -135,7 +135,7 @@ namespace FastCharts.Core.Tests.DataBinding
         }
 
         [Fact]
-        public void DataBindingConverter_WithVariousTypes_ShouldConvertToDouble()
+        public void DataBindingConverterWithVariousTypesShouldConvertToDouble()
         {
             // Arrange & Act & Assert
             DataBindingConverter.ToDouble(42).Should().Be(42.0);
@@ -148,7 +148,7 @@ namespace FastCharts.Core.Tests.DataBinding
         }
 
         [Fact]
-        public void ObservableLineSeries_WithPropertyChangedItems_ShouldAutoUpdate()
+        public void ObservableLineSeriesWithPropertyChangedItemsShouldAutoUpdate()
         {
             // Arrange
             var reading = new ObservableSensorReading { Time = DateTime.Now, Temperature = 20.0 };
@@ -170,7 +170,7 @@ namespace FastCharts.Core.Tests.DataBinding
         }
 
         [Fact]
-        public void ObservableLineSeries_WithThrottling_ShouldBatchUpdates()
+        public void ObservableLineSeriesWithThrottlingShouldBatchUpdates()
         {
             // Arrange
             var data = new ObservableCollection<SensorReading>();

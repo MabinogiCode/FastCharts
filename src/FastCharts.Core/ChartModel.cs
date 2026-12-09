@@ -77,13 +77,34 @@ public sealed class ChartModel : ReactiveObject, IChartModel, IDisposable
         Series.CollectionChanged += OnSeriesCollectionChanged;
     }
 
+    /// <summary>
+    /// Gets or sets the chart title.
+    /// </summary>
     public string Title { get => _title; set => this.RaiseAndSetIfChanged(ref _title, value); }
+    /// <summary>
+    /// Gets or sets the visual theme.
+    /// </summary>
     public ITheme Theme { get => _theme; set => this.RaiseAndSetIfChanged(ref _theme, value); }
+    /// <summary>
+    /// Gets the X axis.
+    /// </summary>
     public IAxis<double> XAxis { get => _xAxis; private set => this.RaiseAndSetIfChanged(ref _xAxis, value); }
+    /// <summary>
+    /// Gets the primary Y axis.
+    /// </summary>
     public IAxis<double> YAxis { get => _yAxis; private set => this.RaiseAndSetIfChanged(ref _yAxis, value); }
+    /// <summary>
+    /// Gets the secondary Y axis, or <c>null</c> when there is none.
+    /// </summary>
     public IAxis<double>? YAxisSecondary { get => _yAxisSecondary; private set => this.RaiseAndSetIfChanged(ref _yAxisSecondary, value); }
+    /// <summary>
+    /// Gets or sets the margins between the surface and the plot area (default 48, 16, 16, 36).
+    /// </summary>
     public Margins PlotMargins { get => _plotMargins; set => this.RaiseAndSetIfChanged(ref _plotMargins, value); }
 
+    /// <summary>
+    /// Gets or sets the interaction state shared by the behaviors and the renderer.
+    /// </summary>
     public InteractionState? InteractionState
     {
         get => _interactionState;
@@ -94,12 +115,27 @@ public sealed class ChartModel : ReactiveObject, IChartModel, IDisposable
         }
     }
 
+    /// <summary>
+    /// Gets the visible window, a view over the visible ranges of the axes.
+    /// </summary>
     public IViewport Viewport { get; }
+    /// <summary>
+    /// Gets the series of the chart.
+    /// </summary>
     public ObservableCollection<SeriesBase> Series { get; }
+    /// <summary>
+    /// Gets every axis of the chart.
+    /// </summary>
     public IReadOnlyList<AxisBase> Axes => _axesView;
     IReadOnlyList<AxisBase> IChartModel.Axes => Axes;
     IReadOnlyList<SeriesBase> IChartModel.Series => Series;
+    /// <summary>
+    /// Gets the legend model.
+    /// </summary>
     public LegendModel Legend { get; }
+    /// <summary>
+    /// Gets the interaction behaviors, run in order for each event.
+    /// </summary>
     public IList<IBehavior> Behaviors { get; } = new List<IBehavior>();
 
     /// <summary>
@@ -517,6 +553,9 @@ public sealed class ChartModel : ReactiveObject, IChartModel, IDisposable
         }
     }
 
+    /// <summary>
+    /// Detaches from the series and disposes the axes, theme and viewport when they are disposable.
+    /// </summary>
     public void Dispose()
     {
         if (_disposed)

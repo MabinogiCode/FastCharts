@@ -5,8 +5,12 @@ using FastCharts.Core.Primitives;
 
 namespace FastCharts.Core.Axes.Ticks;
 
+/// <summary>
+/// Ticker that places ticks on calendar boundaries (days, months, years...) for date axes.
+/// </summary>
 public sealed class DateTicker : ITicker<double>
 {
+    /// <inheritdoc />
     public IReadOnlyList<double> GetTicks(FRange range, double approxStep)
     {
         var span = range.Max - range.Min;
@@ -64,6 +68,7 @@ public sealed class DateTicker : ITicker<double>
         return ticks;
     }
 
+    /// <inheritdoc />
     public IReadOnlyList<double> GetMinorTicks(FRange range, IReadOnlyList<double> majorTicks)
     {
         var minors = new List<double>();

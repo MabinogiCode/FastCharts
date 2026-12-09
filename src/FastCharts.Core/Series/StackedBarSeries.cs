@@ -6,25 +6,56 @@ using FastCharts.Core.Utilities;
 
 namespace FastCharts.Core.Series;
 
+/// <summary>
+/// Stacked bar series: each X holds several segment values stacked on top of each other.
+/// </summary>
 public sealed class StackedBarSeries : SeriesBase, ISeriesRangeProvider
 {
+    /// <summary>
+    /// Gets the stacks.
+    /// </summary>
     public IList<StackedBarPoint> Data { get; }
+    /// <summary>
+    /// Gets or sets the width of every stack in X units, or <c>null</c> for per-point or automatic widths.
+    /// </summary>
     public double? Width { get; set; }
+    /// <summary>
+    /// Gets or sets the Y value stacks start from (default 0).
+    /// </summary>
     public double Baseline { get; set; }
+    /// <summary>
+    /// Gets or sets the fill opacity, 0 to 1 (default 0.85).
+    /// </summary>
     public double FillOpacity { get; set; } = 0.85;
+    /// <summary>
+    /// Gets or sets the number of series sharing each X slot when stacks are drawn side by side (default 1).
+    /// </summary>
     public int? GroupCount { get; set; }
+    /// <summary>
+    /// Gets or sets the position of this series within its group, from 0 to <see cref="GroupCount"/> - 1.
+    /// </summary>
     public int? GroupIndex { get; set; }
+    /// <inheritdoc />
     public override bool IsEmpty => Data == null || Data.Count == 0;
+    /// <summary>
+    /// Initializes a new, empty <see cref="StackedBarSeries"/>.
+    /// </summary>
     public StackedBarSeries()
     {
         Data = new List<StackedBarPoint>();
         Baseline = 0.0;
     }
+    /// <summary>
+    /// Initializes a new <see cref="StackedBarSeries"/> with the given stacks.
+    /// </summary>
     public StackedBarSeries(IEnumerable<StackedBarPoint> points)
     {
         Data = new List<StackedBarPoint>(points);
         Baseline = 0.0;
     }
+    /// <summary>
+    /// Returns the width of the stack at the given index: the series width, else the point width, else an automatic width.
+    /// </summary>
     public double GetWidthFor(int index)
     {
         if (Width.HasValue)
@@ -67,6 +98,9 @@ public sealed class StackedBarSeries : SeriesBase, ISeriesRangeProvider
         }
         return 1.0;
     }
+    /// <summary>
+    /// Gets the X extent of the stacks, including half a stack width on each side.
+    /// </summary>
     public FRange GetXRange()
     {
         if (IsEmpty)
@@ -78,6 +112,9 @@ public sealed class StackedBarSeries : SeriesBase, ISeriesRangeProvider
         var wN = GetWidthFor(Data.Count - 1) * 0.5;
         return new FRange(minX - w0, maxX + wN);
     }
+    /// <summary>
+    /// Gets the Y extent from the lowest negative total to the highest positive total, including the baseline.
+    /// </summary>
     public FRange GetYRange()
     {
         if (IsEmpty)
@@ -92,7 +129,10 @@ public sealed class StackedBarSeries : SeriesBase, ISeriesRangeProvider
             {
                 for (var i = 0; i < p.Values.Length; i++)
                 {
-                    if (p.Values[i] < 0) neg += p.Values[i];
+                    if (p.Values[i] < 0)
+                    {
+                        neg += p.Values[i];
+                    }
                 }
             }
             return System.Math.Min(Baseline, Baseline + neg);
@@ -105,7 +145,10 @@ public sealed class StackedBarSeries : SeriesBase, ISeriesRangeProvider
             {
                 for (var i = 0; i < p.Values.Length; i++)
                 {
-                    if (p.Values[i] >= 0) pos += p.Values[i];
+                    if (p.Values[i] >= 0)
+                    {
+                        pos += p.Values[i];
+                    }
                 }
             }
             return System.Math.Max(Baseline, Baseline + pos);

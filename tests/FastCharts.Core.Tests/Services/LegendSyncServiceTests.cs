@@ -12,7 +12,7 @@ namespace FastCharts.Core.Tests.Services
     public class LegendSyncServiceTests
     {
         [Fact]
-        public void LegendSyncService_SyncLegendWithSeries_WithNullParameters_ExecutesWithoutException()
+        public void LegendSyncServiceSyncLegendWithSeriesWithNullParametersExecutesWithoutException()
         {
             // Arrange
             var service = new LegendSyncService();
@@ -28,7 +28,7 @@ namespace FastCharts.Core.Tests.Services
         }
 
         [Fact]
-        public void LegendSyncService_SyncLegendWithSeries_WithValidParameters_ExecutesWithoutException()
+        public void LegendSyncServiceSyncLegendWithSeriesWithValidParametersExecutesWithoutException()
         {
             // Arrange
             var service = new LegendSyncService();
@@ -45,7 +45,7 @@ namespace FastCharts.Core.Tests.Services
         }
 
         [Fact]
-        public void LegendSyncService_UpdateSeriesVisibility_WithNullParameters_ExecutesWithoutException()
+        public void LegendSyncServiceUpdateSeriesVisibilityWithNullParametersExecutesWithoutException()
         {
             // Arrange
             var service = new LegendSyncService();
@@ -65,7 +65,7 @@ namespace FastCharts.Core.Tests.Services
         }
 
         [Fact]
-        public void LegendSyncService_AddSeriesToLegend_WithNullParameters_ExecutesWithoutException()
+        public void LegendSyncServiceAddSeriesToLegendWithNullParametersExecutesWithoutException()
         {
             // Arrange
             var service = new LegendSyncService();
@@ -85,7 +85,7 @@ namespace FastCharts.Core.Tests.Services
         }
 
         [Fact]
-        public void LegendSyncService_RemoveSeriesFromLegend_WithNullParameters_ExecutesWithoutException()
+        public void LegendSyncServiceRemoveSeriesFromLegendWithNullParametersExecutesWithoutException()
         {
             // Arrange
             var service = new LegendSyncService();

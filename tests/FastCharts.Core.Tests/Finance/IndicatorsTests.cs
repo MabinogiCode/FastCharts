@@ -20,7 +20,7 @@ namespace FastCharts.Core.Tests.Finance
         }
 
         [Fact]
-        public void Sma_ConstantInput_ReturnsConstantOutput()
+        public void SmaConstantInputReturnsConstantOutput()
         {
             var sma = Indicators.Sma(Constant(42, 10), 3);
 
@@ -30,7 +30,7 @@ namespace FastCharts.Core.Tests.Finance
         }
 
         [Fact]
-        public void Sma_KnownValues_AreCorrect()
+        public void SmaKnownValuesAreCorrect()
         {
             var source = new[] { 1.0, 2.0, 3.0, 4.0, 5.0 }
                 .Select((v, i) => new PointD(i, v)).ToList();
@@ -43,7 +43,7 @@ namespace FastCharts.Core.Tests.Finance
         }
 
         [Fact]
-        public void Ema_KnownValues_AreCorrect()
+        public void EmaKnownValuesAreCorrect()
         {
             var source = new[] { 2.0, 4.0, 6.0, 8.0 }
                 .Select((v, i) => new PointD(i, v)).ToList();
@@ -59,7 +59,7 @@ namespace FastCharts.Core.Tests.Finance
         }
 
         [Fact]
-        public void Ema_ShorterThanPeriod_ReturnsEmptySeries()
+        public void EmaShorterThanPeriodReturnsEmptySeries()
         {
             var ema = Indicators.Ema(Constant(1, 3), 5);
 
@@ -67,7 +67,7 @@ namespace FastCharts.Core.Tests.Finance
         }
 
         [Fact]
-        public void BollingerBands_ConstantInput_CollapsesToMiddle()
+        public void BollingerBandsConstantInputCollapsesToMiddle()
         {
             var bb = Indicators.BollingerBands(Constant(10, 30), 20, 2);
 
@@ -78,7 +78,7 @@ namespace FastCharts.Core.Tests.Finance
         }
 
         [Fact]
-        public void BollingerBands_VaryingInput_EnvelopeContainsMiddle()
+        public void BollingerBandsVaryingInputEnvelopeContainsMiddle()
         {
             var rng = new Random(42);
             var source = Enumerable.Range(0, 100)
@@ -95,7 +95,7 @@ namespace FastCharts.Core.Tests.Finance
         }
 
         [Fact]
-        public void Indicators_FromOhlcSeries_UseClosePrices()
+        public void IndicatorsFromOhlcSeriesUseClosePrices()
         {
             var ohlc = new OhlcSeries(Enumerable.Range(0, 10)
                 .Select(i => new OhlcPoint(i, 1, 2, 0.5, 7.0)));
@@ -106,7 +106,7 @@ namespace FastCharts.Core.Tests.Finance
         }
 
         [Fact]
-        public void Indicators_InvalidArguments_Throw()
+        public void IndicatorsInvalidArgumentsThrow()
         {
             FluentActions.Invoking(() => Indicators.Sma((IReadOnlyList<PointD>)null!, 3)).Should().Throw<ArgumentNullException>();
             FluentActions.Invoking(() => Indicators.Sma(Constant(1, 5), 0)).Should().Throw<ArgumentOutOfRangeException>();
@@ -114,7 +114,7 @@ namespace FastCharts.Core.Tests.Finance
         }
 
         [Fact]
-        public void Indicators_AreRenderableSeries()
+        public void IndicatorsAreRenderableSeries()
         {
             var sma = Indicators.Sma(Constant(5, 20), 4);
             var bb = Indicators.BollingerBands(Constant(5, 30), 10);

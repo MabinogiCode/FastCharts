@@ -3,7 +3,7 @@
     <!-- C# version pour tous les projets -->
     <LangVersion>latest</LangVersion>
     <Nullable>enable</Nullable>
-    <TreatWarningsAsErrors>false</TreatWarningsAsErrors>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
 
     <!-- Confort multi-TFM -->
     <Deterministic>true</Deterministic>

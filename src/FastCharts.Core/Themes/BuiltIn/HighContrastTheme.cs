@@ -11,7 +11,7 @@ namespace FastCharts.Core.Themes.BuiltIn
     /// </summary>
     public sealed class HighContrastTheme : ITheme
     {
-        private static readonly ColorRgba[] _palette =
+        private static readonly ColorRgba[] Palette =
         [
             new ColorRgba(255, 255,   0), // yellow
             new ColorRgba(  0, 255, 255), // cyan
@@ -21,26 +21,37 @@ namespace FastCharts.Core.Themes.BuiltIn
             new ColorRgba(255, 255, 255), // white
         ];
 
+        /// <inheritdoc />
         public ColorRgba AxisColor => new ColorRgba(255, 255, 255, 255);
 
+        /// <inheritdoc />
         public ColorRgba GridColor => new ColorRgba(255, 255, 255, 80);
 
+        /// <inheritdoc />
         public ColorRgba LabelColor => new ColorRgba(255, 255, 255, 255);
 
+        /// <inheritdoc />
         public double AxisThickness => 2;
 
+        /// <inheritdoc />
         public double GridThickness => 1;
 
+        /// <inheritdoc />
         public double TickLength => 6;
 
+        /// <inheritdoc />
         public double LabelTextSize => 13;
 
+        /// <inheritdoc />
         public ColorRgba PrimarySeriesColor => new ColorRgba(255, 255, 0, 255);
 
-        public IReadOnlyList<ColorRgba> SeriesPalette => _palette;
+        /// <inheritdoc />
+        public IReadOnlyList<ColorRgba> SeriesPalette => Palette;
 
+        /// <inheritdoc />
         public ColorRgba PlotBackgroundColor => new ColorRgba(0, 0, 0);
 
+        /// <inheritdoc />
         public ColorRgba SurfaceBackgroundColor => new ColorRgba(0, 0, 0);
     }
 }

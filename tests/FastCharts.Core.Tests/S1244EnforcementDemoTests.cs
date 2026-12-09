@@ -10,7 +10,7 @@ namespace FastCharts.Core.Tests;
 public class S1244EnforcementDemoTests
 {
     [Fact]
-    public void S1244_EnforcementDemo_DoubleUtilsPreventsViolations()
+    public void S1244EnforcementDemoDoubleUtilsPreventsViolations()
     {
         // Test the classic floating-point precision issue
         var a = 0.1 + 0.2;

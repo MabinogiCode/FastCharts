@@ -15,7 +15,7 @@ namespace FastCharts.Core.Tests.Series
     public class QuickPlotApiTests
     {
         [Fact]
-        public void AddSeries_FromDictionary_PlotsSortedCurveAndAutoFits()
+        public void AddSeriesFromDictionaryPlotsSortedCurveAndAutoFits()
         {
             using var model = new ChartModel();
             var data = new Dictionary<double, double>
@@ -39,7 +39,7 @@ namespace FastCharts.Core.Tests.Series
         }
 
         [Fact]
-        public void AddSeries_FromValues_UsesIndexAsX()
+        public void AddSeriesFromValuesUsesIndexAsX()
         {
             using var model = new ChartModel();
 
@@ -52,7 +52,7 @@ namespace FastCharts.Core.Tests.Series
         }
 
         [Fact]
-        public void LineSeries_FromDictionary_SortsByX()
+        public void LineSeriesFromDictionarySortsByX()
         {
             var dict = new Dictionary<double, double> { [10] = 1, [5] = 2, [7.5] = 3 };
 
@@ -62,7 +62,7 @@ namespace FastCharts.Core.Tests.Series
         }
 
         [Fact]
-        public void ToLineSeries_FromDictionary_IsRenderable()
+        public void ToLineSeriesFromDictionaryIsRenderable()
         {
             var dict = new Dictionary<double, double> { [0] = 1, [1] = 4 };
 
@@ -74,7 +74,7 @@ namespace FastCharts.Core.Tests.Series
         }
 
         [Fact]
-        public void ToLineSeries_FromValues_IsRenderable()
+        public void ToLineSeriesFromValuesIsRenderable()
         {
             var series = new[] { 1.0, 2.0, 3.0 }.ToLineSeries();
 
@@ -83,7 +83,7 @@ namespace FastCharts.Core.Tests.Series
         }
 
         [Fact]
-        public void LineSeries_FromNullEnumerables_AreEmptyNotBroken()
+        public void LineSeriesFromNullEnumerablesAreEmptyNotBroken()
         {
             new LineSeries((IEnumerable<KeyValuePair<double, double>>)null!).IsEmpty.Should().BeTrue();
             new LineSeries((IEnumerable<double>)null!).IsEmpty.Should().BeTrue();

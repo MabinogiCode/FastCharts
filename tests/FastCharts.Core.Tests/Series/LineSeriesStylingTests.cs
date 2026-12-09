@@ -12,7 +12,7 @@ namespace FastCharts.Core.Tests.Series
     public class LineSeriesStylingTests
     {
         [Fact]
-        public void LineSeries_MarkerDefaults_AreSensible()
+        public void LineSeriesMarkerDefaultsAreSensible()
         {
             var series = new LineSeries();
 
@@ -23,7 +23,7 @@ namespace FastCharts.Core.Tests.Series
         }
 
         [Fact]
-        public void ObservableLineSeries_InheritsMarkerProperties()
+        public void ObservableLineSeriesInheritsMarkerProperties()
         {
             using var series = new FastCharts.Core.DataBinding.Series.ObservableLineSeries
             {
@@ -37,7 +37,7 @@ namespace FastCharts.Core.Tests.Series
         }
 
         [Fact]
-        public void MarkerShape_HasExtendedShapes()
+        public void MarkerShapeHasExtendedShapes()
         {
             // Extended in 1.2 — values must stay stable for the renderer contract
             ((int)MarkerShape.Circle).Should().Be(0);
@@ -54,7 +54,7 @@ namespace FastCharts.Core.Tests.Series
         [InlineData(ChartKind.Scatter, typeof(ScatterSeries))]
         [InlineData(ChartKind.Bar, typeof(BarSeries))]
         [InlineData(ChartKind.StepLine, typeof(StepLineSeries))]
-        public void AddSeries_WithChartKind_CreatesRequestedSeriesType(ChartKind kind, System.Type expectedType)
+        public void AddSeriesWithChartKindCreatesRequestedSeriesType(ChartKind kind, System.Type expectedType)
         {
             using var model = new ChartModel();
             var data = new Dictionary<double, double> { [2] = 20, [1] = 10 };
@@ -67,7 +67,7 @@ namespace FastCharts.Core.Tests.Series
         }
 
         [Fact]
-        public void AddSeries_WithChartKind_SortsByX()
+        public void AddSeriesWithChartKindSortsByX()
         {
             using var model = new ChartModel();
             var data = new Dictionary<double, double> { [3] = 3, [1] = 1, [2] = 2 };

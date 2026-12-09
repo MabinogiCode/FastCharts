@@ -9,7 +9,7 @@ namespace FastCharts.Tests;
 public class SkiaTestHelperTests
 {
     [Fact]
-    public void SameColor_ShouldReturnTrue_WhenColorsAreIdentical()
+    public void SameColorShouldReturnTrueWhenColorsAreIdentical()
     {
         // Arrange
         var color1 = new SKColor(255, 128, 64, 255);
@@ -23,7 +23,7 @@ public class SkiaTestHelperTests
     }
 
     [Fact]
-    public void SameColor_ShouldReturnTrue_WhenColorsAreWithinTolerance()
+    public void SameColorShouldReturnTrueWhenColorsAreWithinTolerance()
     {
         // Arrange
         var color1 = new SKColor(255, 128, 64, 255);
@@ -38,7 +38,7 @@ public class SkiaTestHelperTests
     }
 
     [Fact]
-    public void SameColor_ShouldReturnFalse_WhenColorsExceedTolerance()
+    public void SameColorShouldReturnFalseWhenColorsExceedTolerance()
     {
         // Arrange
         var color1 = new SKColor(255, 128, 64, 255);
@@ -58,7 +58,7 @@ public class SkiaTestHelperTests
     [InlineData(255, 128, 64, 255, 254, 128, 64, 255, 1, true)] // 1 diff in red, tolerance 1
     [InlineData(255, 128, 64, 255, 250, 123, 59, 250, 5, true)] // 5 diff each, tolerance 5
     [InlineData(255, 128, 64, 255, 249, 123, 59, 250, 5, false)] // 6 diff in red, tolerance 5
-    public void SameColor_ShouldHandleToleranceCorrectly(
+    public void SameColorShouldHandleToleranceCorrectly(
         byte r1, byte g1, byte b1, byte a1,
         byte r2, byte g2, byte b2, byte a2,
         byte tolerance, bool expected)
@@ -75,7 +75,7 @@ public class SkiaTestHelperTests
     }
 
     [Fact]
-    public void SameColor_ShouldUseDefaultTolerance_WhenNotSpecified()
+    public void SameColorShouldUseDefaultToleranceWhenNotSpecified()
     {
         // Arrange
         var color1 = new SKColor(255, 128, 64, 255);
@@ -89,7 +89,7 @@ public class SkiaTestHelperTests
     }
 
     [Fact]
-    public void ProbeNotColor_ShouldReturnTrue_WhenDifferentColorFound()
+    public void ProbeNotColorShouldReturnTrueWhenDifferentColorFound()
     {
         // Arrange
         using var bitmap = new SKBitmap(10, 10);
@@ -118,7 +118,7 @@ public class SkiaTestHelperTests
     }
 
     [Fact]
-    public void ProbeNotColor_ShouldReturnFalse_WhenAllPixelsAreForbiddenColor()
+    public void ProbeNotColorShouldReturnFalseWhenAllPixelsAreForbiddenColor()
     {
         // Arrange
         using var bitmap = new SKBitmap(10, 10);
@@ -144,7 +144,7 @@ public class SkiaTestHelperTests
     }
 
     [Fact]
-    public void ProbeNotColor_ShouldHandleBoundaryConditions()
+    public void ProbeNotColorShouldHandleBoundaryConditions()
     {
         // Arrange
         using var bitmap = new SKBitmap(5, 5);
@@ -169,7 +169,7 @@ public class SkiaTestHelperTests
     }
 
     [Fact]
-    public void ProbeNotColor_ShouldRespectRadius()
+    public void ProbeNotColorShouldRespectRadius()
     {
         // Arrange
         using var bitmap = new SKBitmap(10, 10);
@@ -198,7 +198,7 @@ public class SkiaTestHelperTests
     }
 
     [Fact]
-    public void ProbeNotColor_ShouldUseToleranceFromSameColor()
+    public void ProbeNotColorShouldUseToleranceFromSameColor()
     {
         // Arrange
         using var bitmap = new SKBitmap(10, 10);
@@ -227,7 +227,7 @@ public class SkiaTestHelperTests
     [InlineData(0)] // Zero radius - only center pixel
     [InlineData(1)] // Small radius
     [InlineData(5)] // Large radius
-    public void ProbeNotColor_ShouldWorkWithDifferentRadii(int radius)
+    public void ProbeNotColorShouldWorkWithDifferentRadii(int radius)
     {
         // Arrange
         using var bitmap = new SKBitmap(15, 15);

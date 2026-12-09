@@ -12,7 +12,7 @@ namespace FastCharts.Core.Tests.Series
     public class OhlcCandlestickTests
     {
         [Fact]
-        public void OhlcPoint_VolumeIsOptional()
+        public void OhlcPointVolumeIsOptional()
         {
             var withoutVolume = new OhlcPoint(1, 10, 12, 9, 11);
             var withVolume = new OhlcPoint(1, 10, 12, 9, 11, 5000);
@@ -22,7 +22,7 @@ namespace FastCharts.Core.Tests.Series
         }
 
         [Fact]
-        public void OhlcSeries_ColorAndVolumeDefaults()
+        public void OhlcSeriesColorAndVolumeDefaults()
         {
             var series = new OhlcSeries();
 
@@ -34,7 +34,7 @@ namespace FastCharts.Core.Tests.Series
         }
 
         [Fact]
-        public void OhlcSeries_CustomColors_AreStored()
+        public void OhlcSeriesCustomColorsAreStored()
         {
             var series = new OhlcSeries
             {
@@ -47,7 +47,7 @@ namespace FastCharts.Core.Tests.Series
         }
 
         [Fact]
-        public void OhlcSeries_WithVolume_RangesUnaffected()
+        public void OhlcSeriesWithVolumeRangesUnaffected()
         {
             // Volume renders in an overlay band; it must not distort the price Y range
             var series = new OhlcSeries(new[]
@@ -63,7 +63,7 @@ namespace FastCharts.Core.Tests.Series
         }
 
         [Fact]
-        public void OhlcSeries_RendersWithVolumeAndCustomColors()
+        public void OhlcSeriesRendersWithVolumeAndCustomColors()
         {
             using var model = new FastCharts.Core.ChartModel();
             var series = new OhlcSeries(Enumerable.Range(0, 30).Select(i =>

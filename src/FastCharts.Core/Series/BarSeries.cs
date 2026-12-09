@@ -6,16 +6,41 @@ using FastCharts.Core.Utilities;
 
 namespace FastCharts.Core.Series;
 
+/// <summary>
+/// Vertical bar series drawn from a baseline; bars can be grouped side by side with <see cref="GroupCount"/> and <see cref="GroupIndex"/>.
+/// </summary>
 public class BarSeries : SeriesBase, ISeriesRangeProvider
 {
+    /// <summary>
+    /// Gets the bars.
+    /// </summary>
     public IList<BarPoint> Data { get; }
+    /// <summary>
+    /// Gets or sets the width of every bar in X units, or <c>null</c> to use per-point or automatic widths.
+    /// </summary>
     public double? Width { get; set; }
+    /// <summary>
+    /// Gets or sets the Y value bars start from (default 0).
+    /// </summary>
     public double Baseline { get; set; }
+    /// <summary>
+    /// Gets or sets the fill opacity, 0 to 1 (default 0.85).
+    /// </summary>
     public double FillOpacity { get; set; }
+    /// <summary>
+    /// Gets or sets the number of series sharing each X slot when bars are drawn side by side (default 1).
+    /// </summary>
     public int? GroupCount { get; set; }
+    /// <summary>
+    /// Gets or sets the position of this series within its group, from 0 to <see cref="GroupCount"/> - 1.
+    /// </summary>
     public int? GroupIndex { get; set; }
+    /// <inheritdoc />
     public override bool IsEmpty => Data == null || Data.Count == 0;
 
+    /// <summary>
+    /// Initializes a new, empty <see cref="BarSeries"/>.
+    /// </summary>
     public BarSeries()
     {
         Data = new List<BarPoint>();
@@ -23,6 +48,9 @@ public class BarSeries : SeriesBase, ISeriesRangeProvider
         FillOpacity = 0.85;
     }
 
+    /// <summary>
+    /// Initializes a new <see cref="BarSeries"/> with the given bars.
+    /// </summary>
     public BarSeries(IEnumerable<BarPoint> points)
     {
         Data = new List<BarPoint>(points);
@@ -30,6 +58,9 @@ public class BarSeries : SeriesBase, ISeriesRangeProvider
         FillOpacity = 0.85;
     }
 
+    /// <summary>
+    /// Returns the width of the bar at the given index: the series width, else the point width, else <see cref="GetAutoWidth"/>.
+    /// </summary>
     public double GetWidthFor(int index)
     {
         if (Width.HasValue)
@@ -73,6 +104,9 @@ public class BarSeries : SeriesBase, ISeriesRangeProvider
         return 1.0;
     }
 
+    /// <summary>
+    /// Gets the X extent of the bars, including half a bar width on each side.
+    /// </summary>
     public FRange GetXRange()
     {
         if (IsEmpty)
@@ -85,6 +119,9 @@ public class BarSeries : SeriesBase, ISeriesRangeProvider
         return new FRange(minX - w0, maxX + wN);
     }
 
+    /// <summary>
+    /// Gets the Y extent of the bars, including the baseline.
+    /// </summary>
     public FRange GetYRange()
     {
         if (IsEmpty)

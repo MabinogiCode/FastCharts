@@ -7,6 +7,9 @@ namespace FastCharts.Core.Interaction
     /// </summary>
     public class PinnedTooltipEventArgs : EventArgs
     {
+        /// <summary>
+        /// Initializes a new instance of the <see cref="PinnedTooltipEventArgs"/> class.
+        /// </summary>
         public PinnedTooltipEventArgs(PinnedTooltip tooltip, PinnedTooltipAction action)
         {
             Tooltip = tooltip;

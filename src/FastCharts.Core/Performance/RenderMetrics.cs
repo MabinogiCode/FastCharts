@@ -48,7 +48,10 @@ namespace FastCharts.Core.Performance
         {
             get
             {
-                if (_frameTimes.Count == 0) return 0.0;
+                if (_frameTimes.Count == 0)
+                {
+                    return 0.0;
+                }
 
                 var avgFrameTimeMs = _frameTimes.Average();
                 return avgFrameTimeMs > 0 ? 1000.0 / avgFrameTimeMs : 0.0;
@@ -143,9 +146,18 @@ namespace FastCharts.Core.Performance
             var fps = CurrentFPS;
             var frameTime = LastFrameTimeMs;
 
-            if (fps >= 55 && frameTime <= 18) return PerformanceStatus.Excellent;
-            if (fps >= 25 && frameTime <= 40) return PerformanceStatus.Good;
-            if (fps >= 15 && frameTime <= 67) return PerformanceStatus.Fair;
+            if (fps >= 55 && frameTime <= 18)
+            {
+                return PerformanceStatus.Excellent;
+            }
+            if (fps >= 25 && frameTime <= 40)
+            {
+                return PerformanceStatus.Good;
+            }
+            if (fps >= 15 && frameTime <= 67)
+            {
+                return PerformanceStatus.Fair;
+            }
             return PerformanceStatus.Poor;
         }
 

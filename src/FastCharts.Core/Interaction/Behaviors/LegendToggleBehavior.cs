@@ -2,8 +2,12 @@ using System.Linq;
 
 namespace FastCharts.Core.Interaction.Behaviors;
 
+/// <summary>
+/// Toggles the visibility of a series when its legend entry is clicked with the left button.
+/// </summary>
 public sealed class LegendToggleBehavior : IBehavior
 {
+    /// <inheritdoc />
     public bool OnEvent(ChartModel model, InteractionEvent ev)
     {
         if (ev.Type != PointerEventType.Down || ev.Button != PointerButton.Left)

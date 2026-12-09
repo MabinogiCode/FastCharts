@@ -111,6 +111,7 @@ Deliverables for phase closure: feature flags, tests, basic docs updates.
 | T-CI-MATRIX | CI matrix | Windows + Linux (core libs), performance regression detection | CI/CD |
 | T-ACCESSIBILITY | Accessibility support | ARIA-like metadata, keyboard navigation | Compliance |
 | T-CI-LINT | One type‑per‑file CI guard | GitHub Actions runs `check_one_type_per_file.py` on PRs; build fails on violation | CI/CD |
+| T-DOC-XML | XML documentation of the public API ✅ | All 566 undocumented public members documented and the `CS1591` suppression removed (2026-12-09); the compiler now enforces it | Documentation |
 
 ---
 ## 7. Performance & Scalability Targets
@@ -143,6 +144,8 @@ Deliverables for phase closure: feature flags, tests, basic docs updates.
 - [x] T-CI-LINT ✅ **COMPLETED** - One type‑per‑file guard via GitHub Actions workflow (fails PR on violations)
 - [x] T-PERF-PROF ✅ **COMPLETED (v1.4)** - BenchmarkDotNet suite in benchmarks/ (LTTB, streaming, indicators, binding resolver)
 - [ ] T-QA-VISUAL
+- [x] T-DOC-XML ✅ **COMPLETED (2026-12-09)** - XML documentation on every public member, `CS1591` no longer suppressed
+- [x] HARNESS ✅ **COMPLETED (2026-12-09)** - `CLAUDE.md`, `.github/copilot-instructions.md`, `.ai/`, central package versions, warnings-as-errors everywhere, underscore-free method names enforced by CA1707
 
 ### 🎯 Phase 1 Completion Status: **13/13 features completed (100%)**
 
@@ -195,6 +198,7 @@ Long-term target: feature parity with premium WPF charting (SciChart).
 - [x] Geometry caching (T-PERF-CACHE) — per-series SKPath/pixel cache keyed on DataVersion + ranges + plot rect; dirty rectangles remain open
 
 ### v1.5 — "Analytics" (in progress)
+- [x] Pre-v1.5 hygiene (2026-12-09): software harness, warnings-as-errors everywhere, CA1707 (no underscores), central NuGet versions, braces enforced in Core
 - Heatmap + color axis (P2-HEATMAP, P1-AX-COLOR)
 - [x] Histogram with auto-binning (P2-HISTOGRAM): `model.AddHistogram(values)` — Sturges auto-bins, contiguous bars, `HistogramBuilder` unit-tested
 - Draggable text/shape annotations (P2-ANNOT-TEXT/SHAPE)

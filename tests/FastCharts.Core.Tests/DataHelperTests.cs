@@ -9,7 +9,7 @@ namespace FastCharts.Core.Tests;
 public class DataHelperTests
 {
     [Fact]
-    public void GetMinMax_WithSingleSelector_EmptyList_ShouldReturnZeros()
+    public void GetMinMaxWithSingleSelectorEmptyListShouldReturnZeros()
     {
         var data = new List<PointD>();
 
@@ -20,7 +20,7 @@ public class DataHelperTests
     }
 
     [Fact]
-    public void GetMinMax_WithSingleSelector_NullList_ShouldReturnZeros()
+    public void GetMinMaxWithSingleSelectorNullListShouldReturnZeros()
     {
         List<PointD>? data = null;
 
@@ -31,7 +31,7 @@ public class DataHelperTests
     }
 
     [Fact]
-    public void GetMinMax_WithSingleSelector_SingleElement_ShouldReturnSameValue()
+    public void GetMinMaxWithSingleSelectorSingleElementShouldReturnSameValue()
     {
         var data = new List<PointD> { new PointD(5.0, 10.0) };
 
@@ -42,7 +42,7 @@ public class DataHelperTests
     }
 
     [Fact]
-    public void GetMinMax_WithSingleSelector_MultipleElements_ShouldReturnCorrectMinMax()
+    public void GetMinMaxWithSingleSelectorMultipleElementsShouldReturnCorrectMinMax()
     {
         var data = new List<PointD>
         {
@@ -62,7 +62,7 @@ public class DataHelperTests
     }
 
     [Fact]
-    public void GetMinMax_WithSingleSelector_NegativeValues_ShouldHandleCorrectly()
+    public void GetMinMaxWithSingleSelectorNegativeValuesShouldHandleCorrectly()
     {
         var data = new List<PointD>
         {
@@ -81,7 +81,7 @@ public class DataHelperTests
     }
 
     [Fact]
-    public void GetMinMax_WithDualSelectors_EmptyList_ShouldReturnZeros()
+    public void GetMinMaxWithDualSelectorsEmptyListShouldReturnZeros()
     {
         var data = new List<TestPoint>();
 
@@ -92,7 +92,7 @@ public class DataHelperTests
     }
 
     [Fact]
-    public void GetMinMax_WithDualSelectors_NullList_ShouldReturnZeros()
+    public void GetMinMaxWithDualSelectorsNullListShouldReturnZeros()
     {
         List<TestPoint>? data = null;
 
@@ -103,7 +103,7 @@ public class DataHelperTests
     }
 
     [Fact]
-    public void GetMinMax_WithDualSelectors_SingleElement_ShouldReturnLowAndHigh()
+    public void GetMinMaxWithDualSelectorsSingleElementShouldReturnLowAndHigh()
     {
         var data = new List<TestPoint> { new TestPoint(5.0, 15.0) };
 
@@ -114,7 +114,7 @@ public class DataHelperTests
     }
 
     [Fact]
-    public void GetMinMax_WithDualSelectors_MultipleElements_ShouldReturnCorrectMinMax()
+    public void GetMinMaxWithDualSelectorsMultipleElementsShouldReturnCorrectMinMax()
     {
         var data = new List<TestPoint>
         {
@@ -131,7 +131,7 @@ public class DataHelperTests
     }
 
     [Fact]
-    public void GetMinMax_WithDualSelectors_NegativeValues_ShouldHandleCorrectly()
+    public void GetMinMaxWithDualSelectorsNegativeValuesShouldHandleCorrectly()
     {
         var data = new List<TestPoint>
         {
@@ -147,7 +147,7 @@ public class DataHelperTests
     }
 
     [Fact]
-    public void GetMinMax_WithDualSelectors_MixedValues_ShouldFindGlobalMinMax()
+    public void GetMinMaxWithDualSelectorsMixedValuesShouldFindGlobalMinMax()
     {
         var data = new List<TestPoint>
         {
@@ -163,7 +163,7 @@ public class DataHelperTests
     }
 
     [Fact]
-    public void GetMinMax_WithSingleSelector_LargeDataset_ShouldBeEfficient()
+    public void GetMinMaxWithSingleSelectorLargeDatasetShouldBeEfficient()
     {
         // Create a large dataset to verify performance
         var data = new List<PointD>();
@@ -179,7 +179,7 @@ public class DataHelperTests
     }
 
     [Fact]
-    public void GetMinMax_WithDualSelectors_OverlappingRanges_ShouldFindTrueMinMax()
+    public void GetMinMaxWithDualSelectorsOverlappingRangesShouldFindTrueMinMax()
     {
         // Test where some low values are higher than some high values
         var data = new List<TestPoint>
@@ -196,7 +196,7 @@ public class DataHelperTests
     }
 
     [Fact]
-    public void GetMinMax_WithSingleSelector_InfinityValues_ShouldHandleCorrectly()
+    public void GetMinMaxWithSingleSelectorInfinityValuesShouldHandleCorrectly()
     {
         var data = new List<PointD>
         {

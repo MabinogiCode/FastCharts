@@ -7,14 +7,35 @@ using System.Diagnostics.CodeAnalysis;
 
 namespace FastCharts.Core.Interaction.Behaviors;
 
+/// <summary>
+/// Builds a tooltip listing the value of every visible series near the pointer X position; a click locks it in place.
+/// </summary>
 [SuppressMessage("Performance", "S3267", Justification = "Algorithmic loops replaced by LINQ per analyzer rule.")]
 public sealed class MultiSeriesTooltipBehavior : IBehavior
 {
+    /// <summary>
+    /// Gets or sets the X distance, as a fraction of the visible X range, within which a point counts as being at the pointer position.
+    /// </summary>
     public double XSnapToleranceFraction { get; set; } = 0.01;
+    /// <summary>
+    /// Gets or sets the maximum number of series listed in the tooltip.
+    /// </summary>
     public int MaxSeries { get; set; } = 32;
+    /// <summary>
+    /// Gets or sets the format of one series line (placeholders: series title, Y value).
+    /// </summary>
     public string LineFormat { get; set; } = "{0}: {1}";
+    /// <summary>
+    /// Gets or sets the format of the header line (placeholder: X value).
+    /// </summary>
     public string HeaderFormat { get; set; } = "X = {0}";
+    /// <summary>
+    /// Gets or sets the numeric format string applied to Y values.
+    /// </summary>
     public string NumberFormatY { get; set; } = "G";
+    /// <summary>
+    /// Gets or sets the numeric format string applied to X values.
+    /// </summary>
     public string NumberFormatX { get; set; } = "G";
 
     /// <summary>
@@ -27,6 +48,7 @@ public sealed class MultiSeriesTooltipBehavior : IBehavior
     private double _pressX;
     private double _pressY;
 
+    /// <inheritdoc />
     public bool OnEvent(ChartModel model, InteractionEvent ev)
     {
         model.InteractionState ??= new InteractionState();

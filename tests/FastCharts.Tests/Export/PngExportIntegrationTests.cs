@@ -20,7 +20,7 @@ namespace FastCharts.Tests.Export
         private readonly SkiaChartRenderer _renderer = new();
 
         [Fact]
-        public void ExportPng_LineSeriesChart_ProducesValidOutput()
+        public void ExportPngLineSeriesChartProducesValidOutput()
         {
             // Arrange
             var chart = CreateLineChart();
@@ -35,7 +35,7 @@ namespace FastCharts.Tests.Export
         }
 
         [Fact]
-        public void ExportPng_BarSeriesChart_ProducesValidOutput()
+        public void ExportPngBarSeriesChartProducesValidOutput()
         {
             // Arrange
             var chart = CreateBarChart();
@@ -50,7 +50,7 @@ namespace FastCharts.Tests.Export
         }
 
         [Fact]
-        public void ExportPng_CategoryAxisChart_ProducesValidOutput()
+        public void ExportPngCategoryAxisChartProducesValidOutput()
         {
             // Arrange
             var chart = CreateCategoryAxisChart();
@@ -65,7 +65,7 @@ namespace FastCharts.Tests.Export
         }
 
         [Fact]
-        public void ExportPng_AnnotatedChart_ProducesValidOutput()
+        public void ExportPngAnnotatedChartProducesValidOutput()
         {
             // Arrange
             var chart = CreateAnnotatedChart();
@@ -80,7 +80,7 @@ namespace FastCharts.Tests.Export
         }
 
         [Fact]
-        public void ExportPng_MultiSeriesChart_ProducesValidOutput()
+        public void ExportPngMultiSeriesChartProducesValidOutput()
         {
             // Arrange
             var chart = CreateMultiSeriesChart();
@@ -95,7 +95,7 @@ namespace FastCharts.Tests.Export
         }
 
         [Fact]
-        public void ExportPng_DarkThemeChart_ProducesValidOutput()
+        public void ExportPngDarkThemeChartProducesValidOutput()
         {
             // Arrange
             var chart = CreateLineChart();
@@ -111,7 +111,7 @@ namespace FastCharts.Tests.Export
         }
 
         [Fact]
-        public void ExportPng_OhlcChart_ProducesValidOutput()
+        public void ExportPngOhlcChartProducesValidOutput()
         {
             // Arrange
             var chart = CreateOhlcChart();
@@ -126,7 +126,7 @@ namespace FastCharts.Tests.Export
         }
 
         [Fact]
-        public void ExportPng_StackedBarChart_ProducesValidOutput()
+        public void ExportPngStackedBarChartProducesValidOutput()
         {
             // Arrange
             var chart = CreateStackedBarChart();
@@ -141,7 +141,7 @@ namespace FastCharts.Tests.Export
         }
 
         [Fact]
-        public void ExportPng_ScatterChart_ProducesValidOutput()
+        public void ExportPngScatterChartProducesValidOutput()
         {
             // Arrange
             var chart = CreateScatterChart();
@@ -156,7 +156,7 @@ namespace FastCharts.Tests.Export
         }
 
         [Fact]
-        public void ExportPng_DateTimeAxisChart_ProducesValidOutput()
+        public void ExportPngDateTimeAxisChartProducesValidOutput()
         {
             // Arrange
             var chart = CreateDateTimeAxisChart();

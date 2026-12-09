@@ -15,7 +15,7 @@ namespace FastCharts.Benchmarks
         private readonly ResolverSample _item = new ResolverSample { Value = 42, Nested = new ResolverSample { Value = 7 } };
 
         [Benchmark(Baseline = true, Description = "Reflection resolver, simple path x1000")]
-        public object? Reflection_Simple()
+        public object? ReflectionSimple()
         {
             object? last = null;
             for (var i = 0; i < 1000; i++)
@@ -27,7 +27,7 @@ namespace FastCharts.Benchmarks
         }
 
         [Benchmark(Description = "Cached resolver, simple path x1000")]
-        public object? Cached_Simple()
+        public object? CachedSimple()
         {
             object? last = null;
             for (var i = 0; i < 1000; i++)
@@ -39,7 +39,7 @@ namespace FastCharts.Benchmarks
         }
 
         [Benchmark(Description = "Reflection resolver, nested path x1000")]
-        public object? Reflection_Nested()
+        public object? ReflectionNested()
         {
             object? last = null;
             for (var i = 0; i < 1000; i++)
@@ -51,7 +51,7 @@ namespace FastCharts.Benchmarks
         }
 
         [Benchmark(Description = "Cached resolver, nested path x1000")]
-        public object? Cached_Nested()
+        public object? CachedNested()
         {
             object? last = null;
             for (var i = 0; i < 1000; i++)

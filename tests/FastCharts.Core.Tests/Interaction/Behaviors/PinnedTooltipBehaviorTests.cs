@@ -39,7 +39,7 @@ namespace FastCharts.Core.Tests.Interaction.Behaviors
         }
 
         [Fact]
-        public void PinnedTooltipBehavior_Constructor_InitializesCorrectly()
+        public void PinnedTooltipBehaviorConstructorInitializesCorrectly()
         {
             // Arrange & Act
             var behavior = new PinnedTooltipBehavior();
@@ -52,7 +52,7 @@ namespace FastCharts.Core.Tests.Interaction.Behaviors
         }
 
         [Fact]
-        public void InteractionState_PinCurrentTooltip_CreatesNewPinnedTooltip()
+        public void InteractionStatePinCurrentTooltipCreatesNewPinnedTooltip()
         {
             // Arrange
             var (_, state) = CreateTestModel();
@@ -93,7 +93,7 @@ namespace FastCharts.Core.Tests.Interaction.Behaviors
         }
 
         [Fact]
-        public void InteractionState_PinCurrentTooltip_NoTooltipAvailable_ReturnsNull()
+        public void InteractionStatePinCurrentTooltipNoTooltipAvailableReturnsNull()
         {
             // Arrange
             var (_, state) = CreateTestModel();
@@ -109,7 +109,7 @@ namespace FastCharts.Core.Tests.Interaction.Behaviors
         }
 
         [Fact]
-        public void InteractionState_UnpinTooltip_ExistingTooltip_RemovesTooltip()
+        public void InteractionStateUnpinTooltipExistingTooltipRemovesTooltip()
         {
             // Arrange
             var (_, state) = CreateTestModel();
@@ -134,7 +134,7 @@ namespace FastCharts.Core.Tests.Interaction.Behaviors
         }
 
         [Fact]
-        public void InteractionState_UnpinTooltip_NonExistentTooltip_ReturnsFalse()
+        public void InteractionStateUnpinTooltipNonExistentTooltipReturnsFalse()
         {
             // Arrange
             var (_, state) = CreateTestModel();
@@ -148,7 +148,7 @@ namespace FastCharts.Core.Tests.Interaction.Behaviors
         }
 
         [Fact]
-        public void InteractionState_ToggleTooltipVisibility_ExistingTooltip_TogglesCorrectly()
+        public void InteractionStateToggleTooltipVisibilityExistingTooltipTogglesCorrectly()
         {
             // Arrange
             var (_, state) = CreateTestModel();
@@ -176,7 +176,7 @@ namespace FastCharts.Core.Tests.Interaction.Behaviors
         }
 
         [Fact]
-        public void InteractionState_ClearAllPinnedTooltips_RemovesAllTooltips()
+        public void InteractionStateClearAllPinnedTooltipsRemovesAllTooltips()
         {
             // Arrange
             var (_, state) = CreateTestModel();
@@ -206,7 +206,7 @@ namespace FastCharts.Core.Tests.Interaction.Behaviors
         }
 
         [Fact]
-        public void InteractionState_GetVisiblePinnedTooltips_FiltersCorrectly()
+        public void InteractionStateGetVisiblePinnedTooltipsFiltersCorrectly()
         {
             // Arrange
             var (_, state) = CreateTestModel();
@@ -237,7 +237,7 @@ namespace FastCharts.Core.Tests.Interaction.Behaviors
         }
 
         [Fact]
-        public void InteractionState_FindNearestPinnedTooltip_FindsCorrectTooltip()
+        public void InteractionStateFindNearestPinnedTooltipFindsCorrectTooltip()
         {
             // Arrange
             var (_, state) = CreateTestModel();
@@ -278,7 +278,7 @@ namespace FastCharts.Core.Tests.Interaction.Behaviors
         }
 
         [Fact]
-        public void PinnedTooltipBehavior_RightClick_PinsCurrentTooltip()
+        public void PinnedTooltipBehaviorRightClickPinsCurrentTooltip()
         {
             // Arrange
             var (model, state) = CreateTestModel();
@@ -307,7 +307,7 @@ namespace FastCharts.Core.Tests.Interaction.Behaviors
         }
 
         [Fact]
-        public void PinnedTooltipBehavior_MaxPinnedTooltips_EnforcesLimit()
+        public void PinnedTooltipBehaviorMaxPinnedTooltipsEnforcesLimit()
         {
             // Arrange
             var (model, state) = CreateTestModel();
@@ -344,7 +344,7 @@ namespace FastCharts.Core.Tests.Interaction.Behaviors
         }
 
         [Fact]
-        public void PinnedTooltipBehavior_GetUsageInstructions_ReturnsHelpText()
+        public void PinnedTooltipBehaviorGetUsageInstructionsReturnsHelpText()
         {
             // Act
             var instructions = PinnedTooltipBehavior.UsageInstructions;

@@ -16,7 +16,7 @@ namespace FastCharts.Tests.Integration
     public class AnnotationIntegrationTests
     {
         [Fact]
-        public void AnnotationLine_Horizontal_RendersCorrectly()
+        public void AnnotationLineHorizontalRendersCorrectly()
         {
             // Arrange
             var model = new ChartModel { Title = "Horizontal Annotation Test" };
@@ -46,7 +46,7 @@ namespace FastCharts.Tests.Integration
         }
 
         [Fact]
-        public void AnnotationLine_Vertical_RendersCorrectly()
+        public void AnnotationLineVerticalRendersCorrectly()
         {
             // Arrange
             var model = new ChartModel { Title = "Vertical Annotation Test" };
@@ -76,7 +76,7 @@ namespace FastCharts.Tests.Integration
         }
 
         [Fact]
-        public void AnnotationLine_MultipleAnnotations_RenderInZIndexOrder()
+        public void AnnotationLineMultipleAnnotationsRenderInZIndexOrder()
         {
             // Arrange
             var model = new ChartModel
@@ -124,7 +124,7 @@ namespace FastCharts.Tests.Integration
         }
 
         [Fact]
-        public void AnnotationLine_DifferentStyles_RenderCorrectly()
+        public void AnnotationLineDifferentStylesRenderCorrectly()
         {
             // Arrange
             var model = new ChartModel { Title = "Different Line Styles Test" };
@@ -170,7 +170,7 @@ namespace FastCharts.Tests.Integration
         }
 
         [Fact]
-        public void AnnotationLine_WithoutLabels_RendersCorrectly()
+        public void AnnotationLineWithoutLabelsRendersCorrectly()
         {
             // Arrange
             var model = new ChartModel { Title = "No Labels Test" };
@@ -200,7 +200,7 @@ namespace FastCharts.Tests.Integration
         }
 
         [Fact]
-        public void AnnotationLine_InvisibleAnnotation_DoesNotRender()
+        public void AnnotationLineInvisibleAnnotationDoesNotRender()
         {
             // Arrange
             var model = new ChartModel { Title = "Invisible Annotation Test" };
@@ -231,7 +231,7 @@ namespace FastCharts.Tests.Integration
         }
 
         [Fact]
-        public void AnnotationLine_OutsideVisibleRange_DoesNotCrash()
+        public void AnnotationLineOutsideVisibleRangeDoesNotCrash()
         {
             // Arrange
             var model = new ChartModel { Title = "Out of Range Test" };
@@ -262,7 +262,7 @@ namespace FastCharts.Tests.Integration
         }
 
         [Fact]
-        public void AnnotationLine_WithBarSeries_RendersCorrectly()
+        public void AnnotationLineWithBarSeriesRendersCorrectly()
         {
             // Arrange
             var model = new ChartModel { Title = "Annotations with Bar Chart" };
@@ -294,7 +294,7 @@ namespace FastCharts.Tests.Integration
         }
 
         [Fact]
-        public void AnnotationLine_AddRemove_WorksCorrectly()
+        public void AnnotationLineAddRemoveWorksCorrectly()
         {
             // Arrange
             var model = new ChartModel { Title = "Add/Remove Test" };
@@ -322,7 +322,7 @@ namespace FastCharts.Tests.Integration
         [InlineData(LabelPosition.Start)]
         [InlineData(LabelPosition.Middle)]
         [InlineData(LabelPosition.End)]
-        public void AnnotationLine_DifferentLabelPositions_RenderCorrectly(LabelPosition position)
+        public void AnnotationLineDifferentLabelPositionsRenderCorrectly(LabelPosition position)
         {
             // Arrange
             var model = new ChartModel { Title = $"Label Position: {position}" };

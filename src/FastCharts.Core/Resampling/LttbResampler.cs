@@ -13,8 +13,11 @@ namespace FastCharts.Core.Resampling
     /// </summary>
     public sealed class LttbResampler : IResampler
     {
+        /// <inheritdoc />
         public string AlgorithmName => "LTTB (Largest Triangle Three Buckets)";
+        /// <inheritdoc />
         public bool PreservesShape => true;
+        /// <inheritdoc />
         public (int MinPoints, int MaxPoints) OptimalRange => (100, 10_000_000);
 
         /// <summary>
@@ -96,7 +99,10 @@ namespace FastCharts.Core.Resampling
             for (var i = 1; i < targetCount - 1; i++)
             {
                 var index = (int)Math.Round(i * (data.Count - 1.0) / (targetCount - 1.0));
-                if (index >= data.Count) index = data.Count - 1;
+                if (index >= data.Count)
+                {
+                    index = data.Count - 1;
+                }
                 result.Add(data[index]);
             }
             result.Add(data[data.Count - 1]);
@@ -121,7 +127,10 @@ namespace FastCharts.Core.Resampling
                 // (exclusive), so the second-to-last point remains a candidate.
                 var bucketStart = (int)Math.Floor(bucketSize * (i - 1)) + 1;
                 var bucketEnd = (int)Math.Floor(bucketSize * i) + 1;
-                if (bucketEnd > data.Count - 1) bucketEnd = data.Count - 1;
+                if (bucketEnd > data.Count - 1)
+                {
+                    bucketEnd = data.Count - 1;
+                }
 
                 // Get the previous point (from result)
                 var prevPoint = result[result.Count - 1];
@@ -130,7 +139,10 @@ namespace FastCharts.Core.Resampling
                 // The "next bucket" of the last iteration is the final point itself
                 var nextBucketStart = (int)Math.Floor(bucketSize * i) + 1;
                 var nextBucketEnd = (int)Math.Floor(bucketSize * (i + 1)) + 1;
-                if (nextBucketEnd > data.Count) nextBucketEnd = data.Count;
+                if (nextBucketEnd > data.Count)
+                {
+                    nextBucketEnd = data.Count;
+                }
 
                 var avgX = 0.0;
                 var avgY = 0.0;

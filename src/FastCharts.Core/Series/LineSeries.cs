@@ -39,8 +39,12 @@ namespace FastCharts.Core.Series
         /// </summary>
         public IList<PointD> Data => _data;
 
+        /// <inheritdoc />
         public override bool IsEmpty => _data.Count == 0;
 
+        /// <summary>
+        /// Initializes a new, empty <see cref="LineSeries"/>.
+        /// </summary>
         public LineSeries()
         {
             _data = new List<PointD>();
@@ -49,6 +53,9 @@ namespace FastCharts.Core.Series
             _sortState = SortedByX;
         }
 
+        /// <summary>
+        /// Initializes a new <see cref="LineSeries"/> with the given points.
+        /// </summary>
         public LineSeries(IEnumerable<PointD> points)
         {
             _data = new List<PointD>(points);
@@ -498,6 +505,9 @@ namespace FastCharts.Core.Series
             NotifyChanged();
         }
 
+        /// <summary>
+        /// Gets the X extent of the data; O(1) when the data is sorted by X.
+        /// </summary>
         public virtual FRange GetXRange()
         {
             lock (SyncRoot)
@@ -517,6 +527,9 @@ namespace FastCharts.Core.Series
             }
         }
 
+        /// <summary>
+        /// Gets the Y extent of the data.
+        /// </summary>
         public virtual FRange GetYRange()
         {
             lock (SyncRoot)

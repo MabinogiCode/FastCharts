@@ -15,6 +15,9 @@ namespace FastCharts.Core.Axes.Ticks
         private readonly double _logBase;
         private readonly double[] _linearSubdivisions;
 
+        /// <summary>
+        /// Initializes a new instance of the <see cref="LogarithmicTicker"/> class; throws when the base is not positive and finite.
+        /// </summary>
         public LogarithmicTicker(double logBase = 10.0)
         {
             if (logBase <= 0 || double.IsNaN(logBase) || double.IsInfinity(logBase))

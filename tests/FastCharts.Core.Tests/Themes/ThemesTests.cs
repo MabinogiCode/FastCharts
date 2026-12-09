@@ -12,7 +12,7 @@ namespace FastCharts.Core.Tests.Theming
     public class ThemesTests
     {
         [Fact]
-        public void BuiltInThemes_AreAvailableAsSingletons()
+        public void BuiltInThemesAreAvailableAsSingletons()
         {
             ChartThemes.Light.Should().NotBeNull();
             ChartThemes.Dark.Should().NotBeNull();
@@ -21,7 +21,7 @@ namespace FastCharts.Core.Tests.Theming
         }
 
         [Fact]
-        public void ChartModel_ThemeCanBeSwitchedAtRuntime()
+        public void ChartModelThemeCanBeSwitchedAtRuntime()
         {
             using var model = new ChartModel();
 
@@ -33,7 +33,7 @@ namespace FastCharts.Core.Tests.Theming
         }
 
         [Fact]
-        public void CustomTheme_StartsFromBaseThemeValues()
+        public void CustomThemeStartsFromBaseThemeValues()
         {
             var custom = new CustomTheme(ChartThemes.Dark);
 
@@ -42,7 +42,7 @@ namespace FastCharts.Core.Tests.Theming
         }
 
         [Fact]
-        public void CustomTheme_PaletteAndColorsAreOverridable()
+        public void CustomThemePaletteAndColorsAreOverridable()
         {
             var palette = new[] { new ColorRgba(1, 2, 3), new ColorRgba(4, 5, 6) };
             var custom = new CustomTheme
@@ -57,7 +57,7 @@ namespace FastCharts.Core.Tests.Theming
         }
 
         [Fact]
-        public void HighContrastTheme_UsesBlackBackgroundAndThickAxes()
+        public void HighContrastThemeUsesBlackBackgroundAndThickAxes()
         {
             var theme = ChartThemes.HighContrast;
 

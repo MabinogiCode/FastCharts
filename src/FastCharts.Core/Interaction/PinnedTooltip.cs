@@ -10,6 +10,9 @@ namespace FastCharts.Core.Interaction
     /// </summary>
     public sealed class PinnedTooltip
     {
+        /// <summary>
+        /// Initializes a new instance of the <see cref="PinnedTooltip"/> class; the series values are copied.
+        /// </summary>
         public PinnedTooltip(PointD dataPosition, PointD pixelPosition, string text, List<TooltipSeriesValue> seriesValues)
         {
             Id = Guid.NewGuid();
@@ -71,6 +74,9 @@ namespace FastCharts.Core.Interaction
         /// </summary>
         public string Summary => $"{DataPosition.X:F2}, {SeriesValues.Count} series";
 
+        /// <summary>
+        /// Returns a short description with the summary and creation time.
+        /// </summary>
         public override string ToString()
         {
             return $"PinnedTooltip: {Summary} at {CreatedAt:HH:mm:ss}";

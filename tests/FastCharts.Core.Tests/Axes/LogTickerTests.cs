@@ -12,7 +12,7 @@ namespace FastCharts.Core.Tests.Axes
     public class LogTickerTests
     {
         [Fact]
-        public void LogTicker_Constructor_DefaultBase10_InitializesCorrectly()
+        public void LogTickerConstructorDefaultBase10InitializesCorrectly()
         {
             // Arrange & Act
             var ticker = new LogTicker();
@@ -22,7 +22,7 @@ namespace FastCharts.Core.Tests.Axes
         }
 
         [Fact]
-        public void LogTicker_Constructor_InvalidBase_ThrowsException()
+        public void LogTickerConstructorInvalidBaseThrowsException()
         {
             // Act & Assert
             Action act = () => new LogTicker(0);
@@ -30,7 +30,7 @@ namespace FastCharts.Core.Tests.Axes
         }
 
         [Fact]
-        public void GetTicks_ValidRange_ReturnsCorrectTicks()
+        public void GetTicksValidRangeReturnsCorrectTicks()
         {
             // Arrange
             var ticker = new LogTicker();
@@ -49,7 +49,7 @@ namespace FastCharts.Core.Tests.Axes
         }
 
         [Fact]
-        public void GetTicks_LargeRange_LimitsDensity()
+        public void GetTicksLargeRangeLimitsDensity()
         {
             // Arrange
             var ticker = new LogTicker();
@@ -64,7 +64,7 @@ namespace FastCharts.Core.Tests.Axes
         }
 
         [Fact]
-        public void GetTicks_InvalidRange_ReturnsEmpty()
+        public void GetTicksInvalidRangeReturnsEmpty()
         {
             // Arrange
             var ticker = new LogTicker();
@@ -76,7 +76,7 @@ namespace FastCharts.Core.Tests.Axes
         }
 
         [Fact]
-        public void GetMinorTicks_ValidMajorTicks_ReturnsIntermediateValues()
+        public void GetMinorTicksValidMajorTicksReturnsIntermediateValues()
         {
             // Arrange
             var ticker = new LogTicker();
@@ -97,7 +97,7 @@ namespace FastCharts.Core.Tests.Axes
         }
 
         [Fact]
-        public void GetMinorTicks_Base2_ReturnsAppropriateMinors()
+        public void GetMinorTicksBase2ReturnsAppropriateMinors()
         {
             // Arrange
             var ticker = new LogTicker(2.0);

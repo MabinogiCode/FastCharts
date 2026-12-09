@@ -6,6 +6,9 @@ namespace FastCharts.Core.Abstractions
     /// </summary>
     public interface IRenderer<in TSurface>
     {
+        /// <summary>
+        /// Renders the model onto the surface at the given pixel size.
+        /// </summary>
         void Render(ChartModel model, TSurface surface, int pixelWidth, int pixelHeight);
     }
 }

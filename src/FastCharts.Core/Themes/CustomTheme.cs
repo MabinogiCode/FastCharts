@@ -40,26 +40,37 @@ namespace FastCharts.Core.Themes
             SurfaceBackgroundColor = baseTheme.SurfaceBackgroundColor;
         }
 
+        /// <inheritdoc />
         public ColorRgba AxisColor { get; set; }
 
+        /// <inheritdoc />
         public ColorRgba GridColor { get; set; }
 
+        /// <inheritdoc />
         public ColorRgba LabelColor { get; set; }
 
+        /// <inheritdoc />
         public double AxisThickness { get; set; }
 
+        /// <inheritdoc />
         public double GridThickness { get; set; }
 
+        /// <inheritdoc />
         public double TickLength { get; set; }
 
+        /// <inheritdoc />
         public double LabelTextSize { get; set; }
 
+        /// <inheritdoc />
         public ColorRgba PrimarySeriesColor { get; set; }
 
+        /// <inheritdoc />
         public IReadOnlyList<ColorRgba> SeriesPalette { get; set; }
 
+        /// <inheritdoc />
         public ColorRgba PlotBackgroundColor { get; set; }
 
+        /// <inheritdoc />
         public ColorRgba SurfaceBackgroundColor { get; set; }
     }
 }

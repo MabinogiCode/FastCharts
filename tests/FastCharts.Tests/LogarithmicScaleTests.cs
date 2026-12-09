@@ -7,7 +7,7 @@ namespace FastCharts.Tests
     public class LogarithmicScaleTests
     {
         [Fact]
-        public void LogarithmicScale_Constructor_WithValidValues_Succeeds()
+        public void LogarithmicScaleConstructorWithValidValuesSucceeds()
         {
             // Act
             var scale = new LogarithmicScale(1.0, 100.0, 0.0, 400.0, 10.0);
@@ -24,7 +24,7 @@ namespace FastCharts.Tests
         [InlineData(-1.0, 100.0)]
         [InlineData(1.0, 0.0)]
         [InlineData(1.0, -1.0)]
-        public void LogarithmicScale_Constructor_WithInvalidDataRange_ThrowsArgumentException(double dataMin, double dataMax)
+        public void LogarithmicScaleConstructorWithInvalidDataRangeThrowsArgumentException(double dataMin, double dataMax)
         {
             // Act & Assert
             Assert.Throws<ArgumentException>(() => new LogarithmicScale(dataMin, dataMax, 0.0, 400.0, 10.0));
@@ -34,7 +34,7 @@ namespace FastCharts.Tests
         [InlineData(1.0, 0.0)] // 10^0 = 1
         [InlineData(10.0, 200.0)] // 10^1 = 10
         [InlineData(100.0, 400.0)] // 10^2 = 100
-        public void LogarithmicScale_ToPixels_Base10_MapsCorrectly(double dataValue, double expectedPixel)
+        public void LogarithmicScaleToPixelsBase10MapsCorrectly(double dataValue, double expectedPixel)
         {
             // Arrange
             var scale = new LogarithmicScale(1.0, 100.0, 0.0, 400.0, 10.0);
@@ -50,7 +50,7 @@ namespace FastCharts.Tests
         [InlineData(0.0, 1.0)] // 10^0 = 1
         [InlineData(200.0, 10.0)] // 10^1 = 10  
         [InlineData(400.0, 100.0)] // 10^2 = 100
-        public void LogarithmicScale_FromPixels_Base10_MapsCorrectly(double pixelValue, double expectedData)
+        public void LogarithmicScaleFromPixelsBase10MapsCorrectly(double pixelValue, double expectedData)
         {
             // Arrange
             var scale = new LogarithmicScale(1.0, 100.0, 0.0, 400.0, 10.0);
@@ -63,7 +63,7 @@ namespace FastCharts.Tests
         }
 
         [Fact]
-        public void LogarithmicScale_ToPixels_WithNegativeValue_ReturnsPixelMin()
+        public void LogarithmicScaleToPixelsWithNegativeValueReturnsPixelMin()
         {
             // Arrange
             var scale = new LogarithmicScale(1.0, 100.0, 0.0, 400.0, 10.0);
@@ -76,7 +76,7 @@ namespace FastCharts.Tests
         }
 
         [Fact]
-        public void LogarithmicScale_ClampData_ClampsToValidRange()
+        public void LogarithmicScaleClampDataClampsToValidRange()
         {
             // Arrange
             var scale = new LogarithmicScale(1.0, 100.0, 0.0, 400.0, 10.0);

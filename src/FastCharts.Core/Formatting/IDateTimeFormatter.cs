@@ -7,6 +7,9 @@ namespace FastCharts.Core.Formatting
     /// </summary>
     public interface IDateTimeFormatter
     {
+        /// <summary>
+        /// Formats a date as a tick label.
+        /// </summary>
         string Format(DateTime value);
     }
 }

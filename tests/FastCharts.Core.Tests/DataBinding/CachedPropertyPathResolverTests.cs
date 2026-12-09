@@ -10,7 +10,7 @@ namespace FastCharts.Core.Tests.DataBinding
     public class CachedPropertyPathResolverTests
     {
         [Fact]
-        public void GetValue_SimplePath_ReturnsValue()
+        public void GetValueSimplePathReturnsValue()
         {
             var resolver = CachedPropertyPathResolver.Instance;
             var node = new ResolverNode { Name = "abc" };
@@ -19,7 +19,7 @@ namespace FastCharts.Core.Tests.DataBinding
         }
 
         [Fact]
-        public void GetValue_NestedPath_ReturnsValue()
+        public void GetValueNestedPathReturnsValue()
         {
             var resolver = CachedPropertyPathResolver.Instance;
             var node = new ResolverNode { Child = new ResolverLeaf { Value = 3.5 } };
@@ -28,7 +28,7 @@ namespace FastCharts.Core.Tests.DataBinding
         }
 
         [Fact]
-        public void GetValue_NullIntermediate_ReturnsNull()
+        public void GetValueNullIntermediateReturnsNull()
         {
             var resolver = CachedPropertyPathResolver.Instance;
             var node = new ResolverNode { Child = null };
@@ -37,7 +37,7 @@ namespace FastCharts.Core.Tests.DataBinding
         }
 
         [Fact]
-        public void GetValue_UnknownPath_ReturnsNull()
+        public void GetValueUnknownPathReturnsNull()
         {
             var resolver = CachedPropertyPathResolver.Instance;
 
@@ -46,7 +46,7 @@ namespace FastCharts.Core.Tests.DataBinding
         }
 
         [Fact]
-        public void GetValue_NullSourceOrPath_ReturnsNull()
+        public void GetValueNullSourceOrPathReturnsNull()
         {
             var resolver = CachedPropertyPathResolver.Instance;
 
@@ -56,7 +56,7 @@ namespace FastCharts.Core.Tests.DataBinding
         }
 
         [Fact]
-        public void GetValue_RepeatedCalls_UseCachedDelegate()
+        public void GetValueRepeatedCallsUseCachedDelegate()
         {
             var resolver = CachedPropertyPathResolver.Instance;
             var node = new ResolverNode { Child = new ResolverLeaf { Value = 1 } };
@@ -68,7 +68,7 @@ namespace FastCharts.Core.Tests.DataBinding
         }
 
         [Fact]
-        public void GetValue_DerivedInstances_ResolveBaseProperties()
+        public void GetValueDerivedInstancesResolveBaseProperties()
         {
             var resolver = CachedPropertyPathResolver.Instance;
             var derived = new ResolverDerivedNode { Name = "derived", Child = new ResolverLeaf { Value = 7 } };
@@ -79,7 +79,7 @@ namespace FastCharts.Core.Tests.DataBinding
         }
 
         [Fact]
-        public void IsValidPath_And_PropertyType_DelegateToReflection()
+        public void IsValidPathAndPropertyTypeDelegateToReflection()
         {
             var resolver = CachedPropertyPathResolver.Instance;
 
@@ -89,7 +89,7 @@ namespace FastCharts.Core.Tests.DataBinding
         }
 
         [Fact]
-        public void SetValue_WritesProperty()
+        public void SetValueWritesProperty()
         {
             var resolver = CachedPropertyPathResolver.Instance;
             var node = new ResolverNode { Child = new ResolverLeaf() };

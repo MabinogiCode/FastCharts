@@ -6,13 +6,29 @@ using FastCharts.Core.Utilities;
 
 namespace FastCharts.Core.Series;
 
+/// <summary>
+/// Scatter series: one marker per point, no connecting line.
+/// </summary>
 public class ScatterSeries : SeriesBase, ISeriesRangeProvider
 {
+    /// <summary>
+    /// Gets the points.
+    /// </summary>
     public IList<PointD> Data { get; }
+    /// <summary>
+    /// Gets or sets the marker size.
+    /// </summary>
     public double MarkerSize { get; set; }
+    /// <summary>
+    /// Gets or sets the marker shape.
+    /// </summary>
     public MarkerShape MarkerShape { get; set; }
+    /// <inheritdoc />
     public override bool IsEmpty => Data == null || Data.Count == 0;
 
+    /// <summary>
+    /// Initializes a new, empty <see cref="ScatterSeries"/>.
+    /// </summary>
     public ScatterSeries()
     {
         Data = new List<PointD>();
@@ -20,6 +36,9 @@ public class ScatterSeries : SeriesBase, ISeriesRangeProvider
         MarkerShape = MarkerShape.Circle;
     }
 
+    /// <summary>
+    /// Initializes a new <see cref="ScatterSeries"/> with the given points.
+    /// </summary>
     public ScatterSeries(IEnumerable<PointD> points)
     {
         Data = new List<PointD>(points);
@@ -27,6 +46,9 @@ public class ScatterSeries : SeriesBase, ISeriesRangeProvider
         MarkerShape = MarkerShape.Circle;
     }
 
+    /// <summary>
+    /// Gets the X extent of the points.
+    /// </summary>
     public FRange GetXRange()
     {
         if (IsEmpty)
@@ -37,6 +59,9 @@ public class ScatterSeries : SeriesBase, ISeriesRangeProvider
         return new FRange(min, max);
     }
 
+    /// <summary>
+    /// Gets the Y extent of the points.
+    /// </summary>
     public FRange GetYRange()
     {
         if (IsEmpty)

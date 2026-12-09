@@ -6,6 +6,9 @@ namespace FastCharts.Core.Interaction
     /// </summary>
     public interface IBehavior
     {
+        /// <summary>
+        /// Handles an interaction event; returns <c>true</c> when it was consumed and a redraw is wanted.
+        /// </summary>
         bool OnEvent(ChartModel model, InteractionEvent ev);
     }
 }

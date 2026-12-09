@@ -16,6 +16,10 @@ using System.Threading.Tasks;
 
 namespace FastCharts.Rendering.Skia
 {
+    /// <summary>
+    /// Skia renderer for a <see cref="FastCharts.Core.ChartModel"/>: draws grid, series, annotations,
+    /// axes, legend and overlays onto an <c>SKCanvas</c>, and exports to bitmap, PNG and SVG.
+    /// </summary>
     public sealed class SkiaChartRenderer : IAsyncChartRenderer<SKCanvas>, IChartExporter, ISvgChartExporter, IRenderer<SKCanvas>
     {
         private readonly GridLayer _grid = new();
@@ -24,6 +28,7 @@ namespace FastCharts.Rendering.Skia
         private readonly AxesTicksLayer _axesTicks = new();
         private readonly LegendLayer _legend = new();
 
+        /// <inheritdoc />
         public void Render(ChartModel model, SKCanvas canvas, int pixelWidth, int pixelHeight)
         {
             if (model == null)
@@ -123,6 +128,9 @@ namespace FastCharts.Rendering.Skia
             }
         }
 
+        /// <summary>
+        /// Renders the chart into a new <c>SKBitmap</c> of the given pixel size. The caller owns and must dispose the bitmap.
+        /// </summary>
         public SKBitmap RenderToBitmap(ChartModel model, int pixelWidth, int pixelHeight, bool transparentBackground = false)
         {
             var info = new SKImageInfo(pixelWidth, pixelHeight, SKColorType.Bgra8888, SKAlphaType.Premul);
@@ -175,6 +183,7 @@ namespace FastCharts.Rendering.Skia
             destination.Flush();
         }
 
+        /// <inheritdoc />
         public void ExportPng(ChartModel model, Stream destination, int pixelWidth, int pixelHeight, int quality = 100, bool transparentBackground = false)
         {
             if (model == null)
@@ -192,6 +201,7 @@ namespace FastCharts.Rendering.Skia
             destination.Flush();
         }
 
+        /// <inheritdoc />
         public async Task ExportPngAsync(ChartModel model, Stream destination, int pixelWidth, int pixelHeight, int quality = 100, bool transparentBackground = false, CancellationToken cancellationToken = default)
         {
             if (model == null)
@@ -229,6 +239,9 @@ namespace FastCharts.Rendering.Skia
             }
         }
 
+        /// <summary>
+        /// Asynchronous variant of <c>RenderToBitmap</c>: renders on a background thread and honors cancellation.
+        /// </summary>
         public async Task<SKBitmap> RenderToBitmapAsync(ChartModel model, int pixelWidth, int pixelHeight, bool transparentBackground = false, CancellationToken cancellationToken = default)
         {
             if (model == null)
@@ -243,6 +256,7 @@ namespace FastCharts.Rendering.Skia
             }, cancellationToken).ConfigureAwait(false);
         }
 
+        /// <inheritdoc />
         public async Task RenderAsync(ChartModel model, SKCanvas canvas, int pixelWidth, int pixelHeight, CancellationToken cancellationToken = default)
         {
             if (model == null)

@@ -3,23 +3,33 @@ using FastCharts.Core.Primitives;
 
 namespace FastCharts.Core.Interactivity;
 
+/// <summary>
+/// Default <see cref="IViewport"/>: stores the visible X and Y ranges.
+/// </summary>
 public sealed class Viewport : IViewport
 {
+    /// <summary>
+    /// Initializes a new instance of the <see cref="Viewport"/> class.
+    /// </summary>
     public Viewport(FRange x, FRange y)
     {
         X = x;
         Y = y;
     }
 
+    /// <inheritdoc />
     public FRange X { get; private set; }
+    /// <inheritdoc />
     public FRange Y { get; private set; }
 
+    /// <inheritdoc />
     public void SetVisible(FRange x, FRange y)
     {
         X = x;
         Y = y;
     }
 
+    /// <inheritdoc />
     public void Zoom(double scaleX, double scaleY, PointD pivotData)
     {
         var newX = new FRange(
@@ -33,6 +43,7 @@ public sealed class Viewport : IViewport
         SetVisible(newX, newY);
     }
 
+    /// <inheritdoc />
     public void Pan(double dxData, double dyData)
     {
         SetVisible(
