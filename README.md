@@ -185,6 +185,18 @@ model.AddSeries(series);          // renders like any other series
 readings.Add(new SensorReading()); // chart updates automatically
 ```
 
+### Heatmap & Color Axis
+```csharp
+// 3 columns x 2 rows, row-major, row 0 = lowest Y; extent = X 0..3, Y 0..2
+var values = new[] { 1.0, 2.0, 3.0,
+                     4.0, double.NaN, 6.0 };   // NaN = empty cell
+model.AddHeatmap(values, columns: 3, rows: 2, xMin: 0, xMax: 3, yMin: 0, yMax: 2);
+
+model.ColorAxis.Gradient = ColorGradients.Heat;   // Viridis (default), Heat, CoolWarm, Grayscale
+model.ColorAxis.Title = "Density";                // color bar is drawn right of the plot
+// model.ColorAxis.Range = new FRange(0, 10);     // fixed range (auto-fits the data by default)
+```
+
 ### Finance: Candlesticks, Volume & Indicators
 ```csharp
 var candles = new OhlcSeries(ohlcPoints)   // OhlcPoint(x, o, h, l, c, volume)

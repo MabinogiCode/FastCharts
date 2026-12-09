@@ -1,5 +1,6 @@
 using System;
 using FastCharts.Core.Primitives;
+using FastCharts.Core.Series;
 
 namespace FastCharts.Core.Helpers
 {
@@ -46,7 +47,44 @@ namespace FastCharts.Core.Helpers
                 throw new ArgumentNullException(nameof(model));
             }
 
-            return Compute(model.PlotMargins, model.YAxisSecondary != null, surfaceWidth, surfaceHeight);
+            var area = Compute(model.PlotMargins, model.YAxisSecondary != null, surfaceWidth, surfaceHeight);
+            if (!HasColorBar(model))
+            {
+                return area;
+            }
+
+            return new PlotArea(area.Left, area.Top, area.Width - ColorBarReservedWidth, area.Height);
+        }
+
+        /// <summary>
+        /// Width reserved on the right of the plot for the color bar and its labels.
+        /// </summary>
+        public const double ColorBarReservedWidth = 70.0;
+
+        /// <summary>
+        /// True when a color bar is drawn: the color axis is visible and a visible heatmap is in the chart.
+        /// </summary>
+        public static bool HasColorBar(ChartModel model)
+        {
+            if (model == null)
+            {
+                throw new ArgumentNullException(nameof(model));
+            }
+
+            if (!model.ColorAxis.IsVisible)
+            {
+                return false;
+            }
+
+            foreach (var s in model.Series)
+            {
+                if (s is HeatmapSeries && s.IsVisible)
+                {
+                    return true;
+                }
+            }
+
+            return false;
         }
     }
 }

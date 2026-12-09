@@ -28,7 +28,7 @@ High‑performance, extensible .NET charting library (Core + Skia renderer + WPF
 | P1-AX-MULTI | Multiple Y axes | Support attaching series to left/right axes | Refactor ChartModel.Axes collection |
 | P1-AX-LOG | Log axis | Base‑10 (later custom bases) | Separate LogNumericAxis |
 | P1-AX-CAT | Category axis | Discrete string labels with custom spacing | CategoryAxis for bar charts |
-| P1-AX-COLOR | Color scale axis | Continuous color mapping for heatmaps | ColorAxis with gradient |
+| P1-AX-COLOR | Color scale axis ✅ | Continuous color mapping for heatmaps | `ColorAxis` (gradient, auto/fixed range, color bar) |
 | P1-ANN-LINE | Annotation line | Horizontal/vertical line with label | IAnnotation start |
 | P1-ANN-RANGE | Range highlight | Filled band between two values (X or Y) | Depends on annotation layer |
 | P1-EXPORT-PNG | PNG export | Render to SKBitmap / stream | Reuse existing render path |
@@ -51,7 +51,7 @@ Deliverables for phase closure: feature flags, tests, basic docs updates.
 | P2-SERIES-CANDLESTICK | Enhanced OHLC | Volume bars, custom colors | High |
 | P2-SERIES-SPLINE | Spline interpolation | Cubic/Bezier smooth curves | Medium |
 | P2-SERIES-BUBBLE | Bubble charts | X/Y/Size mapping with scaling | Medium |
-| P2-HEATMAP | HeatMap series | Uniform grid + continuous color scale | High |
+| P2-HEATMAP | HeatMap series ✅ | Uniform grid + continuous color scale | `HeatmapSeries`, `model.AddHeatmap(...)` |
 | P2-HISTOGRAM | Histogram / density | Auto bin or user supplied | High |
 | P2-BOXPLOT | Box & whisker | From statistical summary (Q1,Q2,Q3,outliers) | Medium |
 | P2-AX-LINK | Linked axes across charts | Sync zoom/pan between models | High |
@@ -199,7 +199,7 @@ Long-term target: feature parity with premium WPF charting (SciChart).
 
 ### v1.5 — "Analytics" (in progress)
 - [x] Pre-v1.5 hygiene (2026-12-09): software harness, warnings-as-errors everywhere, CA1707 (no underscores), central NuGet versions, braces enforced in Core
-- Heatmap + color axis (P2-HEATMAP, P1-AX-COLOR)
+- [x] Heatmap + color axis (P2-HEATMAP, P1-AX-COLOR) — `model.AddHeatmap(values, columns, rows, xMin, xMax, yMin, yMax)`, `ColorAxis` with 4 preset gradients and a color bar
 - [x] Histogram with auto-binning (P2-HISTOGRAM): `model.AddHistogram(values)` — Sturges auto-bins, contiguous bars, `HistogramBuilder` unit-tested
 - Draggable text/shape annotations (P2-ANNOT-TEXT/SHAPE)
 
