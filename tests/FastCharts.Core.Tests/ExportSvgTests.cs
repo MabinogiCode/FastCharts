@@ -23,7 +23,7 @@ namespace FastCharts.Core.Tests
         }
 
         [Fact]
-        public void ExportSvg_WritesSvgDocument()
+        public void ExportSvgWritesSvgDocument()
         {
             using var model = CreateModel();
             var renderer = new SkiaChartRenderer();
@@ -38,7 +38,7 @@ namespace FastCharts.Core.Tests
         }
 
         [Fact]
-        public void ExportSvg_ContainsVectorPaths_NotJustAnImage()
+        public void ExportSvgContainsVectorPathsNotJustAnImage()
         {
             using var model = CreateModel();
             var renderer = new SkiaChartRenderer();
@@ -51,7 +51,7 @@ namespace FastCharts.Core.Tests
         }
 
         [Fact]
-        public void ExportSvg_InvalidArguments_Throw()
+        public void ExportSvgInvalidArgumentsThrow()
         {
             using var model = CreateModel();
             var renderer = new SkiaChartRenderer();
@@ -63,7 +63,7 @@ namespace FastCharts.Core.Tests
         }
 
         [Fact]
-        public void ChartExportService_ExportsSvgStringAndFile()
+        public void ChartExportServiceExportsSvgStringAndFile()
         {
             using var model = CreateModel();
             var service = new ChartExportService(new SkiaChartRenderer());
@@ -88,7 +88,7 @@ namespace FastCharts.Core.Tests
         }
 
         [Fact]
-        public void ExportSvg_WithSplineAndMarkers_Succeeds()
+        public void ExportSvgWithSplineAndMarkersSucceeds()
         {
             using var model = new ChartModel();
             var series = model.AddSeries(new Dictionary<double, double> { [0] = 1, [1] = 4, [2] = 2, [3] = 5 });

@@ -7,6 +7,9 @@ namespace FastCharts.Core.Abstractions
     /// </summary>
     public class StreamingDataEventArgs : EventArgs
     {
+        /// <summary>
+        /// Initializes a new instance of the <see cref="StreamingDataEventArgs"/> class.
+        /// </summary>
         public StreamingDataEventArgs(int pointCount, int pointsAdded = 0, int pointsRemoved = 0)
         {
             PointCount = pointCount;

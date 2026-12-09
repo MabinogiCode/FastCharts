@@ -5,6 +5,9 @@ using System.Linq;
 
 namespace FastCharts.Core.Interaction;
 
+/// <summary>
+/// Observable state shared by the behaviors and the renderer: crosshair, tooltip, selection rectangle, nearest point, legend hit areas and pinned tooltips.
+/// </summary>
 public sealed class InteractionState : ReactiveObject
 {
     private bool _showCrosshair;
@@ -26,103 +29,157 @@ public sealed class InteractionState : ReactiveObject
     private int _nearestYAxisIndex;
     private bool _isPanning;
 
+    /// <summary>
+    /// Initializes a new instance of the <see cref="InteractionState"/> class.
+    /// </summary>
     public InteractionState()
     {
         PinnedTooltips = new List<PinnedTooltip>();
     }
 
+    /// <summary>
+    /// Gets or sets whether the crosshair is drawn.
+    /// </summary>
     public bool ShowCrosshair
     {
         get => _showCrosshair;
         set => this.RaiseAndSetIfChanged(ref _showCrosshair, value);
     }
 
+    /// <summary>
+    /// Gets or sets the pointer X position in pixels.
+    /// </summary>
     public double PixelX
     {
         get => _pixelX;
         set => this.RaiseAndSetIfChanged(ref _pixelX, value);
     }
 
+    /// <summary>
+    /// Gets or sets the pointer Y position in pixels.
+    /// </summary>
     public double PixelY
     {
         get => _pixelY;
         set => this.RaiseAndSetIfChanged(ref _pixelY, value);
     }
 
+    /// <summary>
+    /// Gets or sets the X data coordinate under the pointer, if known.
+    /// </summary>
     public double? DataX
     {
         get => _dataX;
         set => this.RaiseAndSetIfChanged(ref _dataX, value);
     }
 
+    /// <summary>
+    /// Gets or sets the Y data coordinate under the pointer, if known.
+    /// </summary>
     public double? DataY
     {
         get => _dataY;
         set => this.RaiseAndSetIfChanged(ref _dataY, value);
     }
 
+    /// <summary>
+    /// Gets or sets the tooltip text, or <c>null</c> when no tooltip is shown.
+    /// </summary>
     public string? TooltipText
     {
         get => _tooltipText;
         set => this.RaiseAndSetIfChanged(ref _tooltipText, value);
     }
 
+    /// <summary>
+    /// Gets the per-series values listed in the tooltip.
+    /// </summary>
     public System.Collections.Generic.List<TooltipSeriesValue> TooltipSeries { get; } = new();
 
+    /// <summary>
+    /// Gets or sets whether the tooltip is locked at <see cref="TooltipAnchorX"/> instead of following the pointer.
+    /// </summary>
     public bool TooltipLocked
     {
         get => _tooltipLocked;
         set => this.RaiseAndSetIfChanged(ref _tooltipLocked, value);
     }
 
+    /// <summary>
+    /// Gets or sets the X data coordinate the locked tooltip is anchored to.
+    /// </summary>
     public double? TooltipAnchorX
     {
         get => _tooltipAnchorX;
         set => this.RaiseAndSetIfChanged(ref _tooltipAnchorX, value);
     }
 
+    /// <summary>
+    /// Gets or sets whether the zoom selection rectangle is drawn.
+    /// </summary>
     public bool ShowSelectionRect
     {
         get => _showSelectionRect;
         set => this.RaiseAndSetIfChanged(ref _showSelectionRect, value);
     }
 
+    /// <summary>
+    /// Gets or sets the X pixel of the selection start corner.
+    /// </summary>
     public double SelX1
     {
         get => _selX1;
         set => this.RaiseAndSetIfChanged(ref _selX1, value);
     }
 
+    /// <summary>
+    /// Gets or sets the Y pixel of the selection start corner.
+    /// </summary>
     public double SelY1
     {
         get => _selY1;
         set => this.RaiseAndSetIfChanged(ref _selY1, value);
     }
 
+    /// <summary>
+    /// Gets or sets the X pixel of the selection end corner.
+    /// </summary>
     public double SelX2
     {
         get => _selX2;
         set => this.RaiseAndSetIfChanged(ref _selX2, value);
     }
 
+    /// <summary>
+    /// Gets or sets the Y pixel of the selection end corner.
+    /// </summary>
     public double SelY2
     {
         get => _selY2;
         set => this.RaiseAndSetIfChanged(ref _selY2, value);
     }
 
+    /// <summary>
+    /// Gets or sets whether the nearest data point is highlighted.
+    /// </summary>
     public bool ShowNearest
     {
         get => _showNearest;
         set => this.RaiseAndSetIfChanged(ref _showNearest, value);
     }
 
+    /// <summary>
+    /// Gets or sets the X data coordinate of the highlighted nearest point.
+    /// </summary>
     public double NearestDataX
     {
         get => _nearestDataX;
         set => this.RaiseAndSetIfChanged(ref _nearestDataX, value);
     }
 
+    /// <summary>
+    /// Gets or sets the Y data coordinate of the highlighted nearest point.
+    /// </summary>
     public double NearestDataY
     {
         get => _nearestDataY;
@@ -139,8 +196,14 @@ public sealed class InteractionState : ReactiveObject
         set => this.RaiseAndSetIfChanged(ref _nearestYAxisIndex, value);
     }
 
+    /// <summary>
+    /// Gets or sets the clickable legend areas, refreshed by the legend renderer on every frame.
+    /// </summary>
     public System.Collections.Generic.List<LegendHit> LegendHits { get; set; } = new();
 
+    /// <summary>
+    /// Gets or sets whether a pan drag is in progress.
+    /// </summary>
     public bool IsPanning
     {
         get => _isPanning;
@@ -166,7 +229,9 @@ public sealed class InteractionState : ReactiveObject
     public PinnedTooltip? PinCurrentTooltip(string? label = null)
     {
         if (string.IsNullOrEmpty(TooltipText) || !DataX.HasValue || !DataY.HasValue)
+        {
             return null;
+        }
 
         var pinnedTooltip = new PinnedTooltip(
             new Primitives.PointD(DataX.Value, DataY.Value),
@@ -192,7 +257,9 @@ public sealed class InteractionState : ReactiveObject
     {
         var tooltip = PinnedTooltips.Find(t => t.Id == tooltipId);
         if (tooltip == null)
+        {
             return false;
+        }
 
         PinnedTooltips.Remove(tooltip);
         PinnedTooltipChanged?.Invoke(this, new PinnedTooltipEventArgs(tooltip, PinnedTooltipAction.Unpinned));
@@ -208,7 +275,9 @@ public sealed class InteractionState : ReactiveObject
     {
         var tooltip = PinnedTooltips.Find(t => t.Id == tooltipId);
         if (tooltip == null)
+        {
             return null;
+        }
 
         tooltip.IsVisible = !tooltip.IsVisible;
         PinnedTooltipChanged?.Invoke(this, new PinnedTooltipEventArgs(tooltip, PinnedTooltipAction.VisibilityToggled));
@@ -221,7 +290,9 @@ public sealed class InteractionState : ReactiveObject
     public void ClearAllPinnedTooltips()
     {
         if (PinnedTooltips.Count == 0)
+        {
             return;
+        }
 
         PinnedTooltips.Clear();
         // Use a dummy tooltip for the event since we don't have a specific one

@@ -9,7 +9,7 @@ namespace FastCharts.Core.Tests;
 public class DoubleUtilsTests
 {
     [Fact]
-    public void AreEqual_WithEqualValues_ShouldReturnTrue()
+    public void AreEqualWithEqualValuesShouldReturnTrue()
     {
         var a = 1.0;
         var b = 1.0;
@@ -18,7 +18,7 @@ public class DoubleUtilsTests
     }
 
     [Fact]
-    public void AreEqual_WithVeryCloseValues_ShouldReturnTrue()
+    public void AreEqualWithVeryCloseValuesShouldReturnTrue()
     {
         var a = 0.1 + 0.2;
         var b = 0.3;
@@ -27,7 +27,7 @@ public class DoubleUtilsTests
     }
 
     [Fact]
-    public void AreEqual_WithDifferentValues_ShouldReturnFalse()
+    public void AreEqualWithDifferentValuesShouldReturnFalse()
     {
         var a = 1.0;
         var b = 2.0;
@@ -36,7 +36,7 @@ public class DoubleUtilsTests
     }
 
     [Fact]
-    public void IsZero_WithZero_ShouldReturnTrue()
+    public void IsZeroWithZeroShouldReturnTrue()
     {
         var value = 0.0;
 
@@ -44,7 +44,7 @@ public class DoubleUtilsTests
     }
 
     [Fact]
-    public void IsZero_WithVerySmallValue_ShouldReturnTrue()
+    public void IsZeroWithVerySmallValueShouldReturnTrue()
     {
         var value = 1e-16;
 
@@ -52,7 +52,7 @@ public class DoubleUtilsTests
     }
 
     [Fact]
-    public void IsZero_WithNonZeroValue_ShouldReturnFalse()
+    public void IsZeroWithNonZeroValueShouldReturnFalse()
     {
         var value = 1.0;
 
@@ -60,7 +60,7 @@ public class DoubleUtilsTests
     }
 
     [Fact]
-    public void AreEqual_WithNaN_ShouldHandleCorrectly()
+    public void AreEqualWithNaNShouldHandleCorrectly()
     {
         var a = double.NaN;
         var b = double.NaN;
@@ -70,7 +70,7 @@ public class DoubleUtilsTests
     }
 
     [Fact]
-    public void AreEqual_WithInfinity_ShouldHandleCorrectly()
+    public void AreEqualWithInfinityShouldHandleCorrectly()
     {
         var a = double.PositiveInfinity;
         var b = double.PositiveInfinity;
@@ -81,7 +81,7 @@ public class DoubleUtilsTests
     }
 
     [Fact]
-    public void AreNotEqual_ShouldBeOppositeOfAreEqual()
+    public void AreNotEqualShouldBeOppositeOfAreEqual()
     {
         var a = 1.0;
         var b = 1.0;
@@ -92,7 +92,7 @@ public class DoubleUtilsTests
     }
 
     [Fact]
-    public void IsNotZero_ShouldBeOppositeOfIsZero()
+    public void IsNotZeroShouldBeOppositeOfIsZero()
     {
         var zero = 0.0;
         var nonZero = 1.0;
@@ -102,7 +102,7 @@ public class DoubleUtilsTests
     }
 
     [Fact]
-    public void AreEqual_WithCustomEpsilon_ShouldRespectEpsilon()
+    public void AreEqualWithCustomEpsilonShouldRespectEpsilon()
     {
         var a = 1.0;
         var b = 1.1;

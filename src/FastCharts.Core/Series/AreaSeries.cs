@@ -20,6 +20,9 @@ namespace FastCharts.Core.Series
         /// </summary>
         public double FillOpacity { get; set; }
 
+        /// <summary>
+        /// Initializes a new, empty <see cref="AreaSeries"/> (baseline 0, fill opacity 0.35).
+        /// </summary>
         public AreaSeries()
             : base(new List<PointD>())
         {
@@ -27,6 +30,9 @@ namespace FastCharts.Core.Series
             this.FillOpacity = 0.35; // 35% default
         }
 
+        /// <summary>
+        /// Initializes a new <see cref="AreaSeries"/> with the given points.
+        /// </summary>
         public AreaSeries(IEnumerable<PointD> points)
             : base(points)
         {

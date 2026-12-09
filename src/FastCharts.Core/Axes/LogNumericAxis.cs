@@ -14,6 +14,9 @@ namespace FastCharts.Core.Axes
     public sealed class LogNumericAxis : AxisBase, IAxis<double>
     {
         private readonly double _logBase;
+        /// <summary>
+        /// Smallest value the axis accepts; anything below is clamped because a logarithm needs positive input.
+        /// </summary>
         public const double MinPositiveValue = 1e-10;
 
         /// <summary>
@@ -42,8 +45,13 @@ namespace FastCharts.Core.Axes
             NumberFormatter = new ScientificNumberFormatter();
         }
 
+        /// <inheritdoc />
         public IScale<double> Scale { get; private set; }
+        /// <inheritdoc />
         public ITicker<double> Ticker { get; }
+        /// <summary>
+        /// Gets or sets the formatter of tick labels (scientific notation by default).
+        /// </summary>
         public INumberFormatter? NumberFormatter { get; set; }
 
         /// <summary>
@@ -51,6 +59,7 @@ namespace FastCharts.Core.Axes
         /// </summary>
         public double LogBase => _logBase;
 
+        /// <inheritdoc />
         public override void UpdateScale(double pixelMin, double pixelMax)
         {
             // Ensure we have a valid positive range

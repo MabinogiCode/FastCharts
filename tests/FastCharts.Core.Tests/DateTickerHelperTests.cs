@@ -16,7 +16,7 @@ public class DateTickerHelperTests
     [InlineData(500.0)] // 500 days (monthly) -> Month, 1
     [InlineData(2000.0)] // 2000 days (quarterly) -> Month, 3
     [InlineData(5000.0)] // 5000 days (yearly) -> Year, 1
-    public void ChooseUnit_ShouldSelectAppropriateUnitAndStep(double days)
+    public void ChooseUnitShouldSelectAppropriateUnitAndStep(double days)
     {
         // Act
         DateTickerHelper.ChooseUnit(days, out var unit, out var step);
@@ -60,7 +60,7 @@ public class DateTickerHelperTests
     }
 
     [Fact]
-    public void Align_ShouldAlignSecondCorrectly()
+    public void AlignShouldAlignSecondCorrectly()
     {
         // Arrange
         var input = new DateTime(2024, 3, 15, 14, 27, 33);
@@ -74,7 +74,7 @@ public class DateTickerHelperTests
     }
 
     [Fact]
-    public void Align_ShouldAlignMinuteCorrectly()
+    public void AlignShouldAlignMinuteCorrectly()
     {
         // Arrange
         var input = new DateTime(2024, 3, 15, 14, 27, 33);
@@ -88,7 +88,7 @@ public class DateTickerHelperTests
     }
 
     [Fact]
-    public void Align_ShouldAlignHourCorrectly()
+    public void AlignShouldAlignHourCorrectly()
     {
         // Arrange
         var input = new DateTime(2024, 3, 15, 14, 27, 33);
@@ -102,7 +102,7 @@ public class DateTickerHelperTests
     }
 
     [Fact]
-    public void Align_ShouldAlignDayCorrectly()
+    public void AlignShouldAlignDayCorrectly()
     {
         // Arrange
         var input = new DateTime(2024, 3, 15, 14, 27, 33);
@@ -116,7 +116,7 @@ public class DateTickerHelperTests
     }
 
     [Fact]
-    public void Align_ShouldAlignMonthCorrectly()
+    public void AlignShouldAlignMonthCorrectly()
     {
         // Arrange
         var input = new DateTime(2024, 3, 15, 14, 27, 33);
@@ -130,7 +130,7 @@ public class DateTickerHelperTests
     }
 
     [Fact]
-    public void Align_ShouldAlignYearCorrectly()
+    public void AlignShouldAlignYearCorrectly()
     {
         // Arrange
         var input = new DateTime(2024, 3, 15, 14, 27, 33);
@@ -144,7 +144,7 @@ public class DateTickerHelperTests
     }
 
     [Fact]
-    public void Add_ShouldAddSecondsCorrectly()
+    public void AddShouldAddSecondsCorrectly()
     {
         // Arrange
         var input = new DateTime(2024, 3, 15, 12, 0, 0);
@@ -158,7 +158,7 @@ public class DateTickerHelperTests
     }
 
     [Fact]
-    public void Add_ShouldAddMinutesCorrectly()
+    public void AddShouldAddMinutesCorrectly()
     {
         // Arrange
         var input = new DateTime(2024, 3, 15, 12, 0, 0);
@@ -172,7 +172,7 @@ public class DateTickerHelperTests
     }
 
     [Fact]
-    public void Add_ShouldAddHoursCorrectly()
+    public void AddShouldAddHoursCorrectly()
     {
         // Arrange
         var input = new DateTime(2024, 3, 15, 12, 0, 0);
@@ -186,7 +186,7 @@ public class DateTickerHelperTests
     }
 
     [Fact]
-    public void Add_ShouldAddDaysCorrectly()
+    public void AddShouldAddDaysCorrectly()
     {
         // Arrange
         var input = new DateTime(2024, 3, 15, 12, 0, 0);
@@ -200,7 +200,7 @@ public class DateTickerHelperTests
     }
 
     [Fact]
-    public void Add_ShouldAddMonthsCorrectly()
+    public void AddShouldAddMonthsCorrectly()
     {
         // Arrange
         var input = new DateTime(2024, 3, 15, 12, 0, 0);
@@ -214,7 +214,7 @@ public class DateTickerHelperTests
     }
 
     [Fact]
-    public void Add_ShouldAddYearsCorrectly()
+    public void AddShouldAddYearsCorrectly()
     {
         // Arrange
         var input = new DateTime(2024, 3, 15, 12, 0, 0);
@@ -228,7 +228,7 @@ public class DateTickerHelperTests
     }
 
     [Fact]
-    public void ClampOADate_ShouldReturnValueWhenInRange()
+    public void ClampOADateShouldReturnValueWhenInRange()
     {
         // Arrange
         var validOADate = new DateTime(2024, 1, 1).ToOADate();
@@ -241,7 +241,7 @@ public class DateTickerHelperTests
     }
 
     [Fact]
-    public void ClampOADate_ShouldClampToMinValueWhenTooLow()
+    public void ClampOADateShouldClampToMinValueWhenTooLow()
     {
         // Arrange
         var tooLowOADate = DateTime.MinValue.ToOADate() - 1000;
@@ -254,7 +254,7 @@ public class DateTickerHelperTests
     }
 
     [Fact]
-    public void ClampOADate_ShouldClampToMaxValueWhenTooHigh()
+    public void ClampOADateShouldClampToMaxValueWhenTooHigh()
     {
         // Arrange
         var tooHighOADate = DateTime.MaxValue.ToOADate() + 1000;
@@ -270,7 +270,7 @@ public class DateTickerHelperTests
     [InlineData("2024-02-15 14:27:33", 5)] // February with 29 days (leap year)
     [InlineData("2023-02-15 14:27:33", 5)] // February with 28 days (non-leap year)
     [InlineData("2024-01-31 14:27:33", 7)] // January with 31 days
-    public void Align_WithDayUnit_ShouldRespectMonthBoundaries(string inputDate, int step)
+    public void AlignWithDayUnitShouldRespectMonthBoundaries(string inputDate, int step)
     {
         // Arrange
         var input = DateTime.Parse(inputDate);
@@ -288,7 +288,7 @@ public class DateTickerHelperTests
     }
 
     [Fact]
-    public void Align_WithQuarterlyMonths_ShouldAlignCorrectly()
+    public void AlignWithQuarterlyMonthsShouldAlignCorrectly()
     {
         // Arrange
         var julyInput = new DateTime(2024, 7, 15, 14, 27, 33);
@@ -304,7 +304,7 @@ public class DateTickerHelperTests
     }
 
     [Fact]
-    public void Align_WithYearStep_ShouldAlignCorrectly()
+    public void AlignWithYearStepShouldAlignCorrectly()
     {
         // Arrange
         var input2024 = new DateTime(2024, 3, 15, 14, 27, 33);

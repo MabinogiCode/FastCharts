@@ -2,8 +2,12 @@ using System;
 using System.Collections.Generic;
 namespace FastCharts.Wpf.Downsampling
 {
+    /// <summary>
+    /// Downsampler that keeps, for each horizontal pixel column, the minimum and maximum Y points so spikes survive decimation.
+    /// </summary>
     public sealed class MinMaxPerPixelDownsampler : IDownsampler
     {
+        /// <inheritdoc />
         public IReadOnlyList<int> Downsample(double[] X, double[] Y, int pixelWidth, int maxPointsPerPixel = 2)
         {
             var result = new List<int>(Math.Min(X.Length, pixelWidth * maxPointsPerPixel + 2));

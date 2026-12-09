@@ -8,8 +8,14 @@ using FastCharts.Core.Utilities;
 
 namespace FastCharts.Core.Axes;
 
+/// <summary>
+/// Linear numeric axis with "nice" ticks.
+/// </summary>
 public sealed class NumericAxis : AxisBase, IAxis<double>
 {
+    /// <summary>
+    /// Initializes a new instance of the <see cref="NumericAxis"/> class.
+    /// </summary>
     public NumericAxis()
     {
         Scale = new LinearScale(0, 1, 0, 1);
@@ -19,10 +25,16 @@ public sealed class NumericAxis : AxisBase, IAxis<double>
         NumberFormatter = new CompactNumberFormatter();
     }
 
+    /// <inheritdoc />
     public IScale<double> Scale { get; private set; }
+    /// <inheritdoc />
     public ITicker<double> Ticker { get; }
+    /// <summary>
+    /// Gets or sets the formatter of tick labels, or <c>null</c> to use <see cref="AxisBase.LabelFormat"/>.
+    /// </summary>
     public INumberFormatter? NumberFormatter { get; set; }
 
+    /// <inheritdoc />
     public override void UpdateScale(double pixelMin, double pixelMax)
     {
         Scale = new LinearScale(VisibleRange.Min, VisibleRange.Max, pixelMin, pixelMax);

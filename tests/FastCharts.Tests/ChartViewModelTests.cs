@@ -15,7 +15,7 @@ namespace FastCharts.Tests
     public class ChartViewModelTests
     {
         [Fact]
-        public void Constructor_WithNullModel_ThrowsArgumentNullException()
+        public void ConstructorWithNullModelThrowsArgumentNullException()
         {
             // Act & Assert
             Action act = () => new ChartViewModel(null!);
@@ -23,7 +23,7 @@ namespace FastCharts.Tests
         }
 
         [Fact]
-        public void Constructor_WithValidModel_InitializesCorrectly()
+        public void ConstructorWithValidModelInitializesCorrectly()
         {
             // Arrange
             var model = new ChartModel();
@@ -39,7 +39,7 @@ namespace FastCharts.Tests
         }
 
         [Fact]
-        public void Initialize_FirstTime_ConfiguresBehaviorsAndSetsFlag()
+        public void InitializeFirstTimeConfiguresBehaviorsAndSetsFlag()
         {
             // Arrange
             var model = new ChartModel();
@@ -54,7 +54,7 @@ namespace FastCharts.Tests
         }
 
         [Fact]
-        public void Initialize_SecondTime_DoesNotReconfigureBehaviors()
+        public void InitializeSecondTimeDoesNotReconfigureBehaviors()
         {
             // Arrange
             var model = new ChartModel();
@@ -70,7 +70,7 @@ namespace FastCharts.Tests
         }
 
         [Fact]
-        public void AutoFitCommand_ExecutesModelAutoFit()
+        public void AutoFitCommandExecutesModelAutoFit()
         {
             // Arrange
             var model = new ChartModel();
@@ -93,7 +93,7 @@ namespace FastCharts.Tests
         }
 
         [Fact]
-        public void Model_PropertyChanged_RaisesNotification()
+        public void ModelPropertyChangedRaisesNotification()
         {
             // Arrange
             var originalModel = new ChartModel();

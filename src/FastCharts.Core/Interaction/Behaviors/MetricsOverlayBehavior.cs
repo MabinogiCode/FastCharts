@@ -46,6 +46,9 @@ namespace FastCharts.Core.Interaction.Behaviors
         /// </summary>
         public RenderMetrics Metrics => _metrics;
 
+        /// <summary>
+        /// Handles the keyboard shortcuts of the overlay: F3 toggles visibility, F4 toggles the detailed view.
+        /// </summary>
         public bool OnEvent(ChartModel model, InteractionEvent ev)
         {
             // Handle keyboard shortcuts for metrics control
@@ -93,7 +96,10 @@ namespace FastCharts.Core.Interaction.Behaviors
         /// </summary>
         public string GetDisplayText()
         {
-            if (!IsVisible) return string.Empty;
+            if (!IsVisible)
+            {
+                return string.Empty;
+            }
 
             if (ShowDetailed)
             {
@@ -146,7 +152,10 @@ namespace FastCharts.Core.Interaction.Behaviors
 
             foreach (var series in model.Series)
             {
-                if (series.IsEmpty) continue;
+                if (series.IsEmpty)
+                {
+                    continue;
+                }
 
                 // Get original point count
                 var originalCount = GetSeriesPointCount(series);

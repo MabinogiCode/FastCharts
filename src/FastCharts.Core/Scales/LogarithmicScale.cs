@@ -13,6 +13,9 @@ namespace FastCharts.Core.Scales
         private readonly double _logDataSpan;
         private readonly double _pixelSpan;
 
+        /// <summary>
+        /// Initializes a new instance of the <see cref="LogarithmicScale"/> class; throws when the data bounds or the base are not positive.
+        /// </summary>
         public LogarithmicScale(double dataMin, double dataMax, double pixelMin, double pixelMax, double logBase = 10.0)
         {
             if (dataMin <= 0 || dataMax <= 0)
@@ -43,9 +46,21 @@ namespace FastCharts.Core.Scales
             }
         }
 
+        /// <summary>
+        /// Gets the lower data bound.
+        /// </summary>
         public double DataMin { get; }
+        /// <summary>
+        /// Gets the upper data bound.
+        /// </summary>
         public double DataMax { get; }
+        /// <summary>
+        /// Gets the pixel position of the lower data bound.
+        /// </summary>
         public double PixelMin { get; }
+        /// <summary>
+        /// Gets the pixel position of the upper data bound.
+        /// </summary>
         public double PixelMax { get; }
 
         /// <summary>

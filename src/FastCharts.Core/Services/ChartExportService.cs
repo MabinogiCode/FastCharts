@@ -13,11 +13,15 @@ namespace FastCharts.Core.Services
     {
         private readonly IChartExporter _exporter;
 
+        /// <summary>
+        /// Initializes a new instance of the <see cref="ChartExportService"/> class.
+        /// </summary>
         public ChartExportService(IChartExporter exporter)
         {
             _exporter = exporter ?? throw new ArgumentNullException(nameof(exporter));
         }
 
+        /// <inheritdoc />
         public void ExportToPngFile(ChartModel model, string filePath, int pixelWidth, int pixelHeight, int quality = 100, bool transparentBackground = false)
         {
             if (string.IsNullOrWhiteSpace(filePath))
@@ -35,6 +39,7 @@ namespace FastCharts.Core.Services
             _exporter.ExportPng(model, fileStream, pixelWidth, pixelHeight, quality, transparentBackground);
         }
 
+        /// <inheritdoc />
         public async Task ExportToPngFileAsync(ChartModel model, string filePath, int pixelWidth, int pixelHeight, int quality = 100, bool transparentBackground = false, CancellationToken cancellationToken = default)
         {
             if (string.IsNullOrWhiteSpace(filePath))
@@ -52,6 +57,7 @@ namespace FastCharts.Core.Services
             await _exporter.ExportPngAsync(model, fileStream, pixelWidth, pixelHeight, quality, transparentBackground, cancellationToken).ConfigureAwait(false);
         }
 
+        /// <inheritdoc />
         public byte[] ExportToPngBytes(ChartModel model, int pixelWidth, int pixelHeight, int quality = 100, bool transparentBackground = false)
         {
             using var memoryStream = new MemoryStream();
@@ -59,6 +65,7 @@ namespace FastCharts.Core.Services
             return memoryStream.ToArray();
         }
 
+        /// <inheritdoc />
         public async Task<byte[]> ExportToPngBytesAsync(ChartModel model, int pixelWidth, int pixelHeight, int quality = 100, bool transparentBackground = false, CancellationToken cancellationToken = default)
         {
             using var memoryStream = new MemoryStream();

@@ -11,7 +11,7 @@ namespace FastCharts.Tests
     public class LogarithmicAxisTests
     {
         [Fact]
-        public void LogarithmicAxis_DefaultConstructor_HasValidDefaults()
+        public void LogarithmicAxisDefaultConstructorHasValidDefaults()
         {
             // Arrange & Act
             var axis = new LogarithmicAxis();
@@ -30,7 +30,7 @@ namespace FastCharts.Tests
         [InlineData(2.0)]
         [InlineData(Math.E)]
         [InlineData(10.0)]
-        public void LogarithmicAxis_SetLogBase_UpdatesBaseCorrectly(double logBase)
+        public void LogarithmicAxisSetLogBaseUpdatesBaseCorrectly(double logBase)
         {
             // Arrange
             var axis = new LogarithmicAxis();
@@ -48,7 +48,7 @@ namespace FastCharts.Tests
         [InlineData(-1.0)]
         [InlineData(double.NaN)]
         [InlineData(double.PositiveInfinity)]
-        public void LogarithmicAxis_SetInvalidLogBase_ThrowsArgumentException(double invalidBase)
+        public void LogarithmicAxisSetInvalidLogBaseThrowsArgumentException(double invalidBase)
         {
             // Arrange
             var axis = new LogarithmicAxis();
@@ -58,7 +58,7 @@ namespace FastCharts.Tests
         }
 
         [Fact]
-        public void LogarithmicAxis_SetVisibleRange_HandlesPositiveValues()
+        public void LogarithmicAxisSetVisibleRangeHandlesPositiveValues()
         {
             // Arrange
             var axis = new LogarithmicAxis();
@@ -72,7 +72,7 @@ namespace FastCharts.Tests
         }
 
         [Fact]
-        public void LogarithmicAxis_SetVisibleRange_HandlesNegativeValues()
+        public void LogarithmicAxisSetVisibleRangeHandlesNegativeValues()
         {
             // Arrange
             var axis = new LogarithmicAxis();
@@ -86,7 +86,7 @@ namespace FastCharts.Tests
         }
 
         [Fact]
-        public void LogarithmicAxis_SetVisibleRange_HandlesSwappedValues()
+        public void LogarithmicAxisSetVisibleRangeHandlesSwappedValues()
         {
             // Arrange
             var axis = new LogarithmicAxis();
@@ -100,7 +100,7 @@ namespace FastCharts.Tests
         }
 
         [Fact]
-        public void LogarithmicAxis_UpdateScale_CreatesValidScale()
+        public void LogarithmicAxisUpdateScaleCreatesValidScale()
         {
             // Arrange
             var axis = new LogarithmicAxis();

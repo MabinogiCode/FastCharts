@@ -71,6 +71,9 @@ namespace FastCharts.Core.Series
             Changed?.Invoke(this, EventArgs.Empty);
         }
 
+        /// <summary>
+        /// Initializes a new instance of the <see cref="SeriesBase"/> class: visible, z-index 0, stroke thickness 1.5.
+        /// </summary>
         protected SeriesBase()
         {
             Title = null;

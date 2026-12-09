@@ -18,7 +18,7 @@ namespace FastCharts.Core.Tests.Series
     public class GeometryCacheTests
     {
         [Fact]
-        public void DataVersion_IncrementsOnEveryMutation()
+        public void DataVersionIncrementsOnEveryMutation()
         {
             var series = new LineSeries();
             var v0 = series.DataVersion;
@@ -42,7 +42,7 @@ namespace FastCharts.Core.Tests.Series
         }
 
         [Fact]
-        public void DataVersion_IncrementsOnStreamingAppend()
+        public void DataVersionIncrementsOnStreamingAppend()
         {
             var series = new StreamingLineSeries(maxPointCount: 10);
             var v0 = series.DataVersion;
@@ -53,7 +53,7 @@ namespace FastCharts.Core.Tests.Series
         }
 
         [Fact]
-        public void CachedFrame_IsPixelIdenticalToFirstFrame()
+        public void CachedFrameIsPixelIdenticalToFirstFrame()
         {
             using var model = new ChartModel();
             model.AddSeries(new LineSeries(Enumerable.Range(0, 500).Select(i => new PointD(i, Math.Sin(i * 0.05)))) { Title = "wave" });
@@ -66,7 +66,7 @@ namespace FastCharts.Core.Tests.Series
         }
 
         [Fact]
-        public void CachedFrame_WithSplineAndMarkers_IsPixelIdentical()
+        public void CachedFrameWithSplineAndMarkersIsPixelIdentical()
         {
             using var model = new ChartModel();
             var series = model.AddSeries(Enumerable.Range(0, 50).ToDictionary(i => (double)i, i => Math.Cos(i * 0.3)));
@@ -81,7 +81,7 @@ namespace FastCharts.Core.Tests.Series
         }
 
         [Fact]
-        public void DataMutation_InvalidatesCachedGeometry()
+        public void DataMutationInvalidatesCachedGeometry()
         {
             using var model = new ChartModel();
             var series = new LineSeries(Enumerable.Range(0, 100).Select(i => new PointD(i, 0)));
@@ -99,7 +99,7 @@ namespace FastCharts.Core.Tests.Series
         }
 
         [Fact]
-        public void ZoomChange_InvalidatesCachedGeometry()
+        public void ZoomChangeInvalidatesCachedGeometry()
         {
             using var model = new ChartModel();
             model.AddSeries(new LineSeries(Enumerable.Range(0, 200).Select(i => new PointD(i, Math.Sin(i * 0.1)))));
@@ -114,7 +114,7 @@ namespace FastCharts.Core.Tests.Series
         }
 
         [Fact]
-        public void RemovedSeries_IsSweptWithoutError()
+        public void RemovedSeriesIsSweptWithoutError()
         {
             using var model = new ChartModel();
             var a = new LineSeries(new[] { new PointD(0, 0), new PointD(1, 1) });

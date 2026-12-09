@@ -10,7 +10,7 @@ namespace FastCharts.Core.Tests.Services
     public class AxisManagementServiceTests
     {
         [Fact]
-        public void AxisManagementService_ReplaceXAxis_ValidAxis_ReplacesAndPreservesDataRange()
+        public void AxisManagementServiceReplaceXAxisValidAxisReplacesAndPreservesDataRange()
         {
             // Arrange
             var service = new AxisManagementService();
@@ -30,7 +30,7 @@ namespace FastCharts.Core.Tests.Services
         }
 
         [Fact]
-        public void AxisManagementService_ReplaceXAxis_NullNewAxis_ReturnsCurrentAxis()
+        public void AxisManagementServiceReplaceXAxisNullNewAxisReturnsCurrentAxis()
         {
             // Arrange
             var service = new AxisManagementService();
@@ -45,7 +45,7 @@ namespace FastCharts.Core.Tests.Services
         }
 
         [Fact]
-        public void AxisManagementService_ReplaceYAxis_ValidAxis_ReplacesAndPreservesDataRange()
+        public void AxisManagementServiceReplaceYAxisValidAxisReplacesAndPreservesDataRange()
         {
             // Arrange
             var service = new AxisManagementService();
@@ -65,7 +65,7 @@ namespace FastCharts.Core.Tests.Services
         }
 
         [Fact]
-        public void AxisManagementService_EnsureSecondaryYAxis_WhenNull_CreatesNewAxis()
+        public void AxisManagementServiceEnsureSecondaryYAxisWhenNullCreatesNewAxis()
         {
             // Arrange
             var service = new AxisManagementService();
@@ -81,7 +81,7 @@ namespace FastCharts.Core.Tests.Services
         }
 
         [Fact]
-        public void AxisManagementService_EnsureSecondaryYAxis_WhenExists_ReturnsExisting()
+        public void AxisManagementServiceEnsureSecondaryYAxisWhenExistsReturnsExisting()
         {
             // Arrange
             var service = new AxisManagementService();
@@ -96,7 +96,7 @@ namespace FastCharts.Core.Tests.Services
         }
 
         [Fact]
-        public void AxisManagementService_UpdateScales_UpdatesAllAxes()
+        public void AxisManagementServiceUpdateScalesUpdatesAllAxes()
         {
             // Arrange
             var service = new AxisManagementService();
@@ -119,7 +119,7 @@ namespace FastCharts.Core.Tests.Services
         }
 
         [Fact]
-        public void AxisManagementService_ClearAxisRanges_ResetsAllRanges()
+        public void AxisManagementServiceClearAxisRangesResetsAllRanges()
         {
             // Arrange
             var service = new AxisManagementService();

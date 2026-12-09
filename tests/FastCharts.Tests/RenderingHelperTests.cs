@@ -16,7 +16,7 @@ namespace FastCharts.Tests
         [InlineData(10.0, true, 48.0)] // Should use default secondary axis margin
         [InlineData(50.0, true, 50.0)] // Should keep larger base margin
         [InlineData(0.0, true, 48.0)] // Should use default when base is 0
-        public void CalculateEffectiveRightMargin_ReturnsCorrectValue(double baseMargin, bool hasSecondaryAxis, double expected)
+        public void CalculateEffectiveRightMarginReturnsCorrectValue(double baseMargin, bool hasSecondaryAxis, double expected)
         {
             // Act
             var result = RenderingHelper.CalculateEffectiveRightMargin(baseMargin, hasSecondaryAxis);
@@ -30,7 +30,7 @@ namespace FastCharts.Tests
         [InlineData(0, 0, 1, 1)] // Should enforce minimum
         [InlineData(-10, -5, 1, 1)] // Should handle negative values
         [InlineData(1000, 1, 1000, 1)] // Should preserve valid values
-        public void EnsureValidPlotDimensions_ReturnsValidDimensions(int width, int height, int expectedWidth, int expectedHeight)
+        public void EnsureValidPlotDimensionsReturnsValidDimensions(int width, int height, int expectedWidth, int expectedHeight)
         {
             // Act
             var (resultWidth, resultHeight) = RenderingHelper.EnsureValidPlotDimensions(width, height);
@@ -41,7 +41,7 @@ namespace FastCharts.Tests
         }
 
         [Fact]
-        public void RenderingHelper_Constants_HaveExpectedValues()
+        public void RenderingHelperConstantsHaveExpectedValues()
         {
             // Assert
             RenderingHelper.DefaultSecondaryAxisMargin.Should().Be(48.0);
@@ -51,7 +51,7 @@ namespace FastCharts.Tests
         }
 
         [Fact]
-        public void RenderingHelper_IsStaticClass_AndCannotBeInstantiated()
+        public void RenderingHelperIsStaticClassAndCannotBeInstantiated()
         {
             // ? SIMPLIFIED APPROACH: Just verify we can use static members
             // If the class is truly static, these calls should work

@@ -62,8 +62,13 @@ namespace FastCharts.Core.Axes
         /// </summary>
         public bool ShowCategoryTicks { get; set; } = true;
 
+        /// <inheritdoc />
         public IScale<double> Scale { get; private set; }
+        /// <inheritdoc />
         public ITicker<double> Ticker => _categoryTicker;
+        /// <summary>
+        /// Gets or sets the number formatter (unused by default: labels are the category names).
+        /// </summary>
         public INumberFormatter? NumberFormatter { get; set; }
 
         /// <summary>
@@ -73,7 +78,9 @@ namespace FastCharts.Core.Axes
         public void AddCategory(string? category)
         {
             if (string.IsNullOrWhiteSpace(category))
+            {
                 return;
+            }
 
             _categories.Add(category!); // Safe because we checked for null/whitespace above
             UpdateInternalState();
@@ -86,7 +93,9 @@ namespace FastCharts.Core.Axes
         public void AddCategories(IEnumerable<string> categories)
         {
             if (categories == null)
+            {
                 return;
+            }
 
             var validCategories = categories.Where(c => !string.IsNullOrWhiteSpace(c));
             _categories.AddRange(validCategories);
@@ -125,7 +134,9 @@ namespace FastCharts.Core.Axes
         public double GetCategoryPosition(string? category)
         {
             if (string.IsNullOrWhiteSpace(category))
+            {
                 return -1;
+            }
 
             var index = _categories.IndexOf(category!); // Safe because we checked for null/whitespace above
             return index >= 0 ? index * CategorySpacing : -1;
@@ -153,6 +164,7 @@ namespace FastCharts.Core.Axes
             return index >= 0 && index < _categories.Count ? index : -1;
         }
 
+        /// <inheritdoc />
         public override void UpdateScale(double pixelMin, double pixelMax)
         {
             Scale = new LinearScale(VisibleRange.Min, VisibleRange.Max, pixelMin, pixelMax);
@@ -165,9 +177,18 @@ namespace FastCharts.Core.Axes
         /// <param name="endIndex">Ending category index</param>
         public void SetVisibleCategories(int startIndex, int endIndex)
         {
-            if (startIndex < 0) startIndex = 0;
-            if (endIndex >= _categories.Count) endIndex = Math.Max(_categories.Count - 1, 0);
-            if (startIndex > endIndex) (startIndex, endIndex) = (endIndex, startIndex);
+            if (startIndex < 0)
+            {
+                startIndex = 0;
+            }
+            if (endIndex >= _categories.Count)
+            {
+                endIndex = Math.Max(_categories.Count - 1, 0);
+            }
+            if (startIndex > endIndex)
+            {
+                (startIndex, endIndex) = (endIndex, startIndex);
+            }
 
             VisibleRange = new FRange(startIndex * CategorySpacing, endIndex * CategorySpacing);
         }
@@ -180,10 +201,14 @@ namespace FastCharts.Core.Axes
         public void SetVisibleRange(double min, double max)
         {
             if (double.IsNaN(min) || double.IsNaN(max))
+            {
                 return;
+            }
 
             if (min > max)
+            {
                 (min, max) = (max, min);
+            }
 
             // Ensure range is within category bounds
             var maxValue = Math.Max(_categories.Count - 1, 0) * CategorySpacing;
@@ -193,6 +218,9 @@ namespace FastCharts.Core.Axes
             VisibleRange = new FRange(min, max);
         }
 
+        /// <summary>
+        /// Returns the category names that fall inside the given range.
+        /// </summary>
         public IEnumerable<string> GetVisibleLabels(FRange visibleRange)
         {
             var startIndex = (int)Math.Floor(visibleRange.Min);

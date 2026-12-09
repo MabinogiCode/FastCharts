@@ -36,6 +36,9 @@ namespace FastCharts.Core.Interaction.Behaviors
         /// </summary>
         public bool AutoRepositionOnTransform { get; set; } = true;
 
+        /// <summary>
+        /// Right-click pins the current tooltip (or removes the pinned one under the pointer); the pinned tooltips follow zoom and pan when <see cref="AutoRepositionOnTransform"/> is set.
+        /// </summary>
         public bool OnEvent(ChartModel model, InteractionEvent ev)
         {
             model.InteractionState ??= new InteractionState();
@@ -118,7 +121,9 @@ namespace FastCharts.Core.Interaction.Behaviors
         private bool HandleMouseMove(ChartModel model, InteractionState state)
         {
             if (!AutoRepositionOnTransform)
+            {
                 return false;
+            }
 
             // Update pixel positions for all pinned tooltips based on current scale
             var needsUpdate = false;
@@ -147,7 +152,9 @@ namespace FastCharts.Core.Interaction.Behaviors
             var total = state.PinnedTooltips.Count;
 
             if (total == 0)
+            {
                 return "No pinned tooltips";
+            }
 
             return $"{visible}/{total} pinned tooltips visible";
         }
@@ -166,7 +173,9 @@ namespace FastCharts.Core.Interaction.Behaviors
         public static string ExportPinnedTooltipsData(InteractionState state)
         {
             if (state.PinnedTooltips.Count == 0)
+            {
                 return "No pinned tooltips to export.";
+            }
 
             var lines = new System.Collections.Generic.List<string>
             {

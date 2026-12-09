@@ -9,8 +9,6 @@
         <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
         <GenerateDocumentationFile>true</GenerateDocumentationFile>
         <EnablePackageValidation>true</EnablePackageValidation>
-        <!-- Temporarily disable missing XML documentation warnings for NuGet release -->
-        <NoWarn>$(NoWarn);CS1591</NoWarn>
         
         <!-- NuGet Package Metadata -->
         <PackageId>FastCharts.Wpf</PackageId>
@@ -47,16 +45,25 @@
     </ItemGroup>
     
     <ItemGroup>
-        <PackageReference Include="DynamicData" Version="9.4.1" />
-        <PackageReference Include="ReactiveUI" Version="22.3.1" />
-        <PackageReference Include="ReactiveUI.WPF" Version="22.3.1" />
-        <PackageReference Include="System.Reactive" Version="6.*" />
-        <PackageReference Include="SkiaSharp" Version="3.119.1" />
-        <PackageReference Include="SkiaSharp.Views.WPF" Version="3.119.1" />
+        <PackageReference Include="DynamicData" />
+        <PackageReference Include="ReactiveUI" />
+        <PackageReference Include="ReactiveUI.WPF" />
+        <PackageReference Include="System.Reactive" />
+        <PackageReference Include="SkiaSharp" />
+        <PackageReference Include="SkiaSharp.Views.WPF" />
+    </ItemGroup>
+    <!-- net48 only: pin the System.* facades the transitive packages unify to, so compile and runtime agree (MSB3277).
+         PrivateAssets=all keeps them out of the NuGet dependency list of the package. -->
+    <ItemGroup Condition="'$(TargetFramework)' == 'net48'">
+        <PackageReference Include="System.Buffers" PrivateAssets="all" />
+        <PackageReference Include="System.Numerics.Vectors" PrivateAssets="all" />
+        <PackageReference Include="System.Runtime.CompilerServices.Unsafe" PrivateAssets="all" />
+    </ItemGroup>
+    <ItemGroup>
         <!-- StyleCop Analyzers for strict SA1124 enforcement -->
-        <PackageReference Include="StyleCop.Analyzers" Version="1.1.118" PrivateAssets="all" IncludeAssets="analyzers" />
+        <PackageReference Include="StyleCop.Analyzers" PrivateAssets="all" IncludeAssets="analyzers" />
         <!-- Source Link for debugging -->
-        <PackageReference Include="Microsoft.SourceLink.GitHub" Version="8.0.0" PrivateAssets="All"/>
+        <PackageReference Include="Microsoft.SourceLink.GitHub" PrivateAssets="All"/>
     </ItemGroup>
     <ItemGroup>
         <None Include="..\..\tests\**" Pack="false" Visible="false" />

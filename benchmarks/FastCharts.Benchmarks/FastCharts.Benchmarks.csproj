@@ -7,11 +7,11 @@
     <Nullable>enable</Nullable>
     <IsPackable>false</IsPackable>
     <!-- Benchmarks are not part of the analyzer-enforced product surface -->
-    <TreatWarningsAsErrors>false</TreatWarningsAsErrors>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="BenchmarkDotNet" Version="0.14.0" />
+    <PackageReference Include="BenchmarkDotNet" />
   </ItemGroup>
 
   <ItemGroup>

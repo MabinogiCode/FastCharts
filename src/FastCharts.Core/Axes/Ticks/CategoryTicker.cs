@@ -35,7 +35,9 @@ namespace FastCharts.Core.Axes.Ticks
             var ticks = new List<double>();
 
             if (_categories.Count == 0)
+            {
                 return ticks;
+            }
 
             // Calculate which category indices are visible
             var startIndex = (int)Math.Max(0, Math.Floor(range.Min / _spacing));

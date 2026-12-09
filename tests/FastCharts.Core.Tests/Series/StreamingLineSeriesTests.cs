@@ -16,7 +16,7 @@ namespace FastCharts.Core.Tests.Series
     public class StreamingLineSeriesTests
     {
         [Fact]
-        public void StreamingLineSeries_Constructor_InitializesCorrectly()
+        public void StreamingLineSeriesConstructorInitializesCorrectly()
         {
             // Arrange & Act
             var series = new StreamingLineSeries(maxPointCount: 1000, rollingWindow: TimeSpan.FromMinutes(30));
@@ -30,7 +30,7 @@ namespace FastCharts.Core.Tests.Series
         }
 
         [Fact]
-        public void StreamingLineSeries_WithInitialData_LoadsCorrectly()
+        public void StreamingLineSeriesWithInitialDataLoadsCorrectly()
         {
             // Arrange
             var initialData = new[]
@@ -50,7 +50,7 @@ namespace FastCharts.Core.Tests.Series
         }
 
         [Fact]
-        public void AppendPoint_SinglePoint_AddsSuccessfully()
+        public void AppendPointSinglePointAddsSuccessfully()
         {
             // Arrange
             var series = new StreamingLineSeries();
@@ -69,7 +69,7 @@ namespace FastCharts.Core.Tests.Series
         }
 
         [Fact]
-        public void AppendPoints_MultiplePoints_AddsBatch()
+        public void AppendPointsMultiplePointsAddsBatch()
         {
             // Arrange
             var series = new StreamingLineSeries();
@@ -95,7 +95,7 @@ namespace FastCharts.Core.Tests.Series
         }
 
         [Fact]
-        public void MaxPointCount_EnforcesLimit_RemovesOldestPoints()
+        public void MaxPointCountEnforcesLimitRemovesOldestPoints()
         {
             // Arrange
             var series = new StreamingLineSeries(maxPointCount: 3);
@@ -121,7 +121,7 @@ namespace FastCharts.Core.Tests.Series
         }
 
         [Fact]
-        public void RollingWindowDuration_EnforcesTimeLimit_RemovesOldPoints()
+        public void RollingWindowDurationEnforcesTimeLimitRemovesOldPoints()
         {
             // Arrange
             var baseTime = DateTime.UtcNow;
@@ -141,7 +141,7 @@ namespace FastCharts.Core.Tests.Series
         }
 
         [Fact]
-        public void AppendRealTimePoint_WithCurrentTime_AddsCorrectly()
+        public void AppendRealTimePointWithCurrentTimeAddsCorrectly()
         {
             // Arrange
             var series = new StreamingLineSeries();
@@ -161,7 +161,7 @@ namespace FastCharts.Core.Tests.Series
         }
 
         [Fact]
-        public void AppendRealTimePoints_MultipleBatch_AddsAllCorrectly()
+        public void AppendRealTimePointsMultipleBatchAddsAllCorrectly()
         {
             // Arrange
             var series = new StreamingLineSeries();
@@ -182,7 +182,7 @@ namespace FastCharts.Core.Tests.Series
         }
 
         [Fact]
-        public void TrimToWindow_ManualCall_RemovesOldData()
+        public void TrimToWindowManualCallRemovesOldData()
         {
             // Arrange
             var series = new StreamingLineSeries();
@@ -212,7 +212,7 @@ namespace FastCharts.Core.Tests.Series
         }
 
         [Fact]
-        public void GetRenderData_LargeDataset_AppliesResampling()
+        public void GetRenderDataLargeDatasetAppliesResampling()
         {
             // Arrange - Create large dataset
             var series = new StreamingLineSeries();
@@ -233,7 +233,7 @@ namespace FastCharts.Core.Tests.Series
         }
 
         [Fact]
-        public void OldestPointAge_WithData_ReturnsCorrectAge()
+        public void OldestPointAgeWithDataReturnsCorrectAge()
         {
             // Arrange
             var series = new StreamingLineSeries();
@@ -252,7 +252,7 @@ namespace FastCharts.Core.Tests.Series
         }
 
         [Fact]
-        public void OldestPointAge_EmptyData_ReturnsNull()
+        public void OldestPointAgeEmptyDataReturnsNull()
         {
             // Arrange
             var series = new StreamingLineSeries();
@@ -265,7 +265,7 @@ namespace FastCharts.Core.Tests.Series
         }
 
         [Fact]
-        public void CreateRealTime_FactoryMethod_ConfiguresCorrectly()
+        public void CreateRealTimeFactoryMethodConfiguresCorrectly()
         {
             // Arrange & Act
             var series = StreamingLineSeries.CreateRealTime(maxPoints: 5000, rollingWindow: TimeSpan.FromMinutes(45), title: "Test Streaming");
@@ -280,7 +280,7 @@ namespace FastCharts.Core.Tests.Series
         }
 
         [Fact]
-        public void HighFrequencyStreaming_Performance_HandlesLargeVolume()
+        public void HighFrequencyStreamingPerformanceHandlesLargeVolume()
         {
             // Arrange
             var series = new StreamingLineSeries(maxPointCount: 5000);
@@ -314,7 +314,7 @@ namespace FastCharts.Core.Tests.Series
         }
 
         [Fact]
-        public void EventsRaising_AddAndRemove_FiresCorrectly()
+        public void EventsRaisingAddAndRemoveFiresCorrectly()
         {
             // Arrange
             var series = new StreamingLineSeries(maxPointCount: 3);
@@ -340,7 +340,7 @@ namespace FastCharts.Core.Tests.Series
         }
 
         [Fact]
-        public void MaxPointCount_SetToNull_DisablesCountLimit()
+        public void MaxPointCountSetToNullDisablesCountLimit()
         {
             // Arrange
             var series = new StreamingLineSeries(maxPointCount: 3);
@@ -364,7 +364,7 @@ namespace FastCharts.Core.Tests.Series
         }
 
         [Fact]
-        public void RangeCalculation_WithStreamingData_ReturnsCorrectRanges()
+        public void RangeCalculationWithStreamingDataReturnsCorrectRanges()
         {
             // Arrange
             var series = new StreamingLineSeries();

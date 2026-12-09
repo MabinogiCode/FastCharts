@@ -12,7 +12,7 @@ namespace FastCharts.Core.Tests.Interaction
     public class ChartLinkGroupTests
     {
         [Fact]
-        public void LinkedCharts_ShareXRange_WhenOneZooms()
+        public void LinkedChartsShareXRangeWhenOneZooms()
         {
             using var price = new ChartModel();
             using var indicator = new ChartModel();
@@ -27,7 +27,7 @@ namespace FastCharts.Core.Tests.Interaction
         }
 
         [Fact]
-        public void LinkedCharts_SyncBothDirections()
+        public void LinkedChartsSyncBothDirections()
         {
             using var a = new ChartModel();
             using var b = new ChartModel();
@@ -42,7 +42,7 @@ namespace FastCharts.Core.Tests.Interaction
         }
 
         [Fact]
-        public void NewMember_AdoptsGroupRange()
+        public void NewMemberAdoptsGroupRange()
         {
             using var a = new ChartModel();
             using var b = new ChartModel();
@@ -57,7 +57,7 @@ namespace FastCharts.Core.Tests.Interaction
         }
 
         [Fact]
-        public void RemovedChart_StopsSyncing()
+        public void RemovedChartStopsSyncing()
         {
             using var a = new ChartModel();
             using var b = new ChartModel();
@@ -72,7 +72,7 @@ namespace FastCharts.Core.Tests.Interaction
         }
 
         [Fact]
-        public void PanOperation_PropagatesThroughLink()
+        public void PanOperationPropagatesThroughLink()
         {
             using var a = new ChartModel();
             using var b = new ChartModel();
@@ -88,7 +88,7 @@ namespace FastCharts.Core.Tests.Interaction
         }
 
         [Fact]
-        public void LogAxisSwitch_KeepsLinkAlive()
+        public void LogAxisSwitchKeepsLinkAlive()
         {
             using var a = new ChartModel();
             using var b = new ChartModel();
@@ -104,7 +104,7 @@ namespace FastCharts.Core.Tests.Interaction
         }
 
         [Fact]
-        public void Dispose_UnlinksEverything()
+        public void DisposeUnlinksEverything()
         {
             using var a = new ChartModel();
             using var b = new ChartModel();

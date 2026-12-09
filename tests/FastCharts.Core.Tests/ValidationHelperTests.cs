@@ -22,7 +22,7 @@ namespace FastCharts.Core.Tests
         [InlineData(double.NaN, false)]
         [InlineData(double.PositiveInfinity, false)]
         [InlineData(double.NegativeInfinity, false)]
-        public void IsFinite_ValidatesDoubleValues_Correctly(double value, bool expected)
+        public void IsFiniteValidatesDoubleValuesCorrectly(double value, bool expected)
         {
             // Act
             var result = ValidationHelper.IsFinite(value);
@@ -40,7 +40,7 @@ namespace FastCharts.Core.Tests
         [InlineData(0.0, double.NaN, false)]
         [InlineData(double.PositiveInfinity, 1.0, false)]
         [InlineData(0.0, double.PositiveInfinity, false)]
-        public void IsValidRange_WithMinMax_ValidatesCorrectly(double min, double max, bool expected)
+        public void IsValidRangeWithMinMaxValidatesCorrectly(double min, double max, bool expected)
         {
             // Act
             var result = ValidationHelper.IsValidRange(min, max);
@@ -50,7 +50,7 @@ namespace FastCharts.Core.Tests
         }
 
         [Fact]
-        public void IsValidRange_WithFRange_ValidatesCorrectly()
+        public void IsValidRangeWithFRangeValidatesCorrectly()
         {
             // Arrange & Act & Assert
             ValidationHelper.IsValidRange(new FRange(0, 10)).Should().BeTrue();
@@ -68,7 +68,7 @@ namespace FastCharts.Core.Tests
         [InlineData(double.NaN, double.NaN, false)]
         [InlineData(double.PositiveInfinity, 1.0, false)]
         [InlineData(1.0, double.NegativeInfinity, false)]
-        public void AreValidCoordinates_ValidatesCoordinatePairs_Correctly(double x, double y, bool expected)
+        public void AreValidCoordinatesValidatesCoordinatePairsCorrectly(double x, double y, bool expected)
         {
             // Act
             var result = ValidationHelper.AreValidCoordinates(x, y);
@@ -88,7 +88,7 @@ namespace FastCharts.Core.Tests
         [InlineData(double.NaN, false)]
         [InlineData(double.PositiveInfinity, false)]
         [InlineData(double.NegativeInfinity, false)]
-        public void IsValidZoomFactor_ValidatesZoomFactors_Correctly(double factor, bool expected)
+        public void IsValidZoomFactorValidatesZoomFactorsCorrectly(double factor, bool expected)
         {
             // Act
             var result = ValidationHelper.IsValidZoomFactor(factor);
@@ -98,7 +98,7 @@ namespace FastCharts.Core.Tests
         }
 
         [Fact]
-        public void ValidationHelper_IsStaticClass_AndCannotBeInstantiated()
+        public void ValidationHelperIsStaticClassAndCannotBeInstantiated()
         {
             // ? SIMPLIFIED APPROACH: Just verify we can use static members
             // If the class is truly static, these calls should work
@@ -130,7 +130,7 @@ namespace FastCharts.Core.Tests
         }
 
         [Fact]
-        public void IsValidRange_WithEdgeCases_HandlesCorrectly()
+        public void IsValidRangeWithEdgeCasesHandlesCorrectly()
         {
             // Arrange & Act & Assert
 
@@ -146,7 +146,7 @@ namespace FastCharts.Core.Tests
         }
 
         [Fact]
-        public void AreValidCoordinates_WithEdgeCases_HandlesCorrectly()
+        public void AreValidCoordinatesWithEdgeCasesHandlesCorrectly()
         {
             // Arrange & Act & Assert
 

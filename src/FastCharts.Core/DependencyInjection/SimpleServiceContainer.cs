@@ -11,6 +11,7 @@ namespace FastCharts.Core.DependencyInjection
         private readonly Dictionary<Type, ServiceDescriptor> _services = new();
         private readonly Dictionary<Type, object> _singletonInstances = new();
 
+        /// <inheritdoc />
         public void RegisterSingleton<TInterface, TImplementation>()
             where TImplementation : class, TInterface
         {
@@ -22,6 +23,7 @@ namespace FastCharts.Core.DependencyInjection
             };
         }
 
+        /// <inheritdoc />
         public void RegisterTransient<TInterface, TImplementation>()
             where TImplementation : class, TInterface
         {
@@ -33,6 +35,7 @@ namespace FastCharts.Core.DependencyInjection
             };
         }
 
+        /// <inheritdoc />
         public void RegisterInstance<T>(T instance)
         {
             if (instance is null)
@@ -48,11 +51,13 @@ namespace FastCharts.Core.DependencyInjection
             };
         }
 
+        /// <inheritdoc />
         public T Resolve<T>()
         {
             return (T)Resolve(typeof(T));
         }
 
+        /// <inheritdoc />
         public object Resolve(Type type)
         {
             if (!_services.TryGetValue(type, out var descriptor))

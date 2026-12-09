@@ -5,10 +5,17 @@ using FastCharts.Core.Primitives;
 
 namespace FastCharts.Core.Ticks;
 
+/// <summary>
+/// Numeric ticker with a nice step and configurable minor ticks.
+/// </summary>
 public sealed class NumericTicker : ITicker<double>
 {
+    /// <summary>
+    /// Reserved for choosing the minor tick subdivision. Currently unused: the subdivision is derived from the major step.
+    /// </summary>
     public int MinorMode { get; set; }
 
+    /// <inheritdoc />
     public IReadOnlyList<double> GetTicks(FRange range, double approxStep)
     {
         var ticks = new List<double>();
@@ -35,6 +42,7 @@ public sealed class NumericTicker : ITicker<double>
         return ticks;
     }
 
+    /// <inheritdoc />
     public IReadOnlyList<double> GetMinorTicks(FRange range, IReadOnlyList<double> majorTicks)
     {
         var minors = new List<double>();

@@ -5,6 +5,9 @@ namespace FastCharts.Core.Resampling
     /// </summary>
     public readonly struct ResamplingStats
     {
+        /// <summary>
+        /// Initializes a new instance of the <see cref="ResamplingStats"/> struct.
+        /// </summary>
         public ResamplingStats(int originalCount, int resampledCount, double reductionRatio, double elapsedMs)
         {
             OriginalCount = originalCount;
@@ -38,6 +41,9 @@ namespace FastCharts.Core.Resampling
         /// </summary>
         public double ReductionPercentage => (1.0 - ReductionRatio) * 100.0;
 
+        /// <summary>
+        /// Returns a one-line summary of the operation.
+        /// </summary>
         public override string ToString()
         {
             return $"Resampled {OriginalCount:N0} → {ResampledCount:N0} points ({ReductionPercentage:F1}% reduction) in {ElapsedMs:F2}ms";

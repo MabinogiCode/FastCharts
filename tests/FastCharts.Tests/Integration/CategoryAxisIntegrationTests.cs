@@ -17,7 +17,7 @@ namespace FastCharts.Tests.Integration
     public class CategoryAxisIntegrationTests
     {
         [Fact]
-        public void CategoryAxis_WithBarSeries_RendersCorrectly()
+        public void CategoryAxisWithBarSeriesRendersCorrectly()
         {
             // Arrange
             var model = new ChartModel { Title = "Category Bar Chart" };
@@ -45,7 +45,7 @@ namespace FastCharts.Tests.Integration
         }
 
         [Fact]
-        public void CategoryAxis_WithLineSeries_RendersCorrectly()
+        public void CategoryAxisWithLineSeriesRendersCorrectly()
         {
             // Arrange
             var model = new ChartModel { Title = "Category Line Chart" };
@@ -73,7 +73,7 @@ namespace FastCharts.Tests.Integration
         }
 
         [Fact]
-        public void CategoryAxis_WithMultipleSeries_RendersCorrectly()
+        public void CategoryAxisWithMultipleSeriesRendersCorrectly()
         {
             // Arrange
             var model = new ChartModel
@@ -113,7 +113,7 @@ namespace FastCharts.Tests.Integration
         }
 
         [Fact]
-        public void CategoryAxis_EmptyCategories_RendersWithoutError()
+        public void CategoryAxisEmptyCategoriesRendersWithoutError()
         {
             // Arrange
             var model = new ChartModel { Title = "Empty Categories" };
@@ -131,7 +131,7 @@ namespace FastCharts.Tests.Integration
         }
 
         [Fact]
-        public void CategoryAxis_WithCustomSpacing_RendersCorrectly()
+        public void CategoryAxisWithCustomSpacingRendersCorrectly()
         {
             // Arrange
             var model = new ChartModel { Title = "Custom Spacing" };
@@ -161,7 +161,7 @@ namespace FastCharts.Tests.Integration
         }
 
         [Fact]
-        public void CategoryAxis_LongLabels_RendersWithoutOverlap()
+        public void CategoryAxisLongLabelsRendersWithoutOverlap()
         {
             // Arrange
             var model = new ChartModel { Title = "Long Category Names" };
@@ -193,7 +193,7 @@ namespace FastCharts.Tests.Integration
         }
 
         [Fact]
-        public void CategoryAxis_WithSecondaryYAxis_RendersCorrectly()
+        public void CategoryAxisWithSecondaryYAxisRendersCorrectly()
         {
             // Arrange
             var model = new ChartModel { Title = "Categories with Dual Y" };
@@ -230,7 +230,7 @@ namespace FastCharts.Tests.Integration
         }
 
         [Fact]
-        public void CategoryAxis_Ticks_GenerateCorrectPositions()
+        public void CategoryAxisTicksGenerateCorrectPositions()
         {
             // Arrange
             var categories = new[] { "A", "B", "C", "D", "E" };
@@ -248,7 +248,7 @@ namespace FastCharts.Tests.Integration
         }
 
         [Fact]
-        public void CategoryAxis_PartialVisibleRange_ShowsOnlyVisibleTicks()
+        public void CategoryAxisPartialVisibleRangeShowsOnlyVisibleTicks()
         {
             // Arrange
             var categories = new[] { "A", "B", "C", "D", "E" };
@@ -268,7 +268,7 @@ namespace FastCharts.Tests.Integration
         }
 
         [Fact]
-        public void CategoryAxis_Integration_WithExportPng_WorksCorrectly()
+        public void CategoryAxisIntegrationWithExportPngWorksCorrectly()
         {
             // Arrange
             var model = new ChartModel { Title = "Export Test" };

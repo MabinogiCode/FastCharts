@@ -40,7 +40,7 @@ namespace FastCharts.Benchmarks
         }
 
         [Benchmark(Description = "AppendPoint x1000 (steady state, FIFO trim)")]
-        public int AppendPoints_OneByOne()
+        public int AppendPointsOneByOne()
         {
             for (var i = 0; i < 1000; i++)
             {
@@ -51,7 +51,7 @@ namespace FastCharts.Benchmarks
         }
 
         [Benchmark(Description = "AppendPoints batch of 1000")]
-        public int AppendPoints_Batch()
+        public int AppendPointsBatch()
         {
             _series.AppendPoints(_batch);
             return _series.PointCount;

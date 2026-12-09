@@ -12,7 +12,7 @@ namespace FastCharts.Core.Tests.Axes
     public class CategoryAxisTests
     {
         [Fact]
-        public void CategoryAxis_Constructor_WithoutCategories_InitializesEmpty()
+        public void CategoryAxisConstructorWithoutCategoriesInitializesEmpty()
         {
             // Arrange & Act
             var axis = new CategoryAxis();
@@ -25,7 +25,7 @@ namespace FastCharts.Core.Tests.Axes
         }
 
         [Fact]
-        public void CategoryAxis_Constructor_WithCategories_InitializesCorrectly()
+        public void CategoryAxisConstructorWithCategoriesInitializesCorrectly()
         {
             // Arrange
             var categories = new[] { "Jan", "Feb", "Mar", "Apr" };
@@ -41,7 +41,7 @@ namespace FastCharts.Core.Tests.Axes
         }
 
         [Fact]
-        public void CategoryAxis_Constructor_WithNullOrEmptyCategories_FiltersCorrectly()
+        public void CategoryAxisConstructorWithNullOrEmptyCategoriesFiltersCorrectly()
         {
             // Arrange
             var categories = new string?[] { "Jan", null, "", "   ", "Feb" };
@@ -56,7 +56,7 @@ namespace FastCharts.Core.Tests.Axes
         }
 
         [Fact]
-        public void CategoryAxis_AddCategory_ValidCategory_AddsSuccessfully()
+        public void CategoryAxisAddCategoryValidCategoryAddsSuccessfully()
         {
             // Arrange
             var axis = new CategoryAxis();
@@ -73,7 +73,7 @@ namespace FastCharts.Core.Tests.Axes
         }
 
         [Fact]
-        public void CategoryAxis_AddCategory_InvalidCategory_DoesNotAdd()
+        public void CategoryAxisAddCategoryInvalidCategoryDoesNotAdd()
         {
             // Arrange
             var axis = new CategoryAxis();
@@ -89,7 +89,7 @@ namespace FastCharts.Core.Tests.Axes
         }
 
         [Fact]
-        public void CategoryAxis_AddCategories_ValidCategories_AddsAll()
+        public void CategoryAxisAddCategoriesValidCategoriesAddsAll()
         {
             // Arrange
             var axis = new CategoryAxis();
@@ -104,7 +104,7 @@ namespace FastCharts.Core.Tests.Axes
         }
 
         [Fact]
-        public void CategoryAxis_SetCategories_ReplacesExisting()
+        public void CategoryAxisSetCategoriesReplacesExisting()
         {
             // Arrange
             var axis = new CategoryAxis(new[] { "Old1", "Old2" });
@@ -120,7 +120,7 @@ namespace FastCharts.Core.Tests.Axes
         }
 
         [Fact]
-        public void CategoryAxis_ClearCategories_RemovesAll()
+        public void CategoryAxisClearCategoriesRemovesAll()
         {
             // Arrange
             var axis = new CategoryAxis(new[] { "A", "B", "C" });
@@ -134,7 +134,7 @@ namespace FastCharts.Core.Tests.Axes
         }
 
         [Fact]
-        public void CategoryAxis_GetCategoryPosition_ValidCategory_ReturnsCorrectPosition()
+        public void CategoryAxisGetCategoryPositionValidCategoryReturnsCorrectPosition()
         {
             // Arrange
             var axis = new CategoryAxis(new[] { "Jan", "Feb", "Mar" });
@@ -146,7 +146,7 @@ namespace FastCharts.Core.Tests.Axes
         }
 
         [Fact]
-        public void CategoryAxis_GetCategoryPosition_InvalidCategory_ReturnsMinusOne()
+        public void CategoryAxisGetCategoryPositionInvalidCategoryReturnsMinusOne()
         {
             // Arrange
             var axis = new CategoryAxis(new[] { "Jan", "Feb", "Mar" });
@@ -157,7 +157,7 @@ namespace FastCharts.Core.Tests.Axes
         }
 
         [Fact]
-        public void CategoryAxis_GetCategoryAt_ValidPosition_ReturnsCategory()
+        public void CategoryAxisGetCategoryAtValidPositionReturnsCategory()
         {
             // Arrange
             var axis = new CategoryAxis(new[] { "A", "B", "C" });
@@ -169,7 +169,7 @@ namespace FastCharts.Core.Tests.Axes
         }
 
         [Fact]
-        public void CategoryAxis_GetCategoryAt_InvalidPosition_ReturnsNull()
+        public void CategoryAxisGetCategoryAtInvalidPositionReturnsNull()
         {
             // Arrange
             var axis = new CategoryAxis(new[] { "A", "B", "C" });
@@ -181,7 +181,7 @@ namespace FastCharts.Core.Tests.Axes
         }
 
         [Fact]
-        public void CategoryAxis_GetCategoryAt_RoundingPosition_ReturnsNearestCategory()
+        public void CategoryAxisGetCategoryAtRoundingPositionReturnsNearestCategory()
         {
             // Arrange
             var axis = new CategoryAxis(new[] { "A", "B", "C" });
@@ -195,7 +195,7 @@ namespace FastCharts.Core.Tests.Axes
         }
 
         [Fact]
-        public void CategoryAxis_GetCategoryIndex_ValidPosition_ReturnsIndex()
+        public void CategoryAxisGetCategoryIndexValidPositionReturnsIndex()
         {
             // Arrange
             var axis = new CategoryAxis(new[] { "X", "Y", "Z" });
@@ -207,7 +207,7 @@ namespace FastCharts.Core.Tests.Axes
         }
 
         [Fact]
-        public void CategoryAxis_GetCategoryIndex_InvalidPosition_ReturnsMinusOne()
+        public void CategoryAxisGetCategoryIndexInvalidPositionReturnsMinusOne()
         {
             // Arrange
             var axis = new CategoryAxis(new[] { "X", "Y", "Z" });
@@ -218,7 +218,7 @@ namespace FastCharts.Core.Tests.Axes
         }
 
         [Fact]
-        public void CategoryAxis_SetVisibleCategories_ValidIndices_UpdatesVisibleRange()
+        public void CategoryAxisSetVisibleCategoriesValidIndicesUpdatesVisibleRange()
         {
             // Arrange
             var axis = new CategoryAxis(new[] { "A", "B", "C", "D", "E" });
@@ -231,7 +231,7 @@ namespace FastCharts.Core.Tests.Axes
         }
 
         [Fact]
-        public void CategoryAxis_SetVisibleCategories_OutOfBounds_ClampsToBounds()
+        public void CategoryAxisSetVisibleCategoriesOutOfBoundsClampsToBounds()
         {
             // Arrange
             var axis = new CategoryAxis(new[] { "A", "B", "C" });
@@ -244,7 +244,7 @@ namespace FastCharts.Core.Tests.Axes
         }
 
         [Fact]
-        public void CategoryAxis_SetVisibleRange_ValidRange_UpdatesVisibleRange()
+        public void CategoryAxisSetVisibleRangeValidRangeUpdatesVisibleRange()
         {
             // Arrange
             var axis = new CategoryAxis(new[] { "A", "B", "C", "D" });
@@ -257,7 +257,7 @@ namespace FastCharts.Core.Tests.Axes
         }
 
         [Fact]
-        public void CategoryAxis_SetVisibleRange_OutOfBounds_ClampsToBounds()
+        public void CategoryAxisSetVisibleRangeOutOfBoundsClampsToBounds()
         {
             // Arrange
             var axis = new CategoryAxis(new[] { "A", "B", "C" });
@@ -273,7 +273,7 @@ namespace FastCharts.Core.Tests.Axes
         [InlineData(0.5)]
         [InlineData(2.0)]
         [InlineData(10.0)]
-        public void CategoryAxis_CategorySpacing_DifferentValues_UpdatesCorrectly(double spacing)
+        public void CategoryAxisCategorySpacingDifferentValuesUpdatesCorrectly(double spacing)
         {
             // Arrange
             var axis = new CategoryAxis(new[] { "A", "B", "C" });
@@ -286,7 +286,7 @@ namespace FastCharts.Core.Tests.Axes
         }
 
         [Fact]
-        public void CategoryAxis_UpdateScale_UpdatesInternalScale()
+        public void CategoryAxisUpdateScaleUpdatesInternalScale()
         {
             // Arrange
             var axis = new CategoryAxis(new[] { "A", "B", "C" });
@@ -301,7 +301,7 @@ namespace FastCharts.Core.Tests.Axes
         }
 
         [Fact]
-        public void CategoryAxis_Ticker_ReturnsValidTicker()
+        public void CategoryAxisTickerReturnsValidTicker()
         {
             // Arrange
             var axis = new CategoryAxis(new[] { "A", "B", "C" });
@@ -321,7 +321,7 @@ namespace FastCharts.Core.Tests.Axes
         }
 
         [Fact]
-        public void CategoryAxis_Ticker_MinorTicks_ReturnsEmpty()
+        public void CategoryAxisTickerMinorTicksReturnsEmpty()
         {
             // Arrange
             var axis = new CategoryAxis(new[] { "A", "B", "C" });

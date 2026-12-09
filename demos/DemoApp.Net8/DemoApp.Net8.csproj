@@ -12,9 +12,9 @@
   </ItemGroup>
   <ItemGroup>
     <!-- Updated to match FastCharts.Wpf dependency to avoid NU1605 downgrade warning -->
-    <PackageReference Include="DynamicData" Version="9.4.1" />
-    <PackageReference Include="StyleCop.Analyzers" Version="1.1.118" PrivateAssets="all" IncludeAssets="analyzers" />
+    <PackageReference Include="DynamicData" />
+    <PackageReference Include="StyleCop.Analyzers" PrivateAssets="all" IncludeAssets="analyzers" />
     <!-- P1-EXPORT-PNG: Add System.Drawing for clipboard support -->
-    <PackageReference Include="System.Drawing.Common" Version="10.0.1" />
+    <PackageReference Include="System.Drawing.Common" />
   </ItemGroup>
 </Project>

@@ -14,7 +14,7 @@ namespace FastCharts.Core.Tests.Series
     public class LineSeriesRenderDataTests
     {
         [Fact]
-        public void GetRenderData_SmallDataset_ReturnsBackingListWithoutCopy()
+        public void GetRenderDataSmallDatasetReturnsBackingListWithoutCopy()
         {
             var series = new LineSeries(new[] { new PointD(0, 0), new PointD(1, 1) });
 
@@ -26,7 +26,7 @@ namespace FastCharts.Core.Tests.Series
         }
 
         [Fact]
-        public void GetRenderData_ResamplingDisabled_ReturnsBackingList()
+        public void GetRenderDataResamplingDisabledReturnsBackingList()
         {
             var series = new LineSeries(Enumerable.Range(0, 5000).Select(i => new PointD(i, i)))
             {
@@ -39,7 +39,7 @@ namespace FastCharts.Core.Tests.Series
         }
 
         [Fact]
-        public void GetRenderData_AboveThreshold_UsesCachedResample()
+        public void GetRenderDataAboveThresholdUsesCachedResample()
         {
             var series = new LineSeries(Enumerable.Range(0, 10000).Select(i => new PointD(i, Math.Sin(i * 0.01))));
 
@@ -51,7 +51,7 @@ namespace FastCharts.Core.Tests.Series
         }
 
         [Fact]
-        public void GetRenderData_CacheInvalidatedWhenPointAdded()
+        public void GetRenderDataCacheInvalidatedWhenPointAdded()
         {
             var series = new LineSeries(Enumerable.Range(0, 10000).Select(i => new PointD(i, i)));
 
@@ -64,7 +64,7 @@ namespace FastCharts.Core.Tests.Series
         }
 
         [Fact]
-        public void GetRenderData_CacheInvalidatedWhenViewportChanges()
+        public void GetRenderDataCacheInvalidatedWhenViewportChanges()
         {
             var series = new LineSeries(Enumerable.Range(0, 10000).Select(i => new PointD(i, i)));
 
@@ -75,7 +75,7 @@ namespace FastCharts.Core.Tests.Series
         }
 
         [Fact]
-        public void ReplacePoints_SwapsContentAndInvalidatesCache()
+        public void ReplacePointsSwapsContentAndInvalidatesCache()
         {
             var series = new LineSeries(new[] { new PointD(0, 0) });
 

@@ -17,7 +17,7 @@ namespace FastCharts.Core.Tests.Performance
     public class RenderMetricsTests
     {
         [Fact]
-        public void RenderMetrics_Constructor_InitializesCorrectly()
+        public void RenderMetricsConstructorInitializesCorrectly()
         {
             // Arrange & Act
             var metrics = new RenderMetrics();
@@ -36,7 +36,7 @@ namespace FastCharts.Core.Tests.Performance
         }
 
         [Fact]
-        public void RenderMetrics_SingleFrame_UpdatesCorrectly()
+        public void RenderMetricsSingleFrameUpdatesCorrectly()
         {
             // Arrange
             var metrics = new RenderMetrics();
@@ -55,7 +55,7 @@ namespace FastCharts.Core.Tests.Performance
         }
 
         [Fact]
-        public void RenderMetrics_MultipleFrames_CalculatesAverages()
+        public void RenderMetricsMultipleFramesCalculatesAverages()
         {
             // Arrange
             var metrics = new RenderMetrics();
@@ -78,7 +78,7 @@ namespace FastCharts.Core.Tests.Performance
         }
 
         [Fact]
-        public void RenderMetrics_DataMetrics_UpdatesCorrectly()
+        public void RenderMetricsDataMetricsUpdatesCorrectly()
         {
             // Arrange
             var metrics = new RenderMetrics();
@@ -97,7 +97,7 @@ namespace FastCharts.Core.Tests.Performance
         }
 
         [Fact]
-        public void RenderMetrics_PerformanceStatus_CategorizedCorrectly()
+        public void RenderMetricsPerformanceStatusCategorizedCorrectly()
         {
             // Arrange
             var metrics = new RenderMetrics();
@@ -113,7 +113,7 @@ namespace FastCharts.Core.Tests.Performance
         }
 
         [Fact]
-        public void RenderMetrics_Reset_ClearsAllData()
+        public void RenderMetricsResetClearsAllData()
         {
             // Arrange
             var metrics = new RenderMetrics();
@@ -144,7 +144,7 @@ namespace FastCharts.Core.Tests.Performance
         }
 
         [Fact]
-        public void RenderMetrics_Summary_ContainsAllInfo()
+        public void RenderMetricsSummaryContainsAllInfo()
         {
             // Arrange
             var metrics = new RenderMetrics();
@@ -173,7 +173,7 @@ namespace FastCharts.Core.Tests.Performance
         }
 
         [Fact]
-        public void RenderMetrics_MemoryUsageFormatted_IsReadable()
+        public void RenderMetricsMemoryUsageFormattedIsReadable()
         {
             // Arrange
             var metrics = new RenderMetrics();
@@ -187,7 +187,7 @@ namespace FastCharts.Core.Tests.Performance
         }
 
         [Fact]
-        public void RenderMetrics_Uptime_IncreasesOverTime()
+        public void RenderMetricsUptimeIncreasesOverTime()
         {
             // Arrange
             var metrics = new RenderMetrics();
@@ -202,7 +202,7 @@ namespace FastCharts.Core.Tests.Performance
         }
 
         [Fact]
-        public void MetricsOverlayBehavior_Constructor_InitializesCorrectly()
+        public void MetricsOverlayBehaviorConstructorInitializesCorrectly()
         {
             // Arrange & Act
             var behavior = new MetricsOverlayBehavior();
@@ -216,7 +216,7 @@ namespace FastCharts.Core.Tests.Performance
         }
 
         [Fact]
-        public void MetricsOverlayBehavior_ToggleMethods_WorkCorrectly()
+        public void MetricsOverlayBehaviorToggleMethodsWorkCorrectly()
         {
             // Arrange
             var behavior = new MetricsOverlayBehavior();
@@ -233,7 +233,7 @@ namespace FastCharts.Core.Tests.Performance
         }
 
         [Fact]
-        public void MetricsOverlayBehavior_GetDisplayText_VariesByDetailLevel()
+        public void MetricsOverlayBehaviorGetDisplayTextVariesByDetailLevel()
         {
             // Arrange
             var behavior = new MetricsOverlayBehavior();
@@ -266,7 +266,7 @@ namespace FastCharts.Core.Tests.Performance
         }
 
         [Fact]
-        public void MetricsOverlayBehavior_GetOverlayPosition_ReturnsCorrectCoordinates()
+        public void MetricsOverlayBehaviorGetOverlayPositionReturnsCorrectCoordinates()
         {
             // Arrange
             var behavior = new MetricsOverlayBehavior();
@@ -298,7 +298,7 @@ namespace FastCharts.Core.Tests.Performance
         }
 
         [Fact]
-        public void MetricsOverlayBehavior_GetPerformanceColor_VariesByStatus()
+        public void MetricsOverlayBehaviorGetPerformanceColorVariesByStatus()
         {
             // Arrange
             var behavior = new MetricsOverlayBehavior();
@@ -314,7 +314,7 @@ namespace FastCharts.Core.Tests.Performance
         }
 
         [Fact]
-        public void MetricsOverlayBehavior_BeginEndFrame_UpdatesMetrics()
+        public void MetricsOverlayBehaviorBeginEndFrameUpdatesMetrics()
         {
             // Arrange
             var behavior = new MetricsOverlayBehavior();

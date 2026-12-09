@@ -8,6 +8,9 @@ namespace FastCharts.Core.Finance
     /// </summary>
     public sealed class BollingerBandsResult
     {
+        /// <summary>
+        /// Initializes a new instance of the <see cref="BollingerBandsResult"/> class.
+        /// </summary>
         public BollingerBandsResult(LineSeries middle, BandSeries band)
         {
             Middle = middle;

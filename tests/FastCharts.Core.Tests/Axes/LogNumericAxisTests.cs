@@ -15,7 +15,7 @@ namespace FastCharts.Core.Tests.Axes
     public class LogNumericAxisTests
     {
         [Fact]
-        public void LogNumericAxis_Constructor_DefaultBase10_InitializesCorrectly()
+        public void LogNumericAxisConstructorDefaultBase10InitializesCorrectly()
         {
             // Arrange & Act
             var axis = new LogNumericAxis();
@@ -31,7 +31,7 @@ namespace FastCharts.Core.Tests.Axes
         }
 
         [Fact]
-        public void LogNumericAxis_Constructor_CustomBase_InitializesCorrectly()
+        public void LogNumericAxisConstructorCustomBaseInitializesCorrectly()
         {
             // Arrange & Act
             var axis = new LogNumericAxis(2.0);
@@ -41,7 +41,7 @@ namespace FastCharts.Core.Tests.Axes
         }
 
         [Fact]
-        public void LogNumericAxis_Constructor_InvalidBase_ThrowsException()
+        public void LogNumericAxisConstructorInvalidBaseThrowsException()
         {
             // Act & Assert
             Action act1 = () => new LogNumericAxis(0);
@@ -54,7 +54,7 @@ namespace FastCharts.Core.Tests.Axes
         }
 
         [Fact]
-        public void SetVisibleRange_ValidPositiveValues_SetsCorrectly()
+        public void SetVisibleRangeValidPositiveValuesSetsCorrectly()
         {
             // Arrange
             var axis = new LogNumericAxis();
@@ -68,7 +68,7 @@ namespace FastCharts.Core.Tests.Axes
         }
 
         [Fact]
-        public void SetVisibleRange_NegativeValues_ClampsToPositive()
+        public void SetVisibleRangeNegativeValuesClampsToPositive()
         {
             // Arrange
             var axis = new LogNumericAxis();
@@ -82,7 +82,7 @@ namespace FastCharts.Core.Tests.Axes
         }
 
         [Fact]
-        public void SetVisibleRange_SwappedValues_AutoCorrects()
+        public void SetVisibleRangeSwappedValuesAutoCorrects()
         {
             // Arrange
             var axis = new LogNumericAxis();
@@ -96,7 +96,7 @@ namespace FastCharts.Core.Tests.Axes
         }
 
         [Fact]
-        public void SetVisibleRange_TooCloseValues_Expands()
+        public void SetVisibleRangeTooCloseValuesExpands()
         {
             // Arrange
             var axis = new LogNumericAxis();
@@ -109,7 +109,7 @@ namespace FastCharts.Core.Tests.Axes
         }
 
         [Fact]
-        public void SetVisibleRangeByPowers_ValidPowers_SetsCorrectly()
+        public void SetVisibleRangeByPowersValidPowersSetsCorrectly()
         {
             // Arrange
             var axis = new LogNumericAxis(); // Base 10
@@ -123,7 +123,7 @@ namespace FastCharts.Core.Tests.Axes
         }
 
         [Fact]
-        public void GetVisibleRangePowers_ReturnsCorrectPowers()
+        public void GetVisibleRangePowersReturnsCorrectPowers()
         {
             // Arrange
             var axis = new LogNumericAxis();
@@ -138,7 +138,7 @@ namespace FastCharts.Core.Tests.Axes
         }
 
         [Fact]
-        public void UpdateScale_CreatesCorrectLogScale()
+        public void UpdateScaleCreatesCorrectLogScale()
         {
             // Arrange
             var axis = new LogNumericAxis();
@@ -158,7 +158,7 @@ namespace FastCharts.Core.Tests.Axes
         }
 
         [Fact]
-        public void IsValidValue_PositiveValues_ReturnsTrue()
+        public void IsValidValuePositiveValuesReturnsTrue()
         {
             // Act & Assert
             LogNumericAxis.IsValidValue(1.0).Should().BeTrue();
@@ -167,7 +167,7 @@ namespace FastCharts.Core.Tests.Axes
         }
 
         [Fact]
-        public void IsValidValue_InvalidValues_ReturnsFalse()
+        public void IsValidValueInvalidValuesReturnsFalse()
         {
             // Act & Assert
             LogNumericAxis.IsValidValue(0).Should().BeFalse();
@@ -178,7 +178,7 @@ namespace FastCharts.Core.Tests.Axes
         }
 
         [Fact]
-        public void ClampValue_InvalidValues_ClampsToMinimum()
+        public void ClampValueInvalidValuesClampsToMinimum()
         {
             // Act & Assert
             LogNumericAxis.ClampValue(-10).Should().BeGreaterThan(0);

@@ -8,6 +8,9 @@ namespace FastCharts.Core.Services
     /// </summary>
     public interface IDataRangeCalculatorService
     {
+        /// <summary>
+        /// Computes the X range and the primary and secondary Y ranges covered by the series.
+        /// </summary>
         DataRangeCalculationResult CalculateDataRanges(IEnumerable<SeriesBase> series);
     }
 }

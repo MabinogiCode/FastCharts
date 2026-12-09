@@ -17,7 +17,7 @@ namespace FastCharts.Core.Tests.Resampling
         private readonly LttbResampler _resampler = new();
 
         [Fact]
-        public void LttbResampler_Properties_AreCorrect()
+        public void LttbResamplerPropertiesAreCorrect()
         {
             // Assert
             _resampler.AlgorithmName.Should().Contain("LTTB");
@@ -27,7 +27,7 @@ namespace FastCharts.Core.Tests.Resampling
         }
 
         [Fact]
-        public void Resample_EmptyData_ReturnsEmpty()
+        public void ResampleEmptyDataReturnsEmpty()
         {
             // Arrange
             var emptyData = Array.Empty<PointD>();
@@ -40,7 +40,7 @@ namespace FastCharts.Core.Tests.Resampling
         }
 
         [Fact]
-        public void Resample_NullData_ReturnsEmpty()
+        public void ResampleNullDataReturnsEmpty()
         {
             // Act
             var result = _resampler.Resample(null!, 100);
@@ -50,7 +50,7 @@ namespace FastCharts.Core.Tests.Resampling
         }
 
         [Fact]
-        public void Resample_SmallDatasetLargerThanTarget_ReturnsOriginal()
+        public void ResampleSmallDatasetLargerThanTargetReturnsOriginal()
         {
             // Arrange - 🛡️ KEY TEST: Small series protection!
             var smallData = new[]
@@ -71,7 +71,7 @@ namespace FastCharts.Core.Tests.Resampling
         }
 
         [Fact]
-        public void Resample_ExactTargetCount_ReturnsOriginal()
+        public void ResampleExactTargetCountReturnsOriginal()
         {
             // Arrange
             var data = GenerateLinearData(100);
@@ -84,7 +84,7 @@ namespace FastCharts.Core.Tests.Resampling
         }
 
         [Fact]
-        public void Resample_TinyDataset_HandlesGracefully()
+        public void ResampleTinyDatasetHandlesGracefully()
         {
             // Arrange - Very small datasets
             var twoPoints = new[] { new PointD(0, 10), new PointD(10, 20) };
@@ -100,7 +100,7 @@ namespace FastCharts.Core.Tests.Resampling
         }
 
         [Fact]
-        public void Resample_SinglePoint_HandlesSafely()
+        public void ResampleSinglePointHandlesSafely()
         {
             // Arrange
             var singlePoint = new[] { new PointD(5, 10) };
@@ -113,7 +113,7 @@ namespace FastCharts.Core.Tests.Resampling
         }
 
         [Fact]
-        public void Resample_LargeDataset_ReducesPointsEffectively()
+        public void ResampleLargeDatasetReducesPointsEffectively()
         {
             // Arrange - Large dataset (this is where LTTB shines!)
             var largeData = GenerateSinusoidalData(10000); // 10K points
@@ -128,7 +128,7 @@ namespace FastCharts.Core.Tests.Resampling
         }
 
         [Fact]
-        public void Resample_PreservesEndpoints()
+        public void ResamplePreservesEndpoints()
         {
             // Arrange
             var data = GenerateLinearData(1000);
@@ -144,7 +144,7 @@ namespace FastCharts.Core.Tests.Resampling
         }
 
         [Fact]
-        public void Resample_MaintainsXOrdering()
+        public void ResampleMaintainsXOrdering()
         {
             // Arrange
             var data = GenerateRandomData(1000);
@@ -161,7 +161,7 @@ namespace FastCharts.Core.Tests.Resampling
         }
 
         [Fact]
-        public void Resample_PreservesVisualShape_SinWave()
+        public void ResamplePreservesVisualShapeSinWave()
         {
             // Arrange - Sin wave with clear peaks and valleys
             var sinData = GenerateSinusoidalData(5000);
@@ -182,7 +182,7 @@ namespace FastCharts.Core.Tests.Resampling
         }
 
         [Fact]
-        public void Resample_PerformanceTest_CompletesQuickly()
+        public void ResamplePerformanceTestCompletesQuickly()
         {
             // Arrange - Very large dataset
             var hugeData = GenerateLinearData(100_000); // 100K points
@@ -199,7 +199,7 @@ namespace FastCharts.Core.Tests.Resampling
         }
 
         [Fact]
-        public void Resample_ZeroTargetCount_ReturnsEmpty()
+        public void ResampleZeroTargetCountReturnsEmpty()
         {
             // Arrange
             var data = GenerateLinearData(100);
@@ -212,7 +212,7 @@ namespace FastCharts.Core.Tests.Resampling
         }
 
         [Fact]
-        public void Resample_VerySmallTarget_ReturnsEndpoints()
+        public void ResampleVerySmallTargetReturnsEndpoints()
         {
             // Arrange
             var data = GenerateLinearData(1000);

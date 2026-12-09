@@ -12,7 +12,7 @@ namespace FastCharts.Core.Tests.Axes
     public class LogScaleTests
     {
         [Fact]
-        public void LogScale_Constructor_ValidParameters_InitializesCorrectly()
+        public void LogScaleConstructorValidParametersInitializesCorrectly()
         {
             // Arrange & Act
             var scale = new LogScale(1, 100, 0, 400, 10);
@@ -22,7 +22,7 @@ namespace FastCharts.Core.Tests.Axes
         }
 
         [Fact]
-        public void LogScale_Constructor_InvalidParameters_ThrowsException()
+        public void LogScaleConstructorInvalidParametersThrowsException()
         {
             // Act & Assert
             Action act1 = () => new LogScale(0, 100, 0, 400); // Zero min
@@ -37,7 +37,7 @@ namespace FastCharts.Core.Tests.Axes
         }
 
         [Fact]
-        public void ToPixels_ValidValues_ReturnsCorrectPixels()
+        public void ToPixelsValidValuesReturnsCorrectPixels()
         {
             // Arrange
             var scale = new LogScale(1, 100, 0, 400, 10);
@@ -49,7 +49,7 @@ namespace FastCharts.Core.Tests.Axes
         }
 
         [Fact]
-        public void ToPixels_InvalidValues_HandlesGracefully()
+        public void ToPixelsInvalidValuesHandlesGracefully()
         {
             // Arrange
             var scale = new LogScale(1, 100, 0, 400, 10);
@@ -61,7 +61,7 @@ namespace FastCharts.Core.Tests.Axes
         }
 
         [Fact]
-        public void FromPixels_ValidPixels_ReturnsCorrectValues()
+        public void FromPixelsValidPixelsReturnsCorrectValues()
         {
             // Arrange
             var scale = new LogScale(1, 100, 0, 400, 10);
@@ -73,7 +73,7 @@ namespace FastCharts.Core.Tests.Axes
         }
 
         [Fact]
-        public void RoundTrip_ToPixelsFromPixels_MaintainsAccuracy()
+        public void RoundTripToPixelsFromPixelsMaintainsAccuracy()
         {
             // Arrange
             var scale = new LogScale(1, 1000, 0, 600, 10);

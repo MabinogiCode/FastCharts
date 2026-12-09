@@ -6,9 +6,18 @@ using FastCharts.Core.Utilities;
 
 namespace FastCharts.Core.Series;
 
+/// <summary>
+/// Candlestick / OHLC series with optional volume bars.
+/// </summary>
 public sealed class OhlcSeries : SeriesBase, ISeriesRangeProvider
 {
+    /// <summary>
+    /// Gets the candles.
+    /// </summary>
     public IList<OhlcPoint> Data { get; }
+    /// <summary>
+    /// Gets or sets the candle width in X units, or <c>null</c> for an automatic width.
+    /// </summary>
     public double? Width { get; set; }
 
     /// <summary>
@@ -36,15 +45,37 @@ public sealed class OhlcSeries : SeriesBase, ISeriesRangeProvider
     /// Opacity of volume bars [0..1] (default 0.35).
     /// </summary>
     public double VolumeOpacity { get; set; } = 0.35;
+    /// <summary>
+    /// Gets or sets the thickness of the high-low wick (default 1).
+    /// </summary>
     public double WickThickness { get; set; } = 1.0;
+    /// <summary>
+    /// Gets or sets the body opacity of rising candles, 0 to 1 (default 0.9).
+    /// </summary>
     public double UpFillOpacity { get; set; } = 0.9;
+    /// <summary>
+    /// Gets or sets the body opacity of falling candles, 0 to 1 (default 0.4).
+    /// </summary>
     public double DownFillOpacity { get; set; } = 0.4;
+    /// <summary>
+    /// Gets or sets whether candle bodies are filled (default <c>true</c>).
+    /// </summary>
     public bool Filled { get; set; } = true;
+    /// <inheritdoc />
     public override bool IsEmpty => Data == null || Data.Count == 0;
 
+    /// <summary>
+    /// Initializes a new, empty <see cref="OhlcSeries"/>.
+    /// </summary>
     public OhlcSeries() => Data = new List<OhlcPoint>();
+    /// <summary>
+    /// Initializes a new <see cref="OhlcSeries"/> with the given candles.
+    /// </summary>
     public OhlcSeries(IEnumerable<OhlcPoint> points) => Data = new List<OhlcPoint>(points);
 
+    /// <summary>
+    /// Returns the candle width: <see cref="Width"/> when set, otherwise a width derived from the X spacing.
+    /// </summary>
     public double GetWidthFor(int _)
     {
         if (Width.HasValue)
@@ -71,6 +102,9 @@ public sealed class OhlcSeries : SeriesBase, ISeriesRangeProvider
         return 1.0;
     }
 
+    /// <summary>
+    /// Gets the X extent of the candles, including half a candle width on each side.
+    /// </summary>
     public FRange GetXRange()
     {
         if (IsEmpty)
@@ -82,6 +116,9 @@ public sealed class OhlcSeries : SeriesBase, ISeriesRangeProvider
         return new FRange(minX - half, maxX + half);
     }
 
+    /// <summary>
+    /// Gets the Y extent from the lowest low to the highest high.
+    /// </summary>
     public FRange GetYRange()
     {
         if (IsEmpty)

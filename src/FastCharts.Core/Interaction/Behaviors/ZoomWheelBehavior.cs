@@ -4,9 +4,16 @@ using FastCharts.Core.Primitives;
 
 namespace FastCharts.Core.Interaction.Behaviors;
 
+/// <summary>
+/// Zooms in or out around the pointer with the mouse wheel.
+/// </summary>
 public sealed class ZoomWheelBehavior : IBehavior
 {
+    /// <summary>
+    /// Gets or sets the zoom factor applied per wheel notch (default 1.1; scrolling up zooms in).
+    /// </summary>
     public double Step { get; set; } = 1.1;
+    /// <inheritdoc />
     public bool OnEvent(ChartModel model, InteractionEvent ev)
     {
         if (ev.Type != PointerEventType.Wheel)

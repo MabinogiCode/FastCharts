@@ -13,7 +13,7 @@ namespace FastCharts.Tests;
 public class ChartRenderTestHelperTests
 {
     [Fact]
-    public void Render_ShouldReturnBitmapAndModel_WithDefaultDimensions()
+    public void RenderShouldReturnBitmapAndModelWithDefaultDimensions()
     {
         // Arrange
         var model = new ChartModel();
@@ -34,7 +34,7 @@ public class ChartRenderTestHelperTests
     [InlineData(100, 50)]
     [InlineData(800, 600)]
     [InlineData(1920, 1080)]
-    public void Render_ShouldReturnBitmapWithSpecifiedDimensions(int width, int height)
+    public void RenderShouldReturnBitmapWithSpecifiedDimensions(int width, int height)
     {
         // Arrange
         var model = new ChartModel();
@@ -52,7 +52,7 @@ public class ChartRenderTestHelperTests
     }
 
     [Fact]
-    public void Render_ShouldProduceValidBitmap_WithChartContent()
+    public void RenderShouldProduceValidBitmapWithChartContent()
     {
         // Arrange
         var model = new ChartModel();
@@ -89,7 +89,7 @@ public class ChartRenderTestHelperTests
     }
 
     [Fact]
-    public void CountDifferingPixels_ShouldReturnZero_ForIdenticalBitmaps()
+    public void CountDifferingPixelsShouldReturnZeroForIdenticalBitmaps()
     {
         // Arrange
         using var bitmap1 = new SKBitmap(10, 10);
@@ -113,7 +113,7 @@ public class ChartRenderTestHelperTests
     }
 
     [Fact]
-    public void CountDifferingPixels_ShouldReturnCorrectCount_ForDifferentBitmaps()
+    public void CountDifferingPixelsShouldReturnCorrectCountForDifferentBitmaps()
     {
         // Arrange
         using var bitmap1 = new SKBitmap(10, 10);
@@ -137,7 +137,7 @@ public class ChartRenderTestHelperTests
     }
 
     [Fact]
-    public void CountDifferingPixels_ShouldHandleDifferentSizedBitmaps()
+    public void CountDifferingPixelsShouldHandleDifferentSizedBitmaps()
     {
         // Arrange
         using var bitmap1 = new SKBitmap(10, 10); // 100 pixels
@@ -168,7 +168,7 @@ public class ChartRenderTestHelperTests
     }
 
     [Fact]
-    public void CountDifferingPixels_ShouldCountPartialDifferences()
+    public void CountDifferingPixelsShouldCountPartialDifferences()
     {
         // Arrange
         using var bitmap1 = new SKBitmap(10, 10);
@@ -197,7 +197,7 @@ public class ChartRenderTestHelperTests
     }
 
     [Fact]
-    public void SetVisibleRange_ShouldSetBothAxesCorrectly()
+    public void SetVisibleRangeShouldSetBothAxesCorrectly()
     {
         // Arrange
         var model = new ChartModel();
@@ -213,7 +213,7 @@ public class ChartRenderTestHelperTests
     }
 
     [Fact]
-    public void SetVisibleRange_ShouldHandleNegativeValues()
+    public void SetVisibleRangeShouldHandleNegativeValues()
     {
         // Arrange
         var model = new ChartModel();
@@ -229,7 +229,7 @@ public class ChartRenderTestHelperTests
     }
 
     [Fact]
-    public void SetVisibleRange_ShouldHandleZeroAndDecimalValues()
+    public void SetVisibleRangeShouldHandleZeroAndDecimalValues()
     {
         // Arrange
         var model = new ChartModel();
@@ -245,7 +245,7 @@ public class ChartRenderTestHelperTests
     }
 
     [Fact]
-    public void IntegrationTest_RenderAndCompare_ShouldProduceDifferentResults()
+    public void IntegrationTestRenderAndCompareShouldProduceDifferentResults()
     {
         // Arrange
         var emptyModel = new ChartModel();
@@ -271,7 +271,7 @@ public class ChartRenderTestHelperTests
     }
 
     [Fact]
-    public void Render_ShouldNotThrow_WithComplexChartModel()
+    public void RenderShouldNotThrowWithComplexChartModel()
     {
         // Arrange
         var model = new ChartModel();

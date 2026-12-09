@@ -17,7 +17,7 @@ namespace FastCharts.Core.Tests.DataBinding
     public class ObservableSeriesChartIntegrationTests
     {
         [Fact]
-        public void ObservableLineSeries_IsARenderableSeries()
+        public void ObservableLineSeriesIsARenderableSeries()
         {
             var series = new ObservableLineSeries();
 
@@ -26,19 +26,19 @@ namespace FastCharts.Core.Tests.DataBinding
         }
 
         [Fact]
-        public void ObservableScatterSeries_IsARenderableSeries()
+        public void ObservableScatterSeriesIsARenderableSeries()
         {
             new ObservableScatterSeries().Should().BeAssignableTo<ScatterSeries>();
         }
 
         [Fact]
-        public void ObservableBarSeries_IsARenderableSeries()
+        public void ObservableBarSeriesIsARenderableSeries()
         {
             new ObservableBarSeries().Should().BeAssignableTo<BarSeries>();
         }
 
         [Fact]
-        public void ObservableLineSeries_CanBeAddedToChartModel_AndDrivesDataRange()
+        public void ObservableLineSeriesCanBeAddedToChartModelAndDrivesDataRange()
         {
             using var model = new ChartModel();
             var source = new ObservableCollection<SensorReading>
@@ -56,7 +56,7 @@ namespace FastCharts.Core.Tests.DataBinding
         }
 
         [Fact]
-        public void ObservableLineSeries_CollectionChange_UpdatesRenderData_WithoutManualRefresh()
+        public void ObservableLineSeriesCollectionChangeUpdatesRenderDataWithoutManualRefresh()
         {
             var source = new ObservableCollection<SensorReading>
             {
@@ -73,7 +73,7 @@ namespace FastCharts.Core.Tests.DataBinding
         }
 
         [Fact]
-        public void ObservableLineSeries_ItemAddedAfterSubscription_IsTrackedForPropertyChanges()
+        public void ObservableLineSeriesItemAddedAfterSubscriptionIsTrackedForPropertyChanges()
         {
             var source = new ObservableCollection<ObservableSensorReading>
             {
@@ -93,7 +93,7 @@ namespace FastCharts.Core.Tests.DataBinding
         }
 
         [Fact]
-        public void ObservableLineSeries_RemovedItem_StopsTriggeringUpdates()
+        public void ObservableLineSeriesRemovedItemStopsTriggeringUpdates()
         {
             var item = new ObservableSensorReading { Time = DateTime.FromOADate(1), Temperature = 1.0 };
             var source = new ObservableCollection<ObservableSensorReading> { item };
@@ -111,7 +111,7 @@ namespace FastCharts.Core.Tests.DataBinding
         }
 
         [Fact]
-        public void ObservableLineSeries_WithThrottle_CoalescesBurstsIntoSingleRefresh()
+        public void ObservableLineSeriesWithThrottleCoalescesBurstsIntoSingleRefresh()
         {
             var source = new ObservableCollection<SensorReading>();
             using var series = new ObservableLineSeries(source, nameof(SensorReading.Time), nameof(SensorReading.Temperature))
@@ -135,7 +135,7 @@ namespace FastCharts.Core.Tests.DataBinding
         }
 
         [Fact]
-        public void ObservableLineSeries_AutoRefreshDisabled_DoesNotUpdateUntilManualRefresh()
+        public void ObservableLineSeriesAutoRefreshDisabledDoesNotUpdateUntilManualRefresh()
         {
             var source = new ObservableCollection<SensorReading>
             {

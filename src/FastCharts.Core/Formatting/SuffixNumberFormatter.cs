@@ -13,6 +13,9 @@ public sealed class SuffixNumberFormatter : INumberFormatter
 {
     private readonly int _maxDecimals;
 
+    /// <summary>
+    /// Initializes a new instance of the <see cref="SuffixNumberFormatter"/> class; the decimals are clamped to 0-6.
+    /// </summary>
     public SuffixNumberFormatter(int maxDecimals = 2)
     {
         if (maxDecimals < 0)
@@ -26,6 +29,7 @@ public sealed class SuffixNumberFormatter : INumberFormatter
         _maxDecimals = maxDecimals;
     }
 
+    /// <inheritdoc />
     public string Format(double value)
     {
         if (double.IsNaN(value) || double.IsInfinity(value) || DoubleUtils.IsZero(value))

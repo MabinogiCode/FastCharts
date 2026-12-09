@@ -16,6 +16,9 @@ namespace FastCharts.Core.Axes
     {
         private double _logBase = 10.0;
 
+        /// <summary>
+        /// Initializes a new instance of the <see cref="LogarithmicAxis"/> class: base 10, range 1 to 10.
+        /// </summary>
         public LogarithmicAxis()
         {
             Scale = new LogarithmicScale(1, 10, 0, 1, _logBase);
@@ -53,10 +56,16 @@ namespace FastCharts.Core.Axes
             }
         }
 
+        /// <inheritdoc />
         public IScale<double> Scale { get; private set; }
+        /// <inheritdoc />
         public ITicker<double> Ticker { get; private set; }
+        /// <summary>
+        /// Gets or sets the formatter of tick labels (compact by default).
+        /// </summary>
         public INumberFormatter? NumberFormatter { get; set; }
 
+        /// <inheritdoc />
         public override void UpdateScale(double pixelMin, double pixelMax)
         {
             // Ensure visible range has positive values

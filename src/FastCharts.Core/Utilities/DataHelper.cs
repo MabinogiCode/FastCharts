@@ -32,8 +32,14 @@ namespace FastCharts.Core.Utilities
             foreach (var item in data)
             {
                 var value = selector(item);
-                if (value < min) min = value;
-                if (value > max) max = value;
+                if (value < min)
+                {
+                    min = value;
+                }
+                if (value > max)
+                {
+                    max = value;
+                }
             }
 
             return (min, max);
@@ -65,8 +71,14 @@ namespace FastCharts.Core.Utilities
             {
                 var minValue = minSelector(item);
                 var maxValue = maxSelector(item);
-                if (minValue < min) min = minValue;
-                if (maxValue > max) max = maxValue;
+                if (minValue < min)
+                {
+                    min = minValue;
+                }
+                if (maxValue > max)
+                {
+                    max = maxValue;
+                }
             }
 
             return (min, max);

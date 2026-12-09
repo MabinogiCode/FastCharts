@@ -4,12 +4,16 @@ using FastCharts.Core.Utilities;
 
 namespace FastCharts.Core.Interaction.Behaviors;
 
+/// <summary>
+/// Pans the visible window by dragging with the left button (without Shift).
+/// </summary>
 public sealed class PanBehavior : IBehavior
 {
     private bool _dragging;
     private double _lastX;
     private double _lastY;
 
+    /// <inheritdoc />
     public bool OnEvent(ChartModel model, InteractionEvent ev)
     {
         model.InteractionState ??= new InteractionState();
@@ -42,7 +46,10 @@ public sealed class PanBehavior : IBehavior
 
     private bool HandleMove(ChartModel model, InteractionEvent ev)
     {
-        if (!_dragging) return false;
+        if (!_dragging)
+        {
+            return false;
+        }
 
         var dxPx = ev.PixelX - _lastX;
         var dyPx = ev.PixelY - _lastY;
@@ -70,7 +77,10 @@ public sealed class PanBehavior : IBehavior
 
     private bool HandleUpOrLeave(InteractionState st)
     {
-        if (!_dragging) return false;
+        if (!_dragging)
+        {
+            return false;
+        }
 
         _dragging = false;
         st.IsPanning = false;

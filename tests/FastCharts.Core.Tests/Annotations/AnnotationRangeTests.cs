@@ -11,7 +11,7 @@ namespace FastCharts.Core.Tests.Annotations
     public class AnnotationRangeTests
     {
         [Fact]
-        public void AnnotationRange_Constructor_Horizontal_InitializesCorrectly()
+        public void AnnotationRangeConstructorHorizontalInitializesCorrectly()
         {
             // Arrange & Act
             var range = new AnnotationRange(10.0, 50.0, AnnotationOrientation.Horizontal);
@@ -27,7 +27,7 @@ namespace FastCharts.Core.Tests.Annotations
         }
 
         [Fact]
-        public void AnnotationRange_Constructor_Vertical_InitializesCorrectly()
+        public void AnnotationRangeConstructorVerticalInitializesCorrectly()
         {
             // Arrange & Act
             var range = new AnnotationRange(25.5, 75.8, AnnotationOrientation.Vertical);
@@ -40,7 +40,7 @@ namespace FastCharts.Core.Tests.Annotations
         }
 
         [Fact]
-        public void AnnotationRange_Constructor_SwappedValues_AutoSorts()
+        public void AnnotationRangeConstructorSwappedValuesAutoSorts()
         {
             // Arrange & Act - Pass values in reverse order
             var range = new AnnotationRange(100.0, 20.0, AnnotationOrientation.Horizontal);
@@ -51,7 +51,7 @@ namespace FastCharts.Core.Tests.Annotations
         }
 
         [Fact]
-        public void AnnotationRange_Constructor_WithCustomTitle_UsesProvidedTitle()
+        public void AnnotationRangeConstructorWithCustomTitleUsesProvidedTitle()
         {
             // Arrange & Act
             var range = new AnnotationRange(50.0, 100.0, AnnotationOrientation.Horizontal, "Target Zone");
@@ -61,7 +61,7 @@ namespace FastCharts.Core.Tests.Annotations
         }
 
         [Fact]
-        public void AnnotationRange_SetStartValue_UpdatesAndMaintainsOrder()
+        public void AnnotationRangeSetStartValueUpdatesAndMaintainsOrder()
         {
             // Arrange
             var range = new AnnotationRange(10.0, 50.0, AnnotationOrientation.Horizontal);
@@ -75,7 +75,7 @@ namespace FastCharts.Core.Tests.Annotations
         }
 
         [Fact]
-        public void AnnotationRange_SetEndValue_UpdatesAndMaintainsOrder()
+        public void AnnotationRangeSetEndValueUpdatesAndMaintainsOrder()
         {
             // Arrange
             var range = new AnnotationRange(10.0, 50.0, AnnotationOrientation.Horizontal);
@@ -89,7 +89,7 @@ namespace FastCharts.Core.Tests.Annotations
         }
 
         [Fact]
-        public void AnnotationRange_Span_CalculatesCorrectly()
+        public void AnnotationRangeSpanCalculatesCorrectly()
         {
             // Arrange
             var range = new AnnotationRange(10.0, 30.0, AnnotationOrientation.Horizontal);
@@ -99,7 +99,7 @@ namespace FastCharts.Core.Tests.Annotations
         }
 
         [Fact]
-        public void AnnotationRange_Center_CalculatesCorrectly()
+        public void AnnotationRangeCenterCalculatesCorrectly()
         {
             // Arrange
             var range = new AnnotationRange(10.0, 30.0, AnnotationOrientation.Horizontal);
@@ -114,7 +114,7 @@ namespace FastCharts.Core.Tests.Annotations
         [InlineData(30.0, true)]  // At end
         [InlineData(5.0, false)]  // Before range
         [InlineData(35.0, false)] // After range
-        public void AnnotationRange_Contains_ReturnsCorrectResult(double value, bool expected)
+        public void AnnotationRangeContainsReturnsCorrectResult(double value, bool expected)
         {
             // Arrange
             var range = new AnnotationRange(10.0, 30.0, AnnotationOrientation.Horizontal);
@@ -124,7 +124,7 @@ namespace FastCharts.Core.Tests.Annotations
         }
 
         [Fact]
-        public void AnnotationRange_Colors_CanBeSetAndRetrieved()
+        public void AnnotationRangeColorsCanBeSetAndRetrieved()
         {
             // Arrange
             var range = new AnnotationRange(0, 10, AnnotationOrientation.Horizontal);
@@ -141,7 +141,7 @@ namespace FastCharts.Core.Tests.Annotations
         }
 
         [Fact]
-        public void AnnotationRange_BorderThickness_CanBeSet()
+        public void AnnotationRangeBorderThicknessCanBeSet()
         {
             // Arrange
             var range = new AnnotationRange(0, 10, AnnotationOrientation.Horizontal);
@@ -154,7 +154,7 @@ namespace FastCharts.Core.Tests.Annotations
         }
 
         [Fact]
-        public void AnnotationRange_LabelPosition_CanBeSet()
+        public void AnnotationRangeLabelPositionCanBeSet()
         {
             // Arrange
             var range = new AnnotationRange(0, 10, AnnotationOrientation.Horizontal);
@@ -167,7 +167,7 @@ namespace FastCharts.Core.Tests.Annotations
         }
 
         [Fact]
-        public void AnnotationRange_ToString_ReturnsDescriptiveString()
+        public void AnnotationRangeToStringReturnsDescriptiveString()
         {
             // Arrange
             var horizontalRange = new AnnotationRange(10.0, 30.0, AnnotationOrientation.Horizontal);
@@ -179,7 +179,7 @@ namespace FastCharts.Core.Tests.Annotations
         }
 
         [Fact]
-        public void AnnotationRange_Properties_CanBeModified()
+        public void AnnotationRangePropertiesCanBeModified()
         {
             // Arrange
             var range = new AnnotationRange(0, 10, AnnotationOrientation.Horizontal);
@@ -198,7 +198,7 @@ namespace FastCharts.Core.Tests.Annotations
         }
 
         [Fact]
-        public void AnnotationRange_DefaultTitle_UpdatesWhenValuesChange()
+        public void AnnotationRangeDefaultTitleUpdatesWhenValuesChange()
         {
             // Arrange - Use default title
             var range = new AnnotationRange(10.0, 20.0, AnnotationOrientation.Horizontal);
@@ -213,7 +213,7 @@ namespace FastCharts.Core.Tests.Annotations
         }
 
         [Fact]
-        public void AnnotationRange_CustomTitle_DoesNotUpdateWhenValuesChange()
+        public void AnnotationRangeCustomTitleDoesNotUpdateWhenValuesChange()
         {
             // Arrange - Use custom title
             var range = new AnnotationRange(10.0, 20.0, AnnotationOrientation.Horizontal, "Custom Title");

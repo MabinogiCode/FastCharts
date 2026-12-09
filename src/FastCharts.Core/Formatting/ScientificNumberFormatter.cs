@@ -3,12 +3,27 @@ using System.Globalization;
 
 namespace FastCharts.Core.Formatting;
 
+/// <summary>
+/// Switches to scientific notation for values above an upper threshold or below a lower one, and uses plain notation in between.
+/// </summary>
 public sealed class ScientificNumberFormatter : INumberFormatter
 {
+    /// <summary>
+    /// Gets the magnitude from which scientific notation is used (default 1e6).
+    /// </summary>
     public double UpperThreshold { get; }
+    /// <summary>
+    /// Gets the magnitude below which scientific notation is used (default 1e-3).
+    /// </summary>
     public double LowerThreshold { get; }
+    /// <summary>
+    /// Gets the number of significant digits (default 3).
+    /// </summary>
     public int SignificantDigits { get; }
 
+    /// <summary>
+    /// Initializes a new instance of the <see cref="ScientificNumberFormatter"/> class; invalid arguments fall back to the defaults.
+    /// </summary>
     public ScientificNumberFormatter(int significantDigits = 3, double upperThreshold = 1e6, double lowerThreshold = 1e-3)
     {
         if (upperThreshold <= 0)
@@ -29,6 +44,7 @@ public sealed class ScientificNumberFormatter : INumberFormatter
         SignificantDigits = significantDigits;
     }
 
+    /// <inheritdoc />
     public string Format(double value)
     {
         // Handle special values

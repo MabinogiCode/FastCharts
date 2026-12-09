@@ -5,11 +5,23 @@ using FastCharts.Core.Series;
 
 namespace FastCharts.Core.Legend;
 
+/// <summary>
+/// Legend of a chart: one item per series.
+/// </summary>
 public sealed class LegendModel
 {
+    /// <summary>
+    /// Gets the legend entries.
+    /// </summary>
     public ObservableCollection<LegendItem> Items { get; } = new();
+    /// <summary>
+    /// Gets or sets whether the legend is drawn.
+    /// </summary>
     public bool IsVisible { get; set; } = true;
 
+    /// <summary>
+    /// Rebuilds the entries from the series; untitled series are named "Series N".
+    /// </summary>
     public void SyncFromSeries(IReadOnlyList<SeriesBase> seriesList)
     {
         Items.Clear();
@@ -21,6 +33,9 @@ public sealed class LegendModel
         }
     }
 
+    /// <summary>
+    /// Returns the entry of the given series, or <c>null</c> when there is none.
+    /// </summary>
     public LegendItem? FindBySeries(SeriesBase s)
     {
         return Items.FirstOrDefault(it => ReferenceEquals(it.SeriesReference, s));

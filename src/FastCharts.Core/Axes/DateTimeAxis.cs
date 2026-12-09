@@ -7,8 +7,14 @@ using FastCharts.Core.Scales;
 
 namespace FastCharts.Core.Axes;
 
+/// <summary>
+/// Axis whose values are OLE Automation dates (see <c>DateTime.ToOADate</c>), with date-aware ticks and labels.
+/// </summary>
 public sealed class DateTimeAxis : AxisBase, IAxis<double>
 {
+    /// <summary>
+    /// Initializes a new instance of the <see cref="DateTimeAxis"/> class covering the last seven days.
+    /// </summary>
     public DateTimeAxis()
     {
         Scale = new LinearScale(0, 1, 0, 1);
@@ -18,13 +24,22 @@ public sealed class DateTimeAxis : AxisBase, IAxis<double>
         LabelFormat = "yyyy-MM-dd";
         DateTimeFormatter = new AdaptiveDateTimeFormatter();
     }
+    /// <inheritdoc />
     public IScale<double> Scale { get; private set; }
+    /// <inheritdoc />
     public ITicker<double> Ticker { get; }
+    /// <summary>
+    /// Gets or sets the formatter that turns tick dates into labels (adaptive by default).
+    /// </summary>
     public IDateTimeFormatter? DateTimeFormatter { get; set; }
+    /// <inheritdoc />
     public override void UpdateScale(double pixelMin, double pixelMax)
     {
         Scale = new LinearScale(VisibleRange.Min, VisibleRange.Max, pixelMin, pixelMax);
     }
+    /// <summary>
+    /// Sets the visible range from two dates.
+    /// </summary>
     public void SetVisibleRange(DateTime min, DateTime max)
     {
         if (min > max)
@@ -33,6 +48,9 @@ public sealed class DateTimeAxis : AxisBase, IAxis<double>
         }
         VisibleRange = new FRange(min.ToOADate(), max.ToOADate());
     }
+    /// <summary>
+    /// Sets the visible range from two OLE Automation dates.
+    /// </summary>
     public void SetVisibleRange(double minOADate, double maxOADate)
     {
         if (minOADate > maxOADate)

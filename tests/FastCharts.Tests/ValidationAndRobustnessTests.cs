@@ -21,7 +21,7 @@ namespace FastCharts.Tests
     public class ValidationAndRobustnessTests
     {
         [Fact]
-        public void ChartModel_ZoomAt_ValidatesParameters()
+        public void ChartModelZoomAtValidatesParameters()
         {
             // Arrange
             var model = new ChartModel();
@@ -48,7 +48,7 @@ namespace FastCharts.Tests
         }
 
         [Fact]
-        public void ChartModel_Pan_ValidatesParameters()
+        public void ChartModelPanValidatesParameters()
         {
             // Arrange
             var model = new ChartModel();
@@ -66,7 +66,7 @@ namespace FastCharts.Tests
         }
 
         [Fact]
-        public void SkiaChartRenderer_Render_ValidatesParameters()
+        public void SkiaChartRendererRenderValidatesParameters()
         {
             // Arrange
             var renderer = new SkiaChartRenderer();
@@ -93,7 +93,7 @@ namespace FastCharts.Tests
         }
 
         [Fact]
-        public void SkiaChartRenderer_Render_ValidatesRanges()
+        public void SkiaChartRendererRenderValidatesRanges()
         {
             // Arrange
             var renderer = new SkiaChartRenderer();
@@ -116,7 +116,7 @@ namespace FastCharts.Tests
         }
 
         [Fact]
-        public async Task SkiaChartRenderer_RenderAsync_SupportsCancellation()
+        public async Task SkiaChartRendererRenderAsyncSupportsCancellation()
         {
             // Arrange
             var renderer = new SkiaChartRenderer();
@@ -139,7 +139,7 @@ namespace FastCharts.Tests
         }
 
         [Fact]
-        public async Task SkiaChartRenderer_ExportPngAsync_WorksCorrectly()
+        public async Task SkiaChartRendererExportPngAsyncWorksCorrectly()
         {
             // Arrange
             var renderer = new SkiaChartRenderer();
@@ -163,7 +163,7 @@ namespace FastCharts.Tests
         }
 
         [Fact]
-        public void ChartModel_Dispose_HandlesResourcesCorrectly()
+        public void ChartModelDisposeHandlesResourcesCorrectly()
         {
             // Arrange
             var model = new ChartModel();

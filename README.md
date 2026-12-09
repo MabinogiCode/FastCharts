@@ -264,7 +264,7 @@ model.AddAnnotation(new AnnotationRange(90, 110, AnnotationOrientation.Horizonta
 
 ## 🤝 **Contributing**
 
-We welcome contributions! See the [Development Guidelines](DEVELOPMENT_GUIDELINES.md) for coding and testing conventions.
+We welcome contributions! See [CLAUDE.md](CLAUDE.md) for coding, testing and architecture conventions.
 
 ### Development Setup
 ```bash

@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### 🧰 **Engineering**
+
+- **XML documentation** on every public and protected member of Core, Rendering.Skia and Wpf; the `CS1591` suppression is gone, so the compiler now rejects undocumented public API.
+- Warnings are errors everywhere (`Directory.Build.props`, benchmarks); the `IDE0011`/`SA1503` suppression in Core is removed and 36 brace-less statements fixed.
+- Central NuGet package versions (`Directory.Packages.props`) and a root `NuGet.config` (nuget.org only).
+- net48: `FastCharts.Wpf` pins `System.Buffers`, `System.Numerics.Vectors` and `System.Runtime.CompilerServices.Unsafe` (private assets, not added to the package dependencies), which removes the MSB3277 assembly-conflict warnings.
+- Test and benchmark method names no longer contain underscores; CA1707 enforces it. Benchmark names change accordingly (`Cached_Simple` -> `CachedSimple`...).
+- Repository harness: `CLAUDE.md`, `.github/copilot-instructions.md`, `.ai/`. `DEVELOPMENT_GUIDELINES.md` is merged into `CLAUDE.md`.
+
 ### ✨ **Added — "Analytics" (v1.5, in progress)**
 
 - **Histogram with auto-binning** (P2-HISTOGRAM): `model.AddHistogram(values)` bins raw values into contiguous bars in one line. Bin count is chosen automatically (Sturges' rule) or can be fixed via `binCount`. NaN/infinities are ignored; all-identical values collapse to a single bar. The pure, unit-tested `HistogramBuilder.Build(values, binCount?)` returns a ready-to-add `BarSeries` (bars centered on each bin, width = bin width, Y = count).

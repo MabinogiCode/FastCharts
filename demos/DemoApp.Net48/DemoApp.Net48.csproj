@@ -25,9 +25,13 @@
   </ItemGroup>
   <ItemGroup Condition="'$(OS)'=='Windows_NT'">
     <!-- Updated to match FastCharts.Wpf dependency to avoid NU1605 downgrade warning -->
-    <PackageReference Include="DynamicData" Version="9.4.1" />
+    <PackageReference Include="DynamicData" />
+    <!-- Explicit references pin the System.* facades so the compiler and the runtime unify on one version (MSB3277) -->
+    <PackageReference Include="System.Buffers" />
+    <PackageReference Include="System.Numerics.Vectors" />
+    <PackageReference Include="System.Runtime.CompilerServices.Unsafe" />
     <!-- StyleCop Analyzers for strict SA1124 enforcement -->
-    <PackageReference Include="StyleCop.Analyzers" Version="1.1.118" PrivateAssets="all" IncludeAssets="analyzers" />
+    <PackageReference Include="StyleCop.Analyzers" PrivateAssets="all" IncludeAssets="analyzers" />
     <!-- P1-EXPORT-PNG: Add System.Drawing for clipboard support in .NET Framework -->
     <Reference Include="System.Drawing" />
     <Reference Include="System.Windows.Forms" />

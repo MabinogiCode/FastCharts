@@ -27,7 +27,7 @@ namespace FastCharts.Tests.Export
         }
 
         [Fact]
-        public void RenderToBitmap_ValidChart_ReturnsValidBitmap()
+        public void RenderToBitmapValidChartReturnsValidBitmap()
         {
             // Act
             using var bitmap = _renderer.RenderToBitmap(_testChart, 800, 600);
@@ -40,7 +40,7 @@ namespace FastCharts.Tests.Export
         }
 
         [Fact]
-        public void RenderToBitmap_WithTransparentBackground_ReturnsValidBitmap()
+        public void RenderToBitmapWithTransparentBackgroundReturnsValidBitmap()
         {
             // Act
             using var bitmap = _renderer.RenderToBitmap(_testChart, 800, 600, transparentBackground: true);
@@ -52,7 +52,7 @@ namespace FastCharts.Tests.Export
         }
 
         [Fact]
-        public async Task RenderToBitmapAsync_ValidChart_ReturnsValidBitmap()
+        public async Task RenderToBitmapAsyncValidChartReturnsValidBitmap()
         {
             // Act
             using var bitmap = await _renderer.RenderToBitmapAsync(_testChart, 800, 600);
@@ -64,7 +64,7 @@ namespace FastCharts.Tests.Export
         }
 
         [Fact]
-        public void ExportPng_ToStream_CreatesValidPngData()
+        public void ExportPngToStreamCreatesValidPngData()
         {
             // Arrange
             using var memoryStream = new MemoryStream();
@@ -84,7 +84,7 @@ namespace FastCharts.Tests.Export
         }
 
         [Fact]
-        public async Task ExportPngAsync_ToStream_CreatesValidPngData()
+        public async Task ExportPngAsyncToStreamCreatesValidPngData()
         {
             // Arrange
             using var memoryStream = new MemoryStream();
@@ -104,7 +104,7 @@ namespace FastCharts.Tests.Export
         }
 
         [Fact]
-        public void ExportPng_WithDifferentQualitySettings_ProducesValidOutput()
+        public void ExportPngWithDifferentQualitySettingsProducesValidOutput()
         {
             // Arrange
             var qualities = new[] { 50, 75, 95, 100 };
@@ -122,7 +122,7 @@ namespace FastCharts.Tests.Export
         }
 
         [Fact]
-        public void ExportPng_WithTransparentBackground_ProducesValidOutput()
+        public void ExportPngWithTransparentBackgroundProducesValidOutput()
         {
             // Arrange
             using var memoryStream = new MemoryStream();
@@ -135,7 +135,7 @@ namespace FastCharts.Tests.Export
         }
 
         [Fact]
-        public void ExportPng_DifferentSizes_ProducesValidOutput()
+        public void ExportPngDifferentSizesProducesValidOutput()
         {
             // Arrange
             var sizes = new[]
@@ -164,7 +164,7 @@ namespace FastCharts.Tests.Export
         }
 
         [Fact]
-        public void ExportPng_EmptyChart_DoesNotThrow()
+        public void ExportPngEmptyChartDoesNotThrow()
         {
             // Arrange
             var emptyChart = new ChartModel { Title = "Empty Chart", Theme = new LightTheme() };
@@ -182,7 +182,7 @@ namespace FastCharts.Tests.Export
         [InlineData(1000, 1000)]  // Large size
         [InlineData(2000, 100)]   // Wide aspect ratio
         [InlineData(100, 2000)]   // Tall aspect ratio
-        public void ExportPng_VariousDimensions_ProducesValidOutput(int width, int height)
+        public void ExportPngVariousDimensionsProducesValidOutput(int width, int height)
         {
             // Arrange
             using var memoryStream = new MemoryStream();
@@ -196,7 +196,7 @@ namespace FastCharts.Tests.Export
         }
 
         [Fact]
-        public void ExportPng_NullModel_ThrowsArgumentException()
+        public void ExportPngNullModelThrowsArgumentException()
         {
             // Arrange
             using var memoryStream = new MemoryStream();
@@ -207,7 +207,7 @@ namespace FastCharts.Tests.Export
         }
 
         [Fact]
-        public void ExportPng_NullStream_DoesNotThrow()
+        public void ExportPngNullStreamDoesNotThrow()
         {
             // Act & Assert - The current implementation returns early for null streams
             var exception = Record.Exception(() => _renderer.ExportPng(_testChart, null!, 800, 600));
@@ -215,7 +215,7 @@ namespace FastCharts.Tests.Export
         }
 
         [Fact]
-        public async Task ExportPngAsync_NullModel_ThrowsArgumentException()
+        public async Task ExportPngAsyncNullModelThrowsArgumentException()
         {
             // Arrange
             using var memoryStream = new MemoryStream();
@@ -226,7 +226,7 @@ namespace FastCharts.Tests.Export
         }
 
         [Fact]
-        public async Task ExportPngAsync_NullStream_ThrowsArgumentException()
+        public async Task ExportPngAsyncNullStreamThrowsArgumentException()
         {
             // Act & Assert
             await Assert.ThrowsAsync<ArgumentNullException>(() =>

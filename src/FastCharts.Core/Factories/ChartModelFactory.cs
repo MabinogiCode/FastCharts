@@ -14,6 +14,9 @@ namespace FastCharts.Core.Factories
         private readonly ILegendSyncService _legendSyncService;
         private readonly IAxisManagementService _axisManagementService;
 
+        /// <summary>
+        /// Initializes a new instance of the <see cref="ChartModelFactory"/> class with the services injected into every created model.
+        /// </summary>
         public ChartModelFactory(
             IDataRangeCalculatorService dataRangeCalculator,
             IInteractionService interactionService,
@@ -26,11 +29,13 @@ namespace FastCharts.Core.Factories
             _axisManagementService = axisManagementService ?? throw new ArgumentNullException(nameof(axisManagementService));
         }
 
+        /// <inheritdoc />
         public ChartModel CreateDefault()
         {
             return new ChartModel(_dataRangeCalculator, _interactionService, _legendSyncService, _axisManagementService);
         }
 
+        /// <inheritdoc />
         public ChartModel CreateWithConfiguration(ChartConfiguration configuration)
         {
             if (configuration == null)
