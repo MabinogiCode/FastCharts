@@ -1,4 +1,5 @@
 ﻿using FastCharts.Core;
+using FastCharts.Core.Colors;
 using FastCharts.Core.Abstractions;
 using FastCharts.Core.Axes;
 using FastCharts.Core.Primitives;
@@ -166,6 +167,7 @@ public sealed class MainViewModel : ReactiveObject, IDisposable
         Charts.Add(BuildLogarithmicAxisDemo()); // 8 - P1-AX-LOG
         Charts.Add(BuildLttbPerformanceDemo()); // 9 - P1-RESAMPLE-LTTB
         Charts.Add(BuildHistogramDemo());       // 10 - P2-HISTOGRAM (v1.5)
+        Charts.Add(BuildHeatmapDemo());         // 11 - P2-HEATMAP + P1-AX-COLOR (v1.5)
     }
 
     private void ToggleTheme()
@@ -557,6 +559,35 @@ public sealed class MainViewModel : ReactiveObject, IDisposable
 
         // One line: bins are chosen automatically (Sturges' rule).
         model.AddHistogram(samples, title: "Distribution");
+        return model;
+    }
+
+    private static ChartModel BuildHeatmapDemo()
+    {
+        var model = new ChartModel
+        {
+            Title = "Heatmap + color axis — model.AddHeatmap(values, columns, rows, ...)"
+        };
+
+        // Two Gaussian hills on a 200 x 120 grid; the corner is left empty (NaN)
+        const int columns = 200;
+        const int rows = 120;
+        var values = new double[columns * rows];
+        for (var r = 0; r < rows; r++)
+        {
+            for (var c = 0; c < columns; c++)
+            {
+                var x = c / (double)columns * 10.0;
+                var y = r / (double)rows * 6.0;
+                var hillA = Math.Exp(-(Math.Pow(x - 3, 2) + Math.Pow(y - 2, 2)) / 1.5);
+                var hillB = 0.6 * Math.Exp(-(Math.Pow(x - 7, 2) + Math.Pow(y - 4, 2)) / 2.5);
+                values[(r * columns) + c] = (c < 15 && r > rows - 15) ? double.NaN : hillA + hillB;
+            }
+        }
+
+        model.AddHeatmap(values, columns, rows, 0, 10, 0, 6, "Density");
+        model.ColorAxis.Gradient = ColorGradients.Heat;
+        model.ColorAxis.Title = "Density";
         return model;
     }
 

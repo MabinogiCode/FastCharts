@@ -5,6 +5,7 @@ namespace FastCharts.Rendering.Skia.Rendering.Layers
         // Ordered sublayers (back-to-front) to preserve expected overlap semantics
         private readonly ISeriesSubLayer[] _layers =
         {
+            new HeatmapLayer(),    // background grid, below everything else
             new AreaBandLayer(),   // fills first
             new BarLayer(),        // grouped bars
             new StackedBarLayer(), // stacked bars

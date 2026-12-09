@@ -1,5 +1,6 @@
 using FastCharts.Core.Abstractions;
 using FastCharts.Core.Axes;
+using FastCharts.Core.Colors;
 using FastCharts.Core.Interaction;
 using FastCharts.Core.Legend;
 using FastCharts.Core.Primitives;
@@ -133,6 +134,11 @@ public sealed class ChartModel : ReactiveObject, IChartModel, IDisposable
     /// Gets the legend model.
     /// </summary>
     public LegendModel Legend { get; }
+
+    /// <summary>
+    /// Gets the color axis mapping heatmap values to colors (gradient, range, color bar settings).
+    /// </summary>
+    public ColorAxis ColorAxis { get; } = new ColorAxis();
     /// <summary>
     /// Gets the interaction behaviors, run in order for each event.
     /// </summary>
@@ -426,6 +432,31 @@ public sealed class ChartModel : ReactiveObject, IChartModel, IDisposable
     {
         var series = HistogramBuilder.Build(values, binCount);
         series.Title = title;
+        AddSeries(series);
+        return series;
+    }
+
+    /// <summary>
+    /// One-liner: plots a grid of values as a heatmap colored through <see cref="ColorAxis"/>.
+    /// The view auto-fits the grid extent and the color range follows the data.
+    /// </summary>
+    /// <param name="values">Row-major cell values (columns x rows items), row 0 being the lowest Y</param>
+    /// <param name="columns">Number of columns (X direction)</param>
+    /// <param name="rows">Number of rows (Y direction)</param>
+    /// <param name="xMin">X coordinate of the left edge of the grid</param>
+    /// <param name="xMax">X coordinate of the right edge of the grid</param>
+    /// <param name="yMin">Y coordinate of the bottom edge of the grid</param>
+    /// <param name="yMax">Y coordinate of the top edge of the grid</param>
+    /// <param name="title">Optional legend title</param>
+    /// <returns>The created heatmap series, for further customization</returns>
+    public HeatmapSeries AddHeatmap(double[] values, int columns, int rows, double xMin, double xMax, double yMin, double yMax, string? title = null)
+    {
+        var series = new HeatmapSeries(values, columns, rows, xMin, xMax, yMin, yMax) { Title = title };
+        if (series.TryGetValueRange(out var range))
+        {
+            ColorAxis.FitTo(range.Min, range.Max);
+        }
+
         AddSeries(series);
         return series;
     }

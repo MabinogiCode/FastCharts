@@ -20,7 +20,7 @@ public sealed class LegendModel
     public bool IsVisible { get; set; } = true;
 
     /// <summary>
-    /// Rebuilds the entries from the series; untitled series are named "Series N".
+    /// Rebuilds the entries from the series (heatmaps are skipped: the color bar is their legend); untitled series are named "Series N".
     /// </summary>
     public void SyncFromSeries(IReadOnlyList<SeriesBase> seriesList)
     {
@@ -28,6 +28,11 @@ public sealed class LegendModel
         for (var i = 0; i < seriesList.Count; i++)
         {
             var s = seriesList[i];
+            if (s is HeatmapSeries)
+            {
+                continue; // its colors are explained by the color bar, not by a legend swatch
+            }
+
             var title = s.Title ?? $"Series {i + 1}";
             Items.Add(new LegendItem(title, s, i));
         }
