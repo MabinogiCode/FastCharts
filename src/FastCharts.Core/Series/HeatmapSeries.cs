@@ -89,6 +89,11 @@ namespace FastCharts.Core.Series
         /// </summary>
         public double YMax { get; }
 
+        /// <summary>
+        /// Gets a counter bumped each time the cell values change; renderers use it to cache the grid image.
+        /// </summary>
+        public int DataVersion { get; private set; }
+
         /// <inheritdoc />
         public override bool IsEmpty => false;
 
@@ -131,6 +136,7 @@ namespace FastCharts.Core.Series
             lock (SyncRoot)
             {
                 Array.Copy(values, _values, values.Length);
+                DataVersion++;
             }
 
             NotifyChanged();

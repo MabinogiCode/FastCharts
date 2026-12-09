@@ -11,6 +11,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - **Heatmap** (`HeatmapSeries`, `model.AddHeatmap(values, columns, rows, xMin, xMax, yMin, yMax)`): a uniform grid drawn as flat-colored cells; NaN cells stay empty. Values are row-major, row 0 is the lowest Y.
 - **Color axis** (`model.ColorAxis`): `ColorGradient` / `ColorStop`, presets in `ColorGradients` (`Viridis` by default, `Heat`, `CoolWarm`, `Grayscale`), auto or fixed `Range`, `NoDataColor`, and a color bar drawn right of the plot (`IsVisible`, `Title`). `PlotLayout` reserves its room, so behaviors and renderer stay aligned.
+- Heatmaps honor logarithmic axes (cells placed through the axis) and the secondary Y axis, are left out of the legend (the color bar is their legend), and render from a cached grid image: at 1000 x 1000 cells a frame costs ~6 ms cached versus ~34 ms when the values change (`HeatmapRenderBenchmarks`, short job). Demo: DemoApp.Net8 chart 11.
 
 ### 🧰 **Engineering**
 
