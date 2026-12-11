@@ -50,6 +50,39 @@ public static class DoubleUtils
     }
 
     /// <summary>
+    /// Default relative tolerance used by <see cref="AreRelativelyEqual(double, double)"/>.
+    /// </summary>
+    public const double DefaultRelativeTolerance = 1e-12;
+
+    /// <summary>
+    /// Determines if two values are equal within a tolerance relative to their magnitude, so that
+    /// tiny ranges (1e-20) and huge ranges (1e300) are compared as accurately as unit-sized ones.
+    /// Exactly equal values (including two infinities of the same sign) are always equal; NaN only equals NaN.
+    /// </summary>
+    /// <param name="a">First value to compare.</param>
+    /// <param name="b">Second value to compare.</param>
+    /// <returns>True if the values differ by at most <see cref="DefaultRelativeTolerance"/> of the larger magnitude.</returns>
+    public static bool AreRelativelyEqual(double a, double b)
+    {
+        if (double.IsNaN(a) || double.IsNaN(b))
+        {
+            return double.IsNaN(a) && double.IsNaN(b);
+        }
+
+        if (a.Equals(b))
+        {
+            return true;
+        }
+
+        if (double.IsInfinity(a) || double.IsInfinity(b))
+        {
+            return false;
+        }
+
+        return Math.Abs(a - b) <= DefaultRelativeTolerance * Math.Max(Math.Abs(a), Math.Abs(b));
+    }
+
+    /// <summary>
     /// Determines if a double value is approximately zero using the default epsilon.
     /// </summary>
     /// <param name="value">The value to check.</param>

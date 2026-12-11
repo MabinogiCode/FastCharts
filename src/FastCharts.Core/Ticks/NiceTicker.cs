@@ -10,6 +10,10 @@ namespace FastCharts.Core.Axes.Ticks;
 /// </summary>
 public sealed class NiceTicker : ITicker<double>
 {
+    // Hard cap on loop iterations: when the step falls below the floating-point resolution
+    // of the range (huge magnitudes, deep zoom), the loop must still terminate.
+    private const int MaxIterations = 10000;
+
     /// <inheritdoc />
     public IReadOnlyList<double> GetTicks(FRange range, double approxStep)
     {
@@ -32,8 +36,13 @@ public sealed class NiceTicker : ITicker<double>
         {
             list.Capacity = (int)est;
         }
-        for (var v = start; v <= end; v += step)
+        for (var i = 0; i < MaxIterations; i++)
         {
+            var v = start + (i * step);
+            if (v > end || (i > 0 && v <= start))
+            {
+                break;
+            }
             if (v >= (range.Min - (step * 0.25)) && v <= (range.Max + (step * 0.25)))
             {
                 list.Add(v);
@@ -82,8 +91,13 @@ public sealed class NiceTicker : ITicker<double>
         var set = new HashSet<double>(majorTicks);
         var start = Math.Floor((range.Min - step) / minorStep) * minorStep;
         var end = range.Max + step;
-        for (var v = start; v <= end; v += minorStep)
+        for (var i = 0; i < MaxIterations; i++)
         {
+            var v = start + (i * minorStep);
+            if (v > end || (i > 0 && v <= start))
+            {
+                break;
+            }
             if (set.Contains(v))
             {
                 continue;

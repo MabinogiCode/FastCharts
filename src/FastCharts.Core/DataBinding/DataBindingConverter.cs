@@ -1,4 +1,5 @@
 using System;
+using System.Globalization;
 
 namespace FastCharts.Core.DataBinding
 {
@@ -41,12 +42,12 @@ namespace FastCharts.Core.DataBinding
                     ulong ul => ul,
                     ushort us => us,
                     sbyte sb => sb,
-                    DateTime dt => dt.Ticks,
-                    DateTimeOffset dto => dto.Ticks,
+                    DateTime dt => dt.ToOADate(),
+                    DateTimeOffset dto => dto.DateTime.ToOADate(),
                     TimeSpan ts => ts.TotalMilliseconds,
                     bool boolean => boolean ? 1.0 : 0.0,
-                    string str when double.TryParse(str, out var parsed) => parsed,
-                    _ => Convert.ToDouble(value)
+                    string str when double.TryParse(str, NumberStyles.Float | NumberStyles.AllowThousands, CultureInfo.InvariantCulture, out var parsed) => parsed,
+                    _ => Convert.ToDouble(value, CultureInfo.InvariantCulture)
                 };
             }
             catch

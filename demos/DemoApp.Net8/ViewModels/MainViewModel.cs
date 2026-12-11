@@ -262,7 +262,7 @@ public sealed class MainViewModel : ReactiveObject, IDisposable
                     var fullPath = Path.Combine(folderPath, fileName);
                     
                     using var fileStream = new FileStream(fullPath, FileMode.Create);
-                    await _renderer.ExportPngAsync(chart, fileStream, 1200, 800, quality: 95);
+                    await new SkiaChartRenderer().ExportPngAsync(chart, fileStream, 1200, 800, quality: 95);
                     
                     return fullPath;
                 });

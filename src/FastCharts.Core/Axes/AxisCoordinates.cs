@@ -71,7 +71,14 @@ public static class AxisCoordinates
         }
 
         var span = range.Max - range.Min;
-        if (DoubleUtils.IsZero(span) || double.IsNaN(span))
+        if (double.IsInfinity(span))
+        {
+            // Finite bounds whose difference overflows (e.g. [-1e308, 1e308]): work on halves.
+            var halfSpan = (range.Max / 2.0) - (range.Min / 2.0);
+            return ((value / 2.0) - (range.Min / 2.0)) / halfSpan;
+        }
+
+        if (DoubleUtils.IsZero(span, 0.0) || double.IsNaN(span))
         {
             return 0;
         }
@@ -100,7 +107,13 @@ public static class AxisCoordinates
             return Math.Exp(logMin + (t * (logMax - logMin)));
         }
 
-        return range.Min + (t * (range.Max - range.Min));
+        var span = range.Max - range.Min;
+        if (double.IsInfinity(span) && !double.IsInfinity(range.Min) && !double.IsInfinity(range.Max))
+        {
+            return 2.0 * ((range.Min / 2.0) + (t * ((range.Max / 2.0) - (range.Min / 2.0))));
+        }
+
+        return range.Min + (t * span);
     }
 
     /// <summary>

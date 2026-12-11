@@ -217,14 +217,15 @@ namespace FastCharts.Core.DataBinding
         /// </summary>
         public void RefreshNow()
         {
-            if (_disposed || _itemsSource == null)
+            if (_disposed)
             {
                 return;
             }
 
             try
             {
-                var points = ConvertToPoints(_itemsSource);
+                // A null source means "no source": the series is emptied.
+                var points = _itemsSource == null ? Array.Empty<PointD>() : ConvertToPoints(_itemsSource);
                 var oldCount = _getPointCount();
 
                 _applyPoints(points);

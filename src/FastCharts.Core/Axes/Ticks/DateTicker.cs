@@ -117,8 +117,17 @@ public sealed class DateTicker : ITicker<double>
         var min = range.Min - (stepDays * 0.25);
         var max = range.Max + (stepDays * 0.25);
         var start = Math.Floor(min / minorStep) * minorStep;
-        for (var v = start; v <= max; v += minorStep)
+        if (double.IsNaN(minorStep) || minorStep <= 0 || double.IsInfinity(minorStep))
         {
+            return minors;
+        }
+        for (var i = 0; i < 10000; i++)
+        {
+            var v = start + (i * minorStep);
+            if (v > max || (i > 0 && v <= start))
+            {
+                break;
+            }
             if (majorSet.Contains(v))
             {
                 continue;

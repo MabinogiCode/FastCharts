@@ -4,6 +4,7 @@ using FastCharts.Core.Helpers;
 using FastCharts.Core.Interaction.Behaviors;
 using FastCharts.Core.Primitives;
 using FastCharts.Core.Series;
+using FastCharts.Core.Utilities;
 using FastCharts.Rendering.Skia.Helpers;
 using FastCharts.Rendering.Skia.Rendering;
 using FastCharts.Rendering.Skia.Rendering.Layers;
@@ -29,8 +30,29 @@ namespace FastCharts.Rendering.Skia
         private readonly ColorBarLayer _colorBar = new();
         private readonly LegendLayer _legend = new();
 
-        /// <inheritdoc />
+        private int _rendering;
+
+        /// <summary>
+        /// Renders the chart. A renderer instance and the model it draws are not thread-safe: use one
+        /// renderer (and one model) per concurrent operation, including <c>*Async</c> exports.
+        /// </summary>
+        /// <exception cref="InvalidOperationException">Another render is already running on this renderer instance.</exception>
         public void Render(ChartModel model, SKCanvas canvas, int pixelWidth, int pixelHeight)
+        {
+            Render(model, canvas, pixelWidth, pixelHeight, false);
+        }
+
+        /// <summary>
+        /// Renders the chart, optionally leaving the surface and plot backgrounds unpainted so that
+        /// only the grid, series, axes and legend are drawn over the existing canvas content.
+        /// </summary>
+        /// <param name="model">Chart model to draw.</param>
+        /// <param name="canvas">Target canvas.</param>
+        /// <param name="pixelWidth">Target width in pixels.</param>
+        /// <param name="pixelHeight">Target height in pixels.</param>
+        /// <param name="transparentBackground">When true, neither the theme surface color nor the plot background is painted.</param>
+        /// <exception cref="InvalidOperationException">Another render is already running on this renderer instance.</exception>
+        public void Render(ChartModel model, SKCanvas canvas, int pixelWidth, int pixelHeight, bool transparentBackground)
         {
             if (model == null)
             {
@@ -49,6 +71,23 @@ namespace FastCharts.Rendering.Skia
                 throw new ArgumentOutOfRangeException(nameof(pixelHeight), pixelHeight, "Pixel height must be positive");
             }
 
+            if (System.Threading.Interlocked.Exchange(ref _rendering, 1) != 0)
+            {
+                throw new InvalidOperationException("SkiaChartRenderer is not thread-safe: use one renderer instance per concurrent render or export.");
+            }
+
+            try
+            {
+                RenderCore(model, canvas, pixelWidth, pixelHeight, transparentBackground);
+            }
+            finally
+            {
+                System.Threading.Volatile.Write(ref _rendering, 0);
+            }
+        }
+
+        private void RenderCore(ChartModel model, SKCanvas canvas, int pixelWidth, int pixelHeight, bool transparentBackground)
+        {
             var originalXRange = model.XAxis.VisibleRange;
             var originalYRange = model.YAxis.VisibleRange;
             var xRange = originalXRange;
@@ -56,8 +95,7 @@ namespace FastCharts.Rendering.Skia
 
             if (!ValidationHelper.IsValidRange(xRange))
             {
-                var tol = 1e-12;
-                if (Math.Abs(xRange.Min - xRange.Max) < tol && ValidationHelper.IsFinite(xRange.Min))
+                if (DoubleUtils.IsZero(xRange.Min - xRange.Max, 0.0) && ValidationHelper.IsFinite(xRange.Min))
                 {
                     xRange = new FRange(xRange.Min, xRange.Min + 1);
                 }
@@ -68,8 +106,7 @@ namespace FastCharts.Rendering.Skia
             }
             if (!ValidationHelper.IsValidRange(yRange))
             {
-                var tol = 1e-12;
-                if (Math.Abs(yRange.Min - yRange.Max) < tol && ValidationHelper.IsFinite(yRange.Min))
+                if (DoubleUtils.IsZero(yRange.Min - yRange.Max, 0.0) && ValidationHelper.IsFinite(yRange.Min))
                 {
                     yRange = new FRange(yRange.Min, yRange.Min + 1);
                 }
@@ -90,11 +127,13 @@ namespace FastCharts.Rendering.Skia
             var plotW = (float)area.Width;
             var plotH = (float)area.Height;
             var plotRect = new SKRect(left, top, left + plotW, top + plotH);
-            canvas.Clear(new SKColor(theme.SurfaceBackgroundColor.R, theme.SurfaceBackgroundColor.G, theme.SurfaceBackgroundColor.B, theme.SurfaceBackgroundColor.A));
+            if (!transparentBackground)
+            {
+                canvas.Clear(new SKColor(theme.SurfaceBackgroundColor.R, theme.SurfaceBackgroundColor.G, theme.SurfaceBackgroundColor.B, theme.SurfaceBackgroundColor.A));
+            }
 
-            const double tolerance = 1e-10;
-            var needsAdjustment = (Math.Abs(xRange.Min - originalXRange.Min) > tolerance || Math.Abs(xRange.Max - originalXRange.Max) > tolerance) ||
-                                  (Math.Abs(yRange.Min - originalYRange.Min) > tolerance || Math.Abs(yRange.Max - originalYRange.Max) > tolerance);
+            var needsAdjustment = !DoubleUtils.AreEqual(xRange.Min, originalXRange.Min, 0.0) || !DoubleUtils.AreEqual(xRange.Max, originalXRange.Max, 0.0) ||
+                                  !DoubleUtils.AreEqual(yRange.Min, originalYRange.Min, 0.0) || !DoubleUtils.AreEqual(yRange.Max, originalYRange.Max, 0.0);
             if (needsAdjustment)
             {
                 model.XAxis.VisibleRange = xRange;
@@ -103,8 +142,9 @@ namespace FastCharts.Rendering.Skia
 
             model.UpdateScales((int)plotW, (int)plotH);
 
-            using (var bg = new SKPaint { Style = SKPaintStyle.Fill, Color = new SKColor(theme.PlotBackgroundColor.R, theme.PlotBackgroundColor.G, theme.PlotBackgroundColor.B, theme.PlotBackgroundColor.A) })
+            if (!transparentBackground)
             {
+                using var bg = new SKPaint { Style = SKPaintStyle.Fill, Color = new SKColor(theme.PlotBackgroundColor.R, theme.PlotBackgroundColor.G, theme.PlotBackgroundColor.B, theme.PlotBackgroundColor.A) };
                 canvas.DrawRect(plotRect, bg);
             }
             using var paints = SkiaPaintPack.Create(theme);
@@ -143,7 +183,7 @@ namespace FastCharts.Rendering.Skia
                 {
                     canvas.Clear(SKColors.Transparent);
                 }
-                Render(model, canvas, pixelWidth, pixelHeight);
+                Render(model, canvas, pixelWidth, pixelHeight, transparentBackground);
                 canvas.Flush();
             }
             return bmp;

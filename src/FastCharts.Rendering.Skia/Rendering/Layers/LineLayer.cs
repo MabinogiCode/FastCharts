@@ -150,7 +150,7 @@ internal sealed class LineLayer : ISeriesSubLayer
 
     private static bool AreClose(double a, double b)
     {
-        return Math.Abs(a - b) < 1e-12;
+        return FastCharts.Core.Utilities.DoubleUtils.AreRelativelyEqual(a, b);
     }
 
     private static void BuildPolylinePath(SKPath path, IReadOnlyList<SKPoint> pixels)

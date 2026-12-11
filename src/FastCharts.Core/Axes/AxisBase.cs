@@ -26,7 +26,7 @@ public abstract class AxisBase
         get => _visibleRange;
         set
         {
-            if (DoubleUtils.AreEqual(value.Min, _visibleRange.Min) && DoubleUtils.AreEqual(value.Max, _visibleRange.Max))
+            if (DoubleUtils.AreRelativelyEqual(value.Min, _visibleRange.Min) && DoubleUtils.AreRelativelyEqual(value.Max, _visibleRange.Max))
             {
                 return;
             }

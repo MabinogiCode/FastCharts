@@ -260,7 +260,7 @@ namespace DemoApp.Net48.ViewModels
 
                             using (var fileStream = new FileStream(fullPath, FileMode.Create))
                             {
-                                await _renderer.ExportPngAsync(chart, fileStream, 1200, 800, quality: 95);
+                                await new SkiaChartRenderer().ExportPngAsync(chart, fileStream, 1200, 800, quality: 95);
                             }
 
                             return fullPath;

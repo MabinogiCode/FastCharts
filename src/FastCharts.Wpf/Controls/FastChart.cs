@@ -24,7 +24,7 @@ namespace FastCharts.Wpf.Controls
     /// <summary>
     /// WPF host control for FastCharts with Skia rendering and user interactions (zoom/pan).
     /// Default renderer: SkiaChartRenderer (from FastCharts.Rendering.Skia)
-    /// Extensibility: assign RenderOverride to plug a different renderer (OpenGL, etc.)
+    /// The renderer is fixed (no public renderer extension point); the GPU backend is opt-in via <see cref="UseGpu"/>.
     /// Includes redraw throttling to coalesce rapid interaction events.
     /// Redraws automatically when the model changes (theme, axes, series collection, annotations,
     /// visible ranges, series data via <see cref="FastCharts.Core.Series.SeriesBase.Changed"/>, or <see cref="ChartModel.Invalidate"/>),
