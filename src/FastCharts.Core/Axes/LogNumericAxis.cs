@@ -15,9 +15,10 @@ namespace FastCharts.Core.Axes
     {
         private readonly double _logBase;
         /// <summary>
-        /// Smallest value the axis accepts; anything below is clamped because a logarithm needs positive input.
+        /// Smallest value the axis accepts; anything below (including zero and negatives) is clamped because a
+        /// logarithm needs positive input. Far below any physical quantity, so small positive values such as 1e-12 stay distinct.
         /// </summary>
-        public const double MinPositiveValue = 1e-10;
+        public const double MinPositiveValue = 1e-300;
 
         /// <summary>
         /// Creates a logarithmic numeric axis
@@ -95,7 +96,7 @@ namespace FastCharts.Core.Axes
             var ratio = max / min;
             if (ratio < 1.1) // Minimum 10% difference
             {
-                var center = Math.Sqrt(min * max); // Geometric mean
+                var center = Math.Sqrt(min) * Math.Sqrt(max); // Geometric mean, without overflow of min * max
                 var expansion = Math.Max(center * 0.1, MinPositiveValue);
                 min = Math.Max(center - expansion, MinPositiveValue);
                 max = center + expansion;

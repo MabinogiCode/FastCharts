@@ -36,6 +36,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### 🛠️ **Fixed**
 
+- **Transparent PNG export**: `transparentBackground: true` now leaves both the surface and the plot background unpainted (the theme colors used to be painted over the transparent bitmap). New overload `SkiaChartRenderer.Render(..., bool transparentBackground)`.
+- **Extreme ranges**: axis/line-cache change detection uses a relative tolerance instead of an absolute 1e-15/1e-12, so ranges like `[0, 1e-16]` are no longer treated as empty; `ToNormalized`/`FromNormalized` no longer overflow for `[-1e308, 1e308]`; `DataRangeValidator` only widens exactly-zero spans; the renderer only substitutes a range when it is degenerate.
+- **Log axes**: positive values down to 1e-300 are now representable (the fixed 1e-10 floor merged e.g. 1e-12 and 1e-11); `LogNumericAxis.SetVisibleRange` no longer overflows on huge values.
+- **Secondary Y axis tick spacing**: the right axis used the primary axis' tick step, so ranges of different magnitude gave hundreds of labels or none; it now uses its own range.
+- **`AreaSeries` fill**: the area polygon was closed diagonally (lower-left triangle missing); it now returns to the baseline at the first point.
+- **Tickers could hang**: `NiceTicker` / `DateTicker` loops no longer spin forever when the step drops below floating-point resolution (huge magnitudes, deep zoom); loops are index-based and capped.
+- **`ItemsSource = null` on observable series** now empties the series instead of keeping stale points.
+- **`DataBindingConverter.ToDouble`**: `DateTime`/`DateTimeOffset` convert to OLE Automation dates (the unit of `DateTimeAxis`) instead of ticks; strings and fallback conversions use the invariant culture.
 - **Zoom/pan were undone at the next frame**: the model kept the visible window twice (a `Viewport` and each axis' `VisibleRange`) and every render copied the viewport back onto the axes. Shift+drag zoom rectangle, `ChartModel.ZoomAt`/`Pan`, explicit `axis.VisibleRange` / `SetVisibleRange` and `ChartLinkGroup` sync were all reverted by the next render (linked charts could even ping-pong). `ChartModel.Viewport` is now a view over the axes: one source of truth.
 - **Secondary Y axis mirrored the primary one**: series on `YAxisIndex = 1` were drawn with the primary range and the right axis showed primary values. The secondary axis now fits its own series and follows zoom/pan proportionally (it still mirrors the primary axis when it has no series).
 - **Logarithmic axes were rendered linearly**: the renderer ignored the axis transform. Data, grid, ticks, tooltips, nearest-point and zoom/pan/rectangle interactions now honor `LogNumericAxis`/`LogarithmicAxis`. The line geometry cache is also keyed on axis identity (switching linear → log with the same range no longer reuses stale geometry).
@@ -70,6 +78,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### ⚠️ **Behavior changes**
 
+- `SkiaChartRenderer` is documented as not thread-safe and now throws `InvalidOperationException` when `Render` is entered while another render runs on the same instance (previously silent cache corruption). Use one renderer and one model per concurrent render/export, including `*Async` calls.
+- `LogNumericAxis.MinPositiveValue` / `AxisCoordinates.MinLogValue` changed from `1e-10` to `1e-300` (compile-time constants: recompile dependents).
+- `DataBindingConverter.ToDouble(DateTime)` now returns `ToOADate()` (was `Ticks`); use `DateTimeToDouble(dt, DateTimeUnit.Ticks)` for the old value.
+- A `null` `ItemsSource` on a binder/observable series clears the series.
 - `ReplaceXAxis`/`ReplaceYAxis`/`ReplaceSecondaryYAxis` keep the visible range configured on the new axis (it used to be silently replaced at render time); call `AutoFitDataRange()` to refit.
 - `AxisManagementService.UpdateScales` and `InteractionService.ZoomAt`/`Pan` no longer copy the primary Y range onto the secondary axis (proportional follow instead).
 - Legend/tooltip swatches of `AreaSeries` and `StepLineSeries` now match their rendered color (each kind has its own palette sequence, as the layers always did).

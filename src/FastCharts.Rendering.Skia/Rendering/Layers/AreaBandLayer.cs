@@ -45,7 +45,9 @@ namespace FastCharts.Rendering.Skia.Rendering.Layers
                         int lastIdx = area.Data.Count - 1;
                         float lastX = lastIdx >= 0 ? PixelMapper.X(area.Data[lastIdx].X, model.XAxis, pr) : 0f;
                         float baseY = PixelMapper.Y(area.Baseline, yAxis, pr);
+                        float firstX = PixelMapper.X(area.Data[0].X, model.XAxis, pr);
                         path.LineTo(lastX, baseY);
+                        path.LineTo(firstX, baseY);
                         path.Close();
                         byte alpha = (byte)(RenderMath.Clamp01(area.FillOpacity) * chosen.A);
                         using var fill = new SKPaint { IsAntialias = true, Style = SKPaintStyle.Fill, Color = new SKColor(chosen.R, chosen.G, chosen.B, alpha) };
