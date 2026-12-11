@@ -109,8 +109,10 @@ streamingSeries.AppendRealTimePoint(sensorValue);
 
 The `FastChart` control redraws by itself when the model changes: theme, axes, zoom/pan,
 series added or removed, and series data mutated through the series API (`AppendPoint`,
-`AddPoints`, `ReplacePoints`...). After editing a `Data` list directly, call
-`series.NotifyChanged()` (or `model.Invalidate()` from a view model).
+`AddPoints`, `ReplacePoints`...). After editing a `LineSeries.Data` list directly
+(e.g. `series.Data[i] = point`), call `series.InvalidateCache()`: it bumps `DataVersion` (the geometry
+cache key) and notifies the chart. `NotifyChanged()` / `model.Invalidate()` only request a redraw and
+can leave a stale curve when the point count and axes are unchanged.
 
 ### Multi-Axis Example
 ```csharp

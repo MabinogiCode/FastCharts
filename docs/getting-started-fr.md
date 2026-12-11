@@ -356,7 +356,7 @@ serieStreaming.AppendPoints(nouveauxPoints); // Un seul verrou, une seule demand
 
 ### Le graphique ne se met pas à jour
 1. Les modifications via l'API des séries (`AddPoint`, `AppendPoint`, `ReplacePoints`...) redessinent automatiquement
-2. Après une modification directe d'une liste `Data`, appelez `serie.NotifyChanged()` (ou `ChartModel.Invalidate()` depuis un ViewModel)
+2. Après une modification directe d'une liste `LineSeries.Data`, appelez `serie.InvalidateCache()` (`NotifyChanged()` / `ChartModel.Invalidate()` demandent seulement un redessin et peuvent laisser une courbe périmée)
 3. Si vous modifiez `Data` depuis un autre thread, verrouillez `serie.SyncRoot` pendant la modification
 
 ### Problèmes de performance

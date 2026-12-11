@@ -355,7 +355,7 @@ streamingSeries.AppendPoints(newPoints); // One lock, one redraw request
 
 ### Chart Not Updating
 1. Mutations through the series API (`AddPoint`, `AppendPoint`, `ReplacePoints`...) redraw automatically
-2. After editing a `Data` list directly, call `series.NotifyChanged()` (or `ChartModel.Invalidate()` from a view model)
+2. After editing a `LineSeries.Data` list directly, call `series.InvalidateCache()` (`NotifyChanged()` / `ChartModel.Invalidate()` only request a redraw and may leave a stale curve)
 3. When editing `Data` from another thread, lock `series.SyncRoot` while doing it
 
 ### Performance Issues

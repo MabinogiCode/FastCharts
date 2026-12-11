@@ -64,7 +64,8 @@ namespace FastCharts.Core.Series
 
         /// <summary>
         /// Signals that the series content changed so hosting charts redraw. Mutations made
-        /// through the series API call it automatically; call it after editing <c>Data</c> directly.
+        /// through the series API call it automatically. It only requests a redraw: after editing a
+        /// <c>LineSeries.Data</c> list directly, call <c>LineSeries.InvalidateCache</c> instead (it also bumps the geometry cache version).
         /// </summary>
         public void NotifyChanged()
         {
