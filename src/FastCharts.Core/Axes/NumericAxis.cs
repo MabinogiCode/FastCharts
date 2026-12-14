@@ -12,6 +12,8 @@ namespace FastCharts.Core.Axes;
 /// </summary>
 public sealed class NumericAxis : AxisBase, IAxis<double>
 {
+    private INumberFormatter? _numberFormatter;
+
     /// <summary>
     /// Initializes a new instance of the <see cref="NumericAxis"/> class.
     /// </summary>
@@ -21,7 +23,7 @@ public sealed class NumericAxis : AxisBase, IAxis<double>
         Ticker = new NiceTicker();
         DataRange = new FRange(0, 1);
         VisibleRange = new FRange(0, 1);
-        NumberFormatter = new CompactNumberFormatter();
+        _numberFormatter = new CompactNumberFormatter();
     }
 
     /// <inheritdoc />
@@ -33,7 +35,20 @@ public sealed class NumericAxis : AxisBase, IAxis<double>
     /// <summary>
     /// Gets or sets the formatter of tick labels, or <c>null</c> to use <see cref="AxisBase.LabelFormat"/>.
     /// </summary>
-    public INumberFormatter? NumberFormatter { get; set; }
+    public INumberFormatter? NumberFormatter
+    {
+        get => _numberFormatter;
+        set
+        {
+            if (ReferenceEquals(_numberFormatter, value))
+            {
+                return;
+            }
+
+            _numberFormatter = value;
+            NotifyChanged();
+        }
+    }
 
     /// <inheritdoc />
     public override void UpdateScale(double pixelMin, double pixelMax)
@@ -49,8 +64,13 @@ public sealed class NumericAxis : AxisBase, IAxis<double>
     /// <inheritdoc />
     public override string? FormatValue(double value, FRange visibleRange)
     {
-        return NumberFormatter != null
-            ? NumberFormatter.Format(value)
+        if (_numberFormatter is CompactNumberFormatter compact)
+        {
+            return compact.Format(value, visibleRange.Size);
+        }
+
+        return _numberFormatter != null
+            ? _numberFormatter.Format(value)
             : value.ToString(LabelFormat ?? "G", CultureInfo.InvariantCulture);
     }
 }

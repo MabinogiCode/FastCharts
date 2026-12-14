@@ -103,70 +103,85 @@ public sealed class StackedBarSeries : SeriesBase, ISeriesRangeProvider
     /// </summary>
     public FRange GetXRange()
     {
-        if (IsEmpty)
+        lock (SyncRoot)
         {
-            return new FRange(0, 0);
+            if (IsEmpty)
+            {
+                return new FRange(0, 0);
+            }
+
+            var (minX, maxX) = DataHelper.GetMinMax(Data, p => p.X);
+            var w0 = GetWidthFor(0) * 0.5;
+            var wN = GetWidthFor(Data.Count - 1) * 0.5;
+            return new FRange(minX - w0, maxX + wN);
         }
-        var (minX, maxX) = DataHelper.GetMinMax(Data, p => p.X);
-        var w0 = GetWidthFor(0) * 0.5;
-        var wN = GetWidthFor(Data.Count - 1) * 0.5;
-        return new FRange(minX - w0, maxX + wN);
     }
     /// <summary>
     /// Gets the Y extent from the lowest negative total to the highest positive total, including the baseline.
     /// </summary>
     public FRange GetYRange()
     {
-        if (IsEmpty)
+        lock (SyncRoot)
         {
-            return new FRange(0, 0);
-        }
-
-        double CalculateBottom(StackedBarPoint p)
-        {
-            var neg = 0.0;
-            if (p.Values != null)
+            if (IsEmpty)
             {
-                for (var i = 0; i < p.Values.Length; i++)
+                return new FRange(0, 0);
+            }
+
+            double CalculateBottom(StackedBarPoint p)
+            {
+                var neg = 0.0;
+                if (p.Values != null)
                 {
-                    if (p.Values[i] < 0)
+                    for (var i = 0; i < p.Values.Length; i++)
                     {
-                        neg += p.Values[i];
+                        var v = p.Values[i];
+                        if (!double.IsNaN(v) && !double.IsInfinity(v) && v < 0)
+                        {
+                            neg += v;
+                        }
                     }
                 }
-            }
-            return System.Math.Min(Baseline, Baseline + neg);
-        }
 
-        double CalculateTop(StackedBarPoint p)
-        {
-            var pos = 0.0;
-            if (p.Values != null)
+                return System.Math.Min(Baseline, Baseline + neg);
+            }
+
+            double CalculateTop(StackedBarPoint p)
             {
-                for (var i = 0; i < p.Values.Length; i++)
+                var pos = 0.0;
+                if (p.Values != null)
                 {
-                    if (p.Values[i] >= 0)
+                    for (var i = 0; i < p.Values.Length; i++)
                     {
-                        pos += p.Values[i];
+                        var v = p.Values[i];
+                        if (!double.IsNaN(v) && !double.IsInfinity(v) && v >= 0)
+                        {
+                            pos += v;
+                        }
                     }
                 }
-            }
-            return System.Math.Max(Baseline, Baseline + pos);
-        }
 
-        var (minY, maxY) = DataHelper.GetMinMax(Data, CalculateBottom, CalculateTop);
-        return new FRange(minY, maxY);
+                return System.Math.Max(Baseline, Baseline + pos);
+            }
+
+            var (minY, maxY) = DataHelper.GetMinMax(Data, CalculateBottom, CalculateTop);
+            return new FRange(minY, maxY);
+        }
     }
     bool ISeriesRangeProvider.TryGetRanges(out FRange xRange, out FRange yRange)
     {
-        if (IsEmpty)
+        lock (SyncRoot)
         {
-            xRange = default;
-            yRange = default;
-            return false;
+            if (IsEmpty)
+            {
+                xRange = default;
+                yRange = default;
+                return false;
+            }
+
+            xRange = GetXRange();
+            yRange = GetYRange();
+            return true;
         }
-        xRange = GetXRange();
-        yRange = GetYRange();
-        return true;
     }
 }

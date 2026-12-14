@@ -152,13 +152,8 @@ public sealed class CategoryAxis : AxisBase, IAxis<double>
     /// </summary>
     public string? GetCategoryAt(double position)
     {
-        if (!ValidationHelper.IsFinite(position))
-        {
-            return null;
-        }
-
-        var index = (int)Math.Round(position / _categorySpacing);
-        return index >= 0 && index < _categories.Count ? _categories[index] : null;
+        var index = GetCategoryIndex(position);
+        return index >= 0 ? _categories[index] : null;
     }
 
     /// <summary>
@@ -171,8 +166,13 @@ public sealed class CategoryAxis : AxisBase, IAxis<double>
             return -1;
         }
 
-        var index = (int)Math.Round(position / _categorySpacing);
-        return index >= 0 && index < _categories.Count ? index : -1;
+        var rounded = Math.Round(position / _categorySpacing);
+        if (rounded < 0 || rounded >= _categories.Count)
+        {
+            return -1;
+        }
+
+        return (int)rounded;
     }
 
     /// <inheritdoc />
@@ -273,5 +273,6 @@ public sealed class CategoryAxis : AxisBase, IAxis<double>
         }
 
         _categoryTicker = new CategoryTicker(_categories, _categorySpacing);
+        NotifyChanged();
     }
 }

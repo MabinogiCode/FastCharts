@@ -14,6 +14,11 @@ public abstract class AxisBase
 {
     private FRange _visibleRange;
     private bool _isInverted;
+    private string? _title;
+    private string? _labelFormat;
+    private bool _showMinorTicks = true;
+    private bool _showMinorGrid = true;
+    private double _minorGridOpacity = 0.4;
 
     /// <summary>
     /// Gets or sets the range covered by the data attached to this axis.
@@ -45,24 +50,99 @@ public abstract class AxisBase
     public event EventHandler? VisibleRangeChanged;
 
     /// <summary>
+    /// Raised when a display/configuration property of the axis changes (title, label format, minor ticks/grid, etc.).
+    /// </summary>
+    public event EventHandler? Changed;
+
+    /// <summary>
+    /// Gets or sets the optional title displayed along this axis.
+    /// </summary>
+    public string? Title
+    {
+        get => _title;
+        set
+        {
+            if (_title == value)
+            {
+                return;
+            }
+
+            _title = value;
+            NotifyChanged();
+        }
+    }
+
+    /// <summary>
     /// Gets or sets the .NET format string used for tick labels.
     /// </summary>
-    public string? LabelFormat { get; set; }
+    public string? LabelFormat
+    {
+        get => _labelFormat;
+        set
+        {
+            if (_labelFormat == value)
+            {
+                return;
+            }
+
+            _labelFormat = value;
+            NotifyChanged();
+        }
+    }
 
     /// <summary>
     /// Gets or sets whether minor ticks are drawn.
     /// </summary>
-    public bool ShowMinorTicks { get; set; } = true;
+    public bool ShowMinorTicks
+    {
+        get => _showMinorTicks;
+        set
+        {
+            if (_showMinorTicks == value)
+            {
+                return;
+            }
+
+            _showMinorTicks = value;
+            NotifyChanged();
+        }
+    }
 
     /// <summary>
     /// Gets or sets whether minor grid lines are drawn.
     /// </summary>
-    public bool ShowMinorGrid { get; set; } = true;
+    public bool ShowMinorGrid
+    {
+        get => _showMinorGrid;
+        set
+        {
+            if (_showMinorGrid == value)
+            {
+                return;
+            }
+
+            _showMinorGrid = value;
+            NotifyChanged();
+        }
+    }
 
     /// <summary>
     /// Gets or sets the opacity of minor grid lines, 0 to 1 (default 0.4).
     /// </summary>
-    public double MinorGridOpacity { get; set; } = 0.4;
+    public double MinorGridOpacity
+    {
+        get => _minorGridOpacity;
+        set
+        {
+            if (DoubleUtils.AreExact(_minorGridOpacity, value))
+            {
+                return;
+            }
+
+            _minorGridOpacity = value;
+            NotifyChanged();
+        }
+    }
 
     /// <summary>
     /// Gets or sets whether this axis is inverted (minimum at the high end, maximum at the low end;
@@ -90,13 +170,34 @@ public abstract class AxisBase
     public virtual bool IsLinear => true;
 
     /// <summary>
+    /// Gets the default range assigned to this axis when cleared or reset with no data.
+    /// </summary>
+    public virtual FRange DefaultRange => new FRange(0, 1);
+
+    /// <summary>
+    /// Normalizes a candidate range to satisfy axis domain invariants (e.g. strictly positive bounds on logarithmic axes).
+    /// </summary>
+    public virtual FRange CoerceRange(FRange range)
+    {
+        return range;
+    }
+
+    /// <summary>
+    /// Raises <see cref="Changed"/> to notify hosts that the axis appearance or configuration changed.
+    /// </summary>
+    protected void NotifyChanged()
+    {
+        Changed?.Invoke(this, EventArgs.Empty);
+    }
+
+    /// <summary>
     /// Initializes a new instance of the <see cref="AxisBase"/> class with a 0 to 1 range and the <c>"G"</c> label format.
     /// </summary>
     protected AxisBase()
     {
         DataRange = new FRange(0, 1);
         _visibleRange = new FRange(0, 1);
-        LabelFormat = "G";
+        _labelFormat = "G";
     }
 
     /// <summary>

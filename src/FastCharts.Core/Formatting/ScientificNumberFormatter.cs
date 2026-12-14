@@ -12,42 +12,20 @@ public sealed class ScientificNumberFormatter : INumberFormatter
     private readonly string _mantissaFormat;
 
     /// <summary>
-    /// Gets the magnitude from which scientific notation is used (default 1e6).
-    /// </summary>
-    public double UpperThreshold { get; }
-
-    /// <summary>
-    /// Gets the magnitude below which scientific notation is used (default 1e-3).
-    /// </summary>
-    public double LowerThreshold { get; }
-
-    /// <summary>
     /// Gets the number of significant digits (default 3).
     /// </summary>
     public int SignificantDigits { get; }
 
     /// <summary>
-    /// Initializes a new instance of the <see cref="ScientificNumberFormatter"/> class; invalid arguments fall back to the defaults.
+    /// Initializes a new instance of the <see cref="ScientificNumberFormatter"/> class; invalid arguments fall back to the default.
     /// </summary>
-    public ScientificNumberFormatter(int significantDigits = 3, double upperThreshold = 1e6, double lowerThreshold = 1e-3)
+    public ScientificNumberFormatter(int significantDigits = 3)
     {
-        if (double.IsNaN(upperThreshold) || double.IsInfinity(upperThreshold) || upperThreshold <= 0)
-        {
-            upperThreshold = 1e6;
-        }
-
-        if (double.IsNaN(lowerThreshold) || double.IsInfinity(lowerThreshold) || lowerThreshold is <= 0 or >= 1)
-        {
-            lowerThreshold = 1e-3;
-        }
-
         if (significantDigits < 1)
         {
             significantDigits = 3;
         }
 
-        UpperThreshold = upperThreshold;
-        LowerThreshold = lowerThreshold;
         SignificantDigits = significantDigits;
         var decimalPlaces = Math.Max(0, SignificantDigits - 1);
         _mantissaFormat = decimalPlaces > 0 ? $"F{decimalPlaces}" : "F0";

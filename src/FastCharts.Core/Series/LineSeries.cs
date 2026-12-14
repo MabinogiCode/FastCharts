@@ -14,7 +14,7 @@ namespace FastCharts.Core.Series;
 /// serialized on <see cref="SeriesBase.SyncRoot"/>, so points may be appended from a
 /// background thread while the chart renders.
 /// </summary>
-public class LineSeries : SeriesBase, ISeriesRangeProvider
+public class LineSeries : SeriesBase, ILineSeries, ISeriesRangeProvider
 {
     private const int SortUnknown = 0;
     private const int SortedByX = 1;
@@ -22,6 +22,7 @@ public class LineSeries : SeriesBase, ISeriesRangeProvider
 
     private readonly IList<PointD> _data;
     private readonly IReadOnlyList<PointD> _readOnlyData;
+    private readonly TrackedPointList _trackedData;
     private IResampler? _resampler;
     private bool _enableAutoResampling = true;
     private int _autoResampleThreshold = 2000;
@@ -33,13 +34,21 @@ public class LineSeries : SeriesBase, ISeriesRangeProvider
     private int _cacheEnd = -1;
     private int _lastSourceCount;
     private int _sortState = SortUnknown;
+    private bool _showMarkers;
+    private double _markerSize = 5.0;
+    private MarkerShape _markerShape = MarkerShape.Circle;
+    private LineSmoothing _smoothing = LineSmoothing.None;
+    private LineStyle _lineStyle = LineStyle.Solid;
 
     /// <summary>
-    /// Raw data points. Mutations through this list are visible immediately;
-    /// call <see cref="InvalidateCache"/> after external bulk edits so resampling is recomputed
-    /// (and lock <see cref="SeriesBase.SyncRoot"/> when editing from another thread).
+    /// Raw data points. Direct mutations through this list automatically invalidate
+    /// resampling/geometry caches and notify hosting charts; prefer <see cref="AddPoints"/>
+    /// or <see cref="ReplacePoints"/> for bulk updates.
     /// </summary>
-    public IList<PointD> Data => _data;
+    public IList<PointD> Data => _trackedData;
+
+    /// <inheritdoc />
+    IReadOnlyList<PointD> ILineSeries.Data => _trackedData;
 
     /// <inheritdoc />
     public override bool IsEmpty => _data.Count == 0;
@@ -52,6 +61,7 @@ public class LineSeries : SeriesBase, ISeriesRangeProvider
         var list = new List<PointD>();
         _data = list;
         _readOnlyData = list;
+        _trackedData = CreateTrackedData(list);
         StrokeThickness = 1.0;
         _resampler = new LttbResampler();
         _sortState = SortedByX;
@@ -64,6 +74,7 @@ public class LineSeries : SeriesBase, ISeriesRangeProvider
     {
         _data = backingList ?? throw new ArgumentNullException(nameof(backingList));
         _readOnlyData = readOnlyView ?? throw new ArgumentNullException(nameof(readOnlyView));
+        _trackedData = CreateTrackedData(_data);
         StrokeThickness = 1.0;
         _resampler = new LttbResampler();
         _sortState = _data.Count == 0 ? SortedByX : SortUnknown;
@@ -77,6 +88,7 @@ public class LineSeries : SeriesBase, ISeriesRangeProvider
         var list = new List<PointD>(points);
         _data = list;
         _readOnlyData = list;
+        _trackedData = CreateTrackedData(list);
         StrokeThickness = 1.0;
         _resampler = new LttbResampler();
     }
@@ -100,6 +112,7 @@ public class LineSeries : SeriesBase, ISeriesRangeProvider
 
         _data = list;
         _readOnlyData = list;
+        _trackedData = CreateTrackedData(list);
         StrokeThickness = 1.0;
         _resampler = new LttbResampler();
     }
@@ -121,9 +134,23 @@ public class LineSeries : SeriesBase, ISeriesRangeProvider
 
         _data = list;
         _readOnlyData = list;
+        _trackedData = CreateTrackedData(list);
         StrokeThickness = 1.0;
         _resampler = new LttbResampler();
         _sortState = SortedByX;
+    }
+
+    private TrackedPointList CreateTrackedData(IList<PointD> backing)
+    {
+        return new TrackedPointList(
+            backing,
+            SyncRoot,
+            () =>
+            {
+                _sortState = SortUnknown;
+                InvalidateRenderCache();
+            },
+            NotifyChanged);
     }
 
     /// <summary>
@@ -135,22 +162,92 @@ public class LineSeries : SeriesBase, ISeriesRangeProvider
     /// <summary>
     /// Gets or sets whether markers are drawn on data points.
     /// </summary>
-    public bool ShowMarkers { get; set; }
+    public bool ShowMarkers
+    {
+        get => _showMarkers;
+        set
+        {
+            if (_showMarkers == value)
+            {
+                return;
+            }
+
+            _showMarkers = value;
+            NotifyChanged();
+        }
+    }
 
     /// <summary>
     /// Gets or sets the marker size in pixels (when <see cref="ShowMarkers"/> is true).
     /// </summary>
-    public double MarkerSize { get; set; } = 5.0;
+    public double MarkerSize
+    {
+        get => _markerSize;
+        set
+        {
+            if (DoubleUtils.AreExact(_markerSize, value))
+            {
+                return;
+            }
+
+            _markerSize = value;
+            NotifyChanged();
+        }
+    }
 
     /// <summary>
     /// Gets or sets the marker shape (when <see cref="ShowMarkers"/> is true).
     /// </summary>
-    public MarkerShape MarkerShape { get; set; } = MarkerShape.Circle;
+    public MarkerShape MarkerShape
+    {
+        get => _markerShape;
+        set
+        {
+            if (_markerShape == value)
+            {
+                return;
+            }
+
+            _markerShape = value;
+            NotifyChanged();
+        }
+    }
 
     /// <summary>
     /// Gets or sets the line interpolation mode.
     /// </summary>
-    public LineSmoothing Smoothing { get; set; } = LineSmoothing.None;
+    public LineSmoothing Smoothing
+    {
+        get => _smoothing;
+        set
+        {
+            if (_smoothing == value)
+            {
+                return;
+            }
+
+            _smoothing = value;
+            NotifyChanged();
+        }
+    }
+
+    /// <summary>
+    /// Gets or sets the stroke dash pattern of the line (solid, dashed, dotted, dash-dot).
+    /// </summary>
+    public LineStyle LineStyle
+    {
+        get => _lineStyle;
+        set
+        {
+            if (_lineStyle == value)
+            {
+                return;
+            }
+
+            _lineStyle = value;
+            NotifyChanged();
+        }
+    }
 
     /// <summary>
     /// Gets or sets the resampling algorithm used for large datasets.
@@ -227,17 +324,20 @@ public class LineSeries : SeriesBase, ISeriesRangeProvider
         lock (SyncRoot)
         {
             var count = _data.Count;
-            if (!_enableAutoResampling || _resampler == null || count <= _autoResampleThreshold)
-            {
-                return _readOnlyData;
-            }
-
             var start = 0;
             var end = count;
             if (visibleXRange.HasValue && TryGetIndexRange(visibleXRange.Value.Min, visibleXRange.Value.Max, out var first, out var last))
             {
                 start = Math.Max(0, first - 1);
                 end = Math.Min(count, last + 1);
+            }
+
+            var sliceCount = end - start;
+            if (!_enableAutoResampling || _resampler == null || count <= _autoResampleThreshold || sliceCount <= _autoResampleThreshold)
+            {
+                return sliceCount == count
+                    ? _trackedData
+                    : new ListSegment<PointD>(_data, start, sliceCount);
             }
 
             if (_cachedResampledData != null &&
@@ -250,19 +350,8 @@ public class LineSeries : SeriesBase, ISeriesRangeProvider
                 return _cachedResampledData;
             }
 
-            var sliceCount = end - start;
-            IReadOnlyList<PointD> result;
-            if (sliceCount <= _autoResampleThreshold)
-            {
-                result = sliceCount == count
-                    ? _readOnlyData
-                    : new ListSegment<PointD>(_data, start, sliceCount);
-            }
-            else
-            {
-                var source = sliceCount == count ? _readOnlyData : new ListSegment<PointD>(_data, start, sliceCount);
-                result = _resampler.Resample(source, OptimalPointCount(viewportPixelWidth, sliceCount));
-            }
+            var source = sliceCount == count ? _readOnlyData : new ListSegment<PointD>(_data, start, sliceCount);
+            var result = _resampler.Resample(source, OptimalPointCount(viewportPixelWidth, sliceCount));
 
             _cachedResampledData = result;
             _cacheVersion = DataVersion;
@@ -440,7 +529,7 @@ public class LineSeries : SeriesBase, ISeriesRangeProvider
     /// <summary>
     /// Adds a point to the series and invalidates cache.
     /// </summary>
-    public void AddPoint(PointD point)
+    public virtual void AddPoint(PointD point)
     {
         lock (SyncRoot)
         {
@@ -455,7 +544,7 @@ public class LineSeries : SeriesBase, ISeriesRangeProvider
     /// <summary>
     /// Adds multiple points to the series and invalidates cache.
     /// </summary>
-    public void AddPoints(IEnumerable<PointD> points)
+    public virtual void AddPoints(IEnumerable<PointD> points)
     {
         var batch = points as IList<PointD> ?? new List<PointD>(points);
         lock (SyncRoot)
@@ -472,9 +561,9 @@ public class LineSeries : SeriesBase, ISeriesRangeProvider
     /// <summary>
     /// Replaces the whole series content in a single operation and invalidates cache.
     /// </summary>
-    public void ReplacePoints(IEnumerable<PointD> points)
+    public virtual void ReplacePoints(IEnumerable<PointD> points)
     {
-        if (ReferenceEquals(points, _data))
+        if (ReferenceEquals(points, _data) || ReferenceEquals(points, _trackedData))
         {
             InvalidateCache();
             return;

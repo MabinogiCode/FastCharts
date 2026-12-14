@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
     <PropertyGroup>
-        <!-- Target Windows TFM since this test references FastCharts.Wpf -->
+        <!-- Target Windows TFM required by SkiaSharp.Views.WPF 3.119.1 -->
         <TargetFramework>net8.0-windows10.0.19041.0</TargetFramework>
         <UseWPF>true</UseWPF>
 

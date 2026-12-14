@@ -29,6 +29,9 @@ public sealed class ChartModel : ObservableObject, IChartModel, IDisposable
     private readonly ILegendSyncService _legendSyncService;
     private readonly IAxisManagementService _axisManagementService;
     private readonly List<SeriesBase> _observedSeries = new List<SeriesBase>();
+    private AxisBase? _observedXAxis;
+    private AxisBase? _observedYAxis;
+    private AxisBase? _observedYAxisSecondary;
 
     private ITheme _theme = new LightTheme();
     private IAxis<double> _xAxis;
@@ -73,6 +76,9 @@ public sealed class ChartModel : ObservableObject, IChartModel, IDisposable
         _axesView = new ReadOnlyCollection<AxisBase>(_axesList);
         Legend = new LegendModel();
         Series.CollectionChanged += OnSeriesCollectionChanged;
+        Legend.Changed += OnComponentChanged;
+        ColorAxis.Changed += OnComponentChanged;
+        ObserveAxes();
     }
 
     /// <summary>
@@ -93,7 +99,19 @@ public sealed class ChartModel : ObservableObject, IChartModel, IDisposable
     /// <summary>
     /// Gets or sets the visual theme.
     /// </summary>
-    public ITheme Theme { get => _theme; set => SetProperty(ref _theme, value); }
+    public ITheme Theme
+    {
+        get => _theme;
+        set
+        {
+            if (value == null)
+            {
+                throw new ArgumentNullException(nameof(value));
+            }
+
+            SetProperty(ref _theme, value);
+        }
+    }
 
     /// <summary>
     /// Gets the X axis.
@@ -220,7 +238,73 @@ public sealed class ChartModel : ObservableObject, IChartModel, IDisposable
 
     private void OnSeriesChanged(object? sender, EventArgs e)
     {
+        if (sender is SeriesBase series)
+        {
+            var item = Legend.FindBySeries(series);
+            if (item != null)
+            {
+                if (series.Title != null && item.Title != series.Title)
+                {
+                    item.Title = series.Title;
+                }
+
+                if (item.IsVisible != series.IsVisible)
+                {
+                    item.IsVisible = series.IsVisible;
+                }
+            }
+        }
+
         Invalidate();
+    }
+
+    private void OnComponentChanged(object? sender, EventArgs e)
+    {
+        Invalidate();
+    }
+
+    private void ObserveAxes()
+    {
+        UnobserveAxes();
+        _observedXAxis = XAxis as AxisBase;
+        _observedYAxis = YAxis as AxisBase;
+        _observedYAxisSecondary = YAxisSecondary as AxisBase;
+
+        if (_observedXAxis != null)
+        {
+            _observedXAxis.Changed += OnComponentChanged;
+        }
+
+        if (_observedYAxis != null)
+        {
+            _observedYAxis.Changed += OnComponentChanged;
+        }
+
+        if (_observedYAxisSecondary != null)
+        {
+            _observedYAxisSecondary.Changed += OnComponentChanged;
+        }
+    }
+
+    private void UnobserveAxes()
+    {
+        if (_observedXAxis != null)
+        {
+            _observedXAxis.Changed -= OnComponentChanged;
+            _observedXAxis = null;
+        }
+
+        if (_observedYAxis != null)
+        {
+            _observedYAxis.Changed -= OnComponentChanged;
+            _observedYAxis = null;
+        }
+
+        if (_observedYAxisSecondary != null)
+        {
+            _observedYAxisSecondary.Changed -= OnComponentChanged;
+            _observedYAxisSecondary = null;
+        }
     }
 
     /// <summary>
@@ -237,6 +321,7 @@ public sealed class ChartModel : ObservableObject, IChartModel, IDisposable
         secondary.DataRange = YAxis.DataRange;
         secondary.VisibleRange = YAxis.VisibleRange;
         YAxisSecondary = secondary;
+        ObserveAxes();
     }
 
     /// <summary>
@@ -245,6 +330,7 @@ public sealed class ChartModel : ObservableObject, IChartModel, IDisposable
     public void ReplaceXAxis(IAxis<double> newAxis)
     {
         XAxis = _axisManagementService.ReplaceXAxis(XAxis, newAxis, _axesList);
+        ObserveAxes();
     }
 
     /// <summary>
@@ -253,6 +339,7 @@ public sealed class ChartModel : ObservableObject, IChartModel, IDisposable
     public void ReplaceYAxis(IAxis<double> newAxis)
     {
         YAxis = _axisManagementService.ReplaceYAxis(YAxis, newAxis, _axesList);
+        ObserveAxes();
     }
 
     /// <summary>
@@ -262,6 +349,7 @@ public sealed class ChartModel : ObservableObject, IChartModel, IDisposable
     {
         EnsureSecondaryYAxis();
         YAxisSecondary = _axisManagementService.ReplaceSecondaryYAxis(YAxisSecondary, newAxis, _axesList);
+        ObserveAxes();
     }
 
     /// <summary>
@@ -497,11 +585,12 @@ public sealed class ChartModel : ObservableObject, IChartModel, IDisposable
     }
 
     /// <summary>
-    /// Performs zoom operation at specified center point (&lt; 1 zooms in, &gt; 1 zooms out).
+    /// Performs zoom operation at specified center point (&gt; 1 zooms in, &lt; 1 zooms out),
+    /// matching <see cref="Viewport"/>.<see cref="IViewport.Zoom"/>.
     /// </summary>
-    public void ZoomAt(double factorX, double factorY, double centerDataX, double centerDataY)
+    public void ZoomAt(double scaleX, double scaleY, double centerDataX, double centerDataY)
     {
-        _interactionService.ZoomAt(XAxis, YAxis, YAxisSecondary, factorX, factorY, centerDataX, centerDataY);
+        _interactionService.ZoomAt(XAxis, YAxis, YAxisSecondary, scaleX, scaleY, centerDataX, centerDataY);
     }
 
     /// <summary>
@@ -559,26 +648,33 @@ public sealed class ChartModel : ObservableObject, IChartModel, IDisposable
 
         if (result.HasX)
         {
-            XAxis.DataRange = result.XRange;
+            XAxis.DataRange = CoerceForAxis(XAxis, result.XRange);
         }
 
         if (result.HasPrimary)
         {
-            YAxis.DataRange = result.PrimaryYRange;
+            YAxis.DataRange = CoerceForAxis(YAxis, result.PrimaryYRange);
         }
 
         if (result.HasSecondary)
         {
             EnsureSecondaryYAxis();
-            YAxisSecondary!.DataRange = result.SecondaryYRange;
+            YAxisSecondary!.DataRange = CoerceForAxis(YAxisSecondary, result.SecondaryYRange);
         }
 
         Viewport.SetVisible(XAxis.DataRange, YAxis.DataRange);
 
         if (YAxisSecondary != null)
         {
-            YAxisSecondary.VisibleRange = result.HasSecondary ? YAxisSecondary.DataRange : YAxis.VisibleRange;
+            YAxisSecondary.VisibleRange = result.HasSecondary
+                ? YAxisSecondary.DataRange
+                : CoerceForAxis(YAxisSecondary, YAxis.VisibleRange);
         }
+    }
+
+    private static FRange CoerceForAxis(IAxis<double> axis, FRange range)
+    {
+        return axis is AxisBase axisBase ? axisBase.CoerceRange(range) : range;
     }
 
     /// <summary>
@@ -594,6 +690,9 @@ public sealed class ChartModel : ObservableObject, IChartModel, IDisposable
         Disposing?.Invoke(this, EventArgs.Empty);
 
         Series.CollectionChanged -= OnSeriesCollectionChanged;
+        Legend.Changed -= OnComponentChanged;
+        ColorAxis.Changed -= OnComponentChanged;
+        UnobserveAxes();
         UnobserveSeries();
 
         foreach (var axis in _axesList.OfType<IDisposable>())

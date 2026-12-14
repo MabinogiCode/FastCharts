@@ -19,12 +19,30 @@ namespace FastCharts.Core.Tests.Services
             xAxis.VisibleRange = new FRange(0, 10);
             yAxis.VisibleRange = new FRange(0, 10);
 
-            // Act
-            service.ZoomAt(xAxis, yAxis, null, 0.5, 0.5, 5, 5);
+            // Act: scale > 1 zooms in (matching IViewport.Zoom)
+            service.ZoomAt(xAxis, yAxis, null, 2.0, 2.0, 5, 5);
 
             // Assert
             Assert.True(xAxis.VisibleRange.Size < 10); // Should be zoomed in
             Assert.True(yAxis.VisibleRange.Size < 10); // Should be zoomed in
+        }
+
+        [Fact]
+        public void InteractionServiceZoomAtScaleBelowOneZoomsOut()
+        {
+            // Arrange
+            var service = new InteractionService();
+            var xAxis = new NumericAxis();
+            var yAxis = new NumericAxis();
+            xAxis.VisibleRange = new FRange(0, 10);
+            yAxis.VisibleRange = new FRange(0, 10);
+
+            // Act: scale < 1 zooms out
+            service.ZoomAt(xAxis, yAxis, null, 0.5, 0.5, 5, 5);
+
+            // Assert
+            Assert.InRange(xAxis.VisibleRange.Size, 20.0 - 1e-9, 20.0 + 1e-9);
+            Assert.InRange(yAxis.VisibleRange.Size, 20.0 - 1e-9, 20.0 + 1e-9);
         }
 
         [Theory]
@@ -97,7 +115,7 @@ namespace FastCharts.Core.Tests.Services
             yAxisSecondary.VisibleRange = new FRange(0, 10);
 
             // Act
-            service.ZoomAt(xAxis, yAxis, yAxisSecondary, 0.5, 0.5, 5, 5);
+            service.ZoomAt(xAxis, yAxis, yAxisSecondary, 2.0, 2.0, 5, 5);
 
             // Assert
             Assert.Equal(yAxis.VisibleRange, yAxisSecondary.VisibleRange);
@@ -113,9 +131,9 @@ namespace FastCharts.Core.Tests.Services
             xAxis.SetVisibleRange(1, 1000);
             yAxis.SetVisibleRange(1, 1000);
 
-            // Act: zoom in by 0.5 around geometric center sqrt(1000) ~= 31.62
+            // Act: zoom in by 2x around geometric center sqrt(1000) ~= 31.62
             var center = Math.Sqrt(1000.0);
-            service.ZoomAt(xAxis, yAxis, null, 0.5, 0.5, center, center);
+            service.ZoomAt(xAxis, yAxis, null, 2.0, 2.0, center, center);
 
             // Assert: remains strictly positive and shrinks in log space
             Assert.True(xAxis.VisibleRange.Min > 1.0);

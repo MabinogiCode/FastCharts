@@ -26,7 +26,7 @@ public class StreamingLineSeries : LineSeries, IStreamingSeries
     /// <param name="maxPointCount">Maximum points to keep (null = unlimited; must be &gt;= 1 if specified).</param>
     /// <param name="rollingWindow">Rolling window duration (null = no time-based trimming).</param>
     public StreamingLineSeries(int? maxPointCount = null, TimeSpan? rollingWindow = null)
-        : this(new PointRingBuffer(ValidateMaxPointCount(maxPointCount) ?? 1024), maxPointCount, rollingWindow)
+        : this(new PointRingBuffer(Math.Min(ValidateMaxPointCount(maxPointCount) ?? 1024, 65536)), maxPointCount, rollingWindow)
     {
     }
 
@@ -42,6 +42,7 @@ public class StreamingLineSeries : LineSeries, IStreamingSeries
             lock (SyncRoot)
             {
                 _ring.AddRange(batch);
+                TrackAppendedPoints(0);
                 for (var i = 0; i < _ring.Count; i++)
                 {
                     UpdateReferenceTimeLocked(_ring[i].X);
@@ -177,6 +178,50 @@ public class StreamingLineSeries : LineSeries, IStreamingSeries
     /// Event raised when points are removed from the series.
     /// </summary>
     public event EventHandler<StreamingDataEventArgs>? PointsRemoved;
+
+    /// <inheritdoc />
+    public override void AddPoint(PointD point)
+    {
+        AppendPoint(point);
+    }
+
+    /// <inheritdoc />
+    public override void AddPoints(IEnumerable<PointD> points)
+    {
+        AppendPoints(points);
+    }
+
+    /// <inheritdoc />
+    public override void ReplacePoints(IEnumerable<PointD> points)
+    {
+        if (ReferenceEquals(points, Data))
+        {
+            TrimToWindow();
+            InvalidateCache();
+            return;
+        }
+
+        var batch = points == null ? Array.Empty<PointD>() : points as IList<PointD> ?? new List<PointD>(points);
+        int count;
+        int removed;
+        lock (SyncRoot)
+        {
+            _ring.Clear();
+            _hasReferenceTime = false;
+            _ring.AddRange(batch);
+            TrackAppendedPoints(0);
+            for (var i = 0; i < _ring.Count; i++)
+            {
+                UpdateReferenceTimeLocked(_ring[i].X);
+            }
+
+            removed = TrimToWindowInternal();
+            InvalidateRenderCache();
+            count = _ring.Count;
+        }
+
+        RaiseAppended(count, batch.Count, removed);
+    }
 
     /// <summary>
     /// Appends a new data point in O(1) time without shifting elements.

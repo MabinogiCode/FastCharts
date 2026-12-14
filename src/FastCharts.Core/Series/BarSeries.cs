@@ -9,12 +9,15 @@ namespace FastCharts.Core.Series;
 /// <summary>
 /// Vertical bar series drawn from a baseline; bars can be grouped side by side with <see cref="GroupCount"/> and <see cref="GroupIndex"/>.
 /// </summary>
-public class BarSeries : SeriesBase, ISeriesRangeProvider
+public class BarSeries : SeriesBase, IBarSeries, ISeriesRangeProvider
 {
     /// <summary>
     /// Gets the bars.
     /// </summary>
     public IList<BarPoint> Data { get; }
+
+    /// <inheritdoc />
+    IReadOnlyList<BarPoint> IBarSeries.Data => (IReadOnlyList<BarPoint>)Data;
     /// <summary>
     /// Gets or sets the width of every bar in X units, or <c>null</c> to use per-point or automatic widths.
     /// </summary>
@@ -109,14 +112,18 @@ public class BarSeries : SeriesBase, ISeriesRangeProvider
     /// </summary>
     public FRange GetXRange()
     {
-        if (IsEmpty)
+        lock (SyncRoot)
         {
-            return new FRange(0, 0);
+            if (IsEmpty)
+            {
+                return new FRange(0, 0);
+            }
+
+            var (minX, maxX) = DataHelper.GetMinMax(Data, p => p.X);
+            var w0 = GetWidthFor(0) * 0.5;
+            var wN = GetWidthFor(Data.Count - 1) * 0.5;
+            return new FRange(minX - w0, maxX + wN);
         }
-        var (minX, maxX) = DataHelper.GetMinMax(Data, p => p.X);
-        var w0 = GetWidthFor(0) * 0.5;
-        var wN = GetWidthFor(Data.Count - 1) * 0.5;
-        return new FRange(minX - w0, maxX + wN);
     }
 
     /// <summary>
@@ -124,27 +131,35 @@ public class BarSeries : SeriesBase, ISeriesRangeProvider
     /// </summary>
     public FRange GetYRange()
     {
-        if (IsEmpty)
+        lock (SyncRoot)
         {
-            return new FRange(0, 0);
+            if (IsEmpty)
+            {
+                return new FRange(0, 0);
+            }
+
+            var (minY, maxY) = DataHelper.GetMinMax(
+                Data,
+                p => System.Math.Min(p.Y, Baseline),
+                p => System.Math.Max(p.Y, Baseline));
+            return new FRange(minY, maxY);
         }
-        var (minY, maxY) = DataHelper.GetMinMax(
-            Data,
-            p => System.Math.Min(p.Y, Baseline),
-            p => System.Math.Max(p.Y, Baseline));
-        return new FRange(minY, maxY);
     }
 
     bool ISeriesRangeProvider.TryGetRanges(out FRange xRange, out FRange yRange)
     {
-        if (IsEmpty)
+        lock (SyncRoot)
         {
-            xRange = default;
-            yRange = default;
-            return false;
+            if (IsEmpty)
+            {
+                xRange = default;
+                yRange = default;
+                return false;
+            }
+
+            xRange = GetXRange();
+            yRange = GetYRange();
+            return true;
         }
-        xRange = GetXRange();
-        yRange = GetYRange();
-        return true;
     }
 }

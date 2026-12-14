@@ -16,15 +16,15 @@ public sealed class InteractionService : IInteractionService
         IAxis<double> xAxis,
         IAxis<double> yAxis,
         IAxis<double>? yAxisSecondary,
-        double factorX,
-        double factorY,
+        double scaleX,
+        double scaleY,
         double centerDataX,
         double centerDataY)
     {
-        ValidateZoomParameters(factorX, factorY, centerDataX, centerDataY);
+        ValidateZoomParameters(scaleX, scaleY, centerDataX, centerDataY);
 
-        var newX = ZoomAxis(xAxis, factorX, centerDataX);
-        var newY = ZoomAxis(yAxis, factorY, centerDataY);
+        var newX = ZoomAxis(xAxis, scaleX, centerDataX);
+        var newY = ZoomAxis(yAxis, scaleY, centerDataY);
 
         ValidateResultingRanges(newX, newY);
         ApplyRanges(xAxis, yAxis, yAxisSecondary, newX, newY);
@@ -40,19 +40,37 @@ public sealed class InteractionService : IInteractionService
     {
         ValidatePanParameters(deltaDataX, deltaDataY);
 
-        var xRange = xAxis.VisibleRange;
-        var yRange = yAxis.VisibleRange;
-
-        var newX = new FRange(xRange.Min + deltaDataX, xRange.Max + deltaDataX);
-        var newY = new FRange(yRange.Min + deltaDataY, yRange.Max + deltaDataY);
+        var newX = PanAxis(xAxis, deltaDataX);
+        var newY = PanAxis(yAxis, deltaDataY);
 
         ValidateResultingRanges(newX, newY);
         ApplyRanges(xAxis, yAxis, yAxisSecondary, newX, newY);
     }
 
-    private static FRange ZoomAxis(IAxis<double> axis, double factor, double centerData)
+    private static FRange PanAxis(IAxis<double> axis, double deltaData)
     {
         var range = axis.VisibleRange;
+        if (!AxisCoordinates.IsLinear(axis))
+        {
+            var span = range.Size;
+            var normDelta = ValidationHelper.IsFinite(span) && span > 0 ? deltaData / span : 0.0;
+            var shifted = AxisCoordinates.SubRange(axis, range, normDelta, 1.0 + normDelta);
+            if (ValidationHelper.IsValidRange(shifted) &&
+                (axis is not LogarithmicAxis || shifted.Min >= LogarithmicAxis.MinPositiveValue))
+            {
+                return shifted;
+            }
+
+            return range;
+        }
+
+        return new FRange(range.Min + deltaData, range.Max + deltaData);
+    }
+
+    private static FRange ZoomAxis(IAxis<double> axis, double scale, double centerData)
+    {
+        var range = axis.VisibleRange;
+        var spanFactor = 1.0 / scale;
         if (!AxisCoordinates.IsLinear(axis))
         {
             var p = AxisCoordinates.ToNormalized(axis, range, centerData);
@@ -61,12 +79,12 @@ public sealed class InteractionService : IInteractionService
                 p = 0.5;
             }
 
-            var sub = AxisCoordinates.SubRange(axis, range, p - (p * factor), p + ((1.0 - p) * factor));
+            var sub = AxisCoordinates.SubRange(axis, range, p - (p * spanFactor), p + ((1.0 - p) * spanFactor));
             return EnsureNonDegenerate(sub, range);
         }
 
-        var newSize = range.Size * factor;
-        var newMin = centerData - ((centerData - range.Min) * factor);
+        var newSize = range.Size * spanFactor;
+        var newMin = centerData - ((centerData - range.Min) * spanFactor);
         var newMax = newMin + newSize;
         return EnsureNonDegenerate(new FRange(newMin, newMax), range);
     }

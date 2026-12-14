@@ -12,8 +12,12 @@ internal sealed class LegendLayer : IRenderLayer
         var model = ctx.Model;
         if (!model.Legend.IsVisible || model.Legend.Items.Count == 0)
         {
-            // Clear stale hit areas so hidden legends cannot be clicked
-            model.InteractionState?.LegendHits.Clear();
+            // Clear stale hit areas so hidden legends cannot be clicked (interactive frames only)
+            if (!ctx.IsExport)
+            {
+                model.InteractionState?.LegendHits.Clear();
+            }
+
             return;
         }
 
@@ -58,7 +62,7 @@ internal sealed class LegendLayer : IRenderLayer
         c.DrawRect(rect, bgPaint);
         c.DrawRect(rect, bdPaint);
 
-        var hits = model.InteractionState?.LegendHits;
+        var hits = ctx.IsExport ? null : model.InteractionState?.LegendHits;
         hits?.Clear();
 
         var y = by + padding + textSize;

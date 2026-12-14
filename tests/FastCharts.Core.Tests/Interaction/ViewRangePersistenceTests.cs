@@ -31,7 +31,7 @@ public class ViewRangePersistenceTests
         Render(model);
 
         // Act
-        model.ZoomAt(0.5, 0.5, 50, 50);
+        model.ZoomAt(2.0, 2.0, 50, 50);
         Render(model);
 
         // Assert

@@ -114,6 +114,21 @@ namespace FastCharts.Tests
             // Assert
             Assert.True(propertyChanged);
             Assert.Equal(newModel, viewModel.Model);
+            Assert.False(viewModel.IsInitialized);
+        }
+
+        [Fact]
+        public void ReplacingModelResetsIsInitializedAndRejectsNull()
+        {
+            using var first = new ChartModel();
+            using var second = new ChartModel();
+            var viewModel = new ChartViewModel(first);
+            viewModel.InitializeCommand.Execute(null);
+            Assert.True(viewModel.IsInitialized);
+
+            viewModel.Model = second;
+            Assert.False(viewModel.IsInitialized);
+            Assert.Throws<ArgumentNullException>(() => viewModel.Model = null!);
         }
     }
 }

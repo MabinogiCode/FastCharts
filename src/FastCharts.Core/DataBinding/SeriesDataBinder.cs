@@ -23,6 +23,7 @@ public sealed class SeriesDataBinder : IDisposable
     private readonly object _timerGate = new object();
 
     private Timer? _throttleTimer;
+    private bool _throttleArmed;
     private IEnumerable? _itemsSource;
     private INotifyCollectionChanged? _subscribedCollection;
     private string? _xPath;
@@ -64,6 +65,11 @@ public sealed class SeriesDataBinder : IDisposable
     /// Raised after each refresh with delta information.
     /// </summary>
     public event EventHandler<DataBindingUpdatedEventArgs>? DataBindingUpdated;
+
+    /// <summary>
+    /// Raised when an exception occurs during a data-binding refresh instead of failing silently.
+    /// </summary>
+    public event EventHandler<Exception>? BindingError;
 
     /// <summary>
     /// Source collection. When it implements <see cref="INotifyCollectionChanged"/>, updates are automatic.
@@ -261,6 +267,7 @@ public sealed class SeriesDataBinder : IDisposable
         catch (Exception ex)
         {
             System.Diagnostics.Debug.WriteLine($"FastCharts data binding refresh failed: {ex.Message}");
+            BindingError?.Invoke(this, ex);
         }
     }
 
@@ -268,11 +275,12 @@ public sealed class SeriesDataBinder : IDisposable
     {
         lock (_timerGate)
         {
-            if (_disposed)
+            if (_disposed || _throttleArmed)
             {
                 return;
             }
 
+            _throttleArmed = true;
             if (_throttleTimer == null)
             {
                 _throttleTimer = new Timer(OnThrottleTimerElapsed, null, _refreshThrottle, Timeout.InfiniteTimeSpan);
@@ -286,9 +294,13 @@ public sealed class SeriesDataBinder : IDisposable
 
     private void OnThrottleTimerElapsed(object? state)
     {
-        if (_disposed)
+        lock (_timerGate)
         {
-            return;
+            _throttleArmed = false;
+            if (_disposed)
+            {
+                return;
+            }
         }
 
         var ctx = RefreshContext;
@@ -306,6 +318,7 @@ public sealed class SeriesDataBinder : IDisposable
     {
         lock (_timerGate)
         {
+            _throttleArmed = false;
             _throttleTimer?.Dispose();
             _throttleTimer = null;
         }

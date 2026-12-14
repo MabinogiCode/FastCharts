@@ -1,4 +1,6 @@
 #pragma warning disable S3267
+using FastCharts.Core.Axes;
+using FastCharts.Core.Helpers;
 using FastCharts.Core.Series;
 using System;
 using System.Globalization;
@@ -118,8 +120,25 @@ public sealed class MultiSeriesTooltipBehavior : IBehavior
 
     private void Build(ChartModel model, InteractionState st, double x)
     {
-        var xr = model.XAxis.VisibleRange;
-        var tol = xr.Size * XSnapToleranceFraction;
+        var xAxis = model.XAxis;
+        var xr = xAxis.VisibleRange;
+        double minX;
+        double maxX;
+        if (AxisCoordinates.IsLinear(xAxis))
+        {
+            var tol = xr.Size * XSnapToleranceFraction;
+            minX = x - tol;
+            maxX = x + tol;
+        }
+        else
+        {
+            var t = AxisCoordinates.ToNormalized(xAxis, xr, x);
+            var lo = AxisCoordinates.FromNormalized(xAxis, xr, t - XSnapToleranceFraction);
+            var hi = AxisCoordinates.FromNormalized(xAxis, xr, t + XSnapToleranceFraction);
+            minX = Math.Min(lo, hi);
+            maxX = Math.Max(lo, hi);
+        }
+
         var ci = CultureInfo.InvariantCulture;
         st.TooltipSeries.Clear();
         if (st.TooltipSeries.Capacity < MaxSeries)
@@ -149,7 +168,7 @@ public sealed class MultiSeriesTooltipBehavior : IBehavior
             // Series may be fed from another thread: read them under their lock
             lock (s.SyncRoot)
             {
-                AddSeriesValues(st, s, x, tol, AddPoint);
+                AddSeriesValues(st, s, x, minX, maxX, AddPoint);
             }
         }
 
@@ -161,7 +180,10 @@ public sealed class MultiSeriesTooltipBehavior : IBehavior
 
         var anchorX = st.TooltipSeries[0].X;
         st.TooltipAnchorX = anchorX;
-        var header = string.Format(ci, HeaderFormat, anchorX.ToString(NumberFormatX, ci));
+        var formattedX = xAxis is DateTimeAxis or CategoryAxis
+            ? ((AxisBase)xAxis).FormatValue(anchorX) ?? anchorX.ToString(NumberFormatX, ci)
+            : anchorX.ToString(NumberFormatX, ci);
+        var header = string.Format(ci, HeaderFormat, formattedX);
         var sb = new System.Text.StringBuilder(header.Length + (st.TooltipSeries.Count * 24));
         sb.Append(header);
         for (var i = 0; i < st.TooltipSeries.Count; i++)
@@ -174,7 +196,7 @@ public sealed class MultiSeriesTooltipBehavior : IBehavior
         st.TooltipText = sb.ToString();
     }
 
-    private void AddSeriesValues(InteractionState st, SeriesBase s, double x, double tol, Action<SeriesBase, string?, double, double, int?> addPoint)
+    private void AddSeriesValues(InteractionState st, SeriesBase s, double x, double minX, double maxX, Action<SeriesBase, string?, double, double, int?> addPoint)
     {
         switch (s)
         {
@@ -182,16 +204,16 @@ public sealed class MultiSeriesTooltipBehavior : IBehavior
                 {
                     var start = 0;
                     var end = ls.Data.Count;
-                    if (ls.TryGetIndexRange(x - tol, x + tol, out var first, out var last))
+                    if (ls.TryGetIndexRange(minX, maxX, out var first, out var last))
                     {
                         start = first;
                         end = last;
                     }
-                    AddClosest(st, ls, ls.Data, start, end, x, tol, ls.Title, ls.PaletteIndex);
+                    AddClosest(st, ls, ls.Data, start, end, x, minX, maxX, ls.Title, ls.PaletteIndex);
                     break;
                 }
             case ScatterSeries sc:
-                { AddClosest(st, sc, sc.Data, 0, sc.Data.Count, x, tol, sc.Title, sc.PaletteIndex); break; }
+                { AddClosest(st, sc, sc.Data, 0, sc.Data.Count, x, minX, maxX, sc.Title, sc.PaletteIndex); break; }
             case BarSeries bar:
                 {
                     var halfW = bar.GetWidthFor(0) * 0.5;
@@ -229,7 +251,7 @@ public sealed class MultiSeriesTooltipBehavior : IBehavior
                     for (var i = 0; i < ohlc.Data.Count; i++)
                     {
                         var p = ohlc.Data[i];
-                        if (Math.Abs(p.X - x) <= tol)
+                        if (p.X >= minX && p.X <= maxX)
                         {
                             addPoint(ohlc, ohlc.Title ?? "OHLC", p.X, p.Close, ohlc.PaletteIndex);
                         }
@@ -241,7 +263,7 @@ public sealed class MultiSeriesTooltipBehavior : IBehavior
                     for (var i = 0; i < err.Data.Count; i++)
                     {
                         var p = err.Data[i];
-                        if (Math.Abs(p.X - x) <= tol)
+                        if (p.X >= minX && p.X <= maxX)
                         {
                             addPoint(err, err.Title ?? "Err", p.X, p.Y, err.PaletteIndex);
                         }
@@ -255,9 +277,9 @@ public sealed class MultiSeriesTooltipBehavior : IBehavior
 
     /// <summary>
     /// Adds up to the 3 points of data[start..end) closest to <paramref name="x"/> (within
-    /// <paramref name="tol"/>), nearest first — single pass, zero array allocations.
+    /// [<paramref name="minX"/>, <paramref name="maxX"/>]), nearest first — single pass, zero array allocations.
     /// </summary>
-    private void AddClosest(InteractionState st, SeriesBase seriesRef, System.Collections.Generic.IList<FastCharts.Core.Primitives.PointD> data, int start, int end, double x, double tol, string? title, int? paletteIndex)
+    private void AddClosest(InteractionState st, SeriesBase seriesRef, System.Collections.Generic.IList<FastCharts.Core.Primitives.PointD> data, int start, int end, double x, double minX, double maxX, string? title, int? paletteIndex)
     {
         var i0 = -1;
         var i1 = -1;
@@ -268,8 +290,14 @@ public sealed class MultiSeriesTooltipBehavior : IBehavior
 
         for (var i = start; i < end; i++)
         {
-            var d = Math.Abs(data[i].X - x);
-            if (d > tol || double.IsNaN(d))
+            var px = data[i].X;
+            if (px < minX || px > maxX || double.IsNaN(px))
+            {
+                continue;
+            }
+
+            var d = Math.Abs(px - x);
+            if (double.IsNaN(d))
             {
                 continue;
             }

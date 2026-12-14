@@ -251,7 +251,6 @@ namespace FastCharts.Wpf.Controls
             surfaceElement.MouseUp += OnSkiaMouseUp;
             surfaceElement.MouseLeave += OnSkiaMouseLeave;
             surfaceElement.MouseWheel += OnSkiaMouseWheel;
-            surfaceElement.KeyDown += OnSkiaKeyDown;
             surfaceElement.LostMouseCapture += OnSkiaLostMouseCapture;
             surfaceElement.Focusable = true;
         }
@@ -286,7 +285,6 @@ namespace FastCharts.Wpf.Controls
             surfaceElement.MouseUp -= OnSkiaMouseUp;
             surfaceElement.MouseLeave -= OnSkiaMouseLeave;
             surfaceElement.MouseWheel -= OnSkiaMouseWheel;
-            surfaceElement.KeyDown -= OnSkiaKeyDown;
             surfaceElement.LostMouseCapture -= OnSkiaLostMouseCapture;
 
             surfaceElement = null;
@@ -352,6 +350,9 @@ namespace FastCharts.Wpf.Controls
 
         private void OnUnloaded(object sender, RoutedEventArgs e)
         {
+            redrawGeneration++;
+            redrawScheduled = false;
+            Interlocked.Exchange(ref crossThreadRedrawQueued, 0);
             DetachModel();
             renderer.ClearCaches();
             if (surfaceElement != null)
@@ -553,6 +554,7 @@ namespace FastCharts.Wpf.Controls
             {
                 if (Model == null)
                 {
+                    canvas.Clear(SKColors.Transparent);
                     return;
                 }
 
@@ -763,9 +765,8 @@ namespace FastCharts.Wpf.Controls
             if (RouteToBehaviors(ev))
             {
                 RequestRedraw();
+                e.Handled = true;
             }
-
-            e.Handled = true;
         }
 
         private void OnSkiaKeyDown(object sender, KeyEventArgs e)
@@ -850,7 +851,7 @@ namespace FastCharts.Wpf.Controls
                 var gen = ++redrawGeneration;
                 surfaceElement.Dispatcher.BeginInvoke(new Action(() =>
                 {
-                    if (gen != redrawGeneration)
+                    if (!IsLoaded || gen != redrawGeneration)
                     {
                         return;
                     }
@@ -890,7 +891,7 @@ namespace FastCharts.Wpf.Controls
                 return;
             }
 
-            if (generation != redrawGeneration || surfaceElement == null)
+            if (!IsLoaded || generation != redrawGeneration || surfaceElement == null)
             {
                 return;
             }

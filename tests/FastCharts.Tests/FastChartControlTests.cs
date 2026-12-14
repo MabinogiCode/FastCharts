@@ -1,13 +1,18 @@
 using System;
 using System.Linq;
+using System.Reflection;
 using System.Threading;
+using System.Windows;
+using System.Windows.Input;
+using System.Windows.Threading;
 using FastCharts.Core;
 using FastCharts.Core.Axes;
+using FastCharts.Core.Interaction;
 using FastCharts.Core.Interaction.Behaviors;
 using FastCharts.Core.Primitives;
 using FastCharts.Core.Series;
 using FastCharts.Wpf.Controls;
-using FastCharts.Wpf.Extensions;
+using SkiaSharp;
 using Xunit;
 
 namespace FastCharts.Tests;
@@ -79,23 +84,109 @@ public class FastChartControlTests
     }
 
     [Fact]
-    public void ReplacingModelDetachesPreviousModelForGarbageCollection()
+    public void ReplacingModelOnLoadedControlDetachesPreviousModelForGarbageCollection()
     {
-        WeakReference<ChartModel>? weakRef = null;
-
         RunOnStaThread(() =>
         {
             var chart = new FastChart();
-            weakRef = AssignAndReplaceModel(chart);
-
-            for (var i = 0; i < 3; i++)
+            var window = new Window
             {
-                GC.Collect();
-                GC.WaitForPendingFinalizers();
-                GC.Collect();
-            }
+                Width = 300,
+                Height = 200,
+                ShowInTaskbar = false,
+                WindowStyle = WindowStyle.None,
+                AllowsTransparency = true,
+                Opacity = 0,
+                Content = chart
+            };
 
-            Assert.False(weakRef.TryGetTarget(out _));
+            try
+            {
+                window.Show();
+                DrainDispatcher();
+                Assert.True(chart.IsLoaded);
+
+                var weakRef = AssignAndReplaceModel(chart);
+                DrainDispatcher();
+
+                for (var i = 0; i < 3; i++)
+                {
+                    GC.Collect();
+                    GC.WaitForPendingFinalizers();
+                    GC.Collect();
+                }
+
+                Assert.False(weakRef.TryGetTarget(out _));
+            }
+            finally
+            {
+                window.Close();
+                DrainDispatcher();
+            }
+        });
+    }
+
+    [Fact]
+    public void PaintChartClearsCanvasWhenModelIsNull()
+    {
+        RunOnStaThread(() =>
+        {
+            var chart = new FastChart { Model = null };
+            var paintMethod = typeof(FastChart).GetMethod("PaintChart", BindingFlags.Instance | BindingFlags.NonPublic);
+            Assert.NotNull(paintMethod);
+
+            using var surface = SKSurface.Create(new SKImageInfo(100, 100));
+            surface.Canvas.Clear(SKColors.Red);
+            paintMethod!.Invoke(chart, new object[] { surface, 100, 100 });
+
+            using var snapshot = surface.Snapshot();
+            using var bmp = SKBitmap.FromImage(snapshot);
+            Assert.Equal(0, bmp.GetPixel(50, 50).Alpha);
+        });
+    }
+
+    [Fact]
+    public void MouseWheelDoesNotMarkHandledWhenNoBehaviorConsumesIt()
+    {
+        RunOnStaThread(() =>
+        {
+            using var model = new ChartModel();
+            var chart = new FastChart
+            {
+                UseDefaultBehaviors = false,
+                Model = model
+            };
+            var window = new Window
+            {
+                Width = 300,
+                Height = 200,
+                ShowInTaskbar = false,
+                WindowStyle = WindowStyle.None,
+                AllowsTransparency = true,
+                Opacity = 0,
+                Content = chart
+            };
+
+            try
+            {
+                window.Show();
+                DrainDispatcher();
+
+                var wheelMethod = typeof(FastChart).GetMethod("OnSkiaMouseWheel", BindingFlags.Instance | BindingFlags.NonPublic);
+                Assert.NotNull(wheelMethod);
+                var args = new MouseWheelEventArgs(Mouse.PrimaryDevice, Environment.TickCount, 120)
+                {
+                    RoutedEvent = UIElement.MouseWheelEvent
+                };
+                wheelMethod!.Invoke(chart, new object[] { chart, args });
+
+                Assert.False(args.Handled);
+            }
+            finally
+            {
+                window.Close();
+                DrainDispatcher();
+            }
         });
     }
 
@@ -122,6 +213,20 @@ public class FastChartControlTests
         var weakRef = new WeakReference<ChartModel>(first);
         chart.Model = new ChartModel();
         return weakRef;
+    }
+
+    private static void DrainDispatcher()
+    {
+        var frame = new DispatcherFrame();
+        Dispatcher.CurrentDispatcher.BeginInvoke(
+            DispatcherPriority.Background,
+            new DispatcherOperationCallback(_ =>
+            {
+                frame.Continue = false;
+                return null;
+            }),
+            null);
+        Dispatcher.PushFrame(frame);
     }
 
     private static void RunOnStaThread(Action action)

@@ -8,15 +8,16 @@ namespace FastCharts.Core.Services;
 public interface IInteractionService
 {
     /// <summary>
-    /// Performs zoom operation at specified center point with given factors (&lt; 1 zooms in, &gt; 1 zooms out).
+    /// Performs zoom operation at specified center point with given scales (&gt; 1 zooms in, &lt; 1 zooms out),
+    /// matching <see cref="Abstractions.IViewport.Zoom"/>.
     /// Honors both linear and non-linear (logarithmic) axes.
     /// </summary>
     void ZoomAt(
         IAxis<double> xAxis,
         IAxis<double> yAxis,
         IAxis<double>? yAxisSecondary,
-        double factorX,
-        double factorY,
+        double scaleX,
+        double scaleY,
         double centerDataX,
         double centerDataY);
 
