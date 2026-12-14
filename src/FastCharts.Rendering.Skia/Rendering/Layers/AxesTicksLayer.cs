@@ -231,7 +231,7 @@ internal sealed class AxesTicksLayer : IRenderLayer
         {
             var title = y2Base.Title!;
             var w = font.MeasureText(title, paint);
-            var rightEdge = pr.Right + (float)Core.Helpers.PlotLayout.SecondaryAxisMinRightMargin + font.Size;
+            var rightEdge = pr.Right + (float)Core.Helpers.PlotLayout.SecondaryAxisLabelWidth(model, ctx.PixelWidth) + font.Size;
             canvas.Save();
             canvas.Translate(rightEdge, pr.Top + ((pr.Height - w) * 0.5f));
             canvas.RotateDegrees(90f);
