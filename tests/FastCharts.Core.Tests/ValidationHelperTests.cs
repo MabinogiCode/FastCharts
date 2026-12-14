@@ -1,6 +1,5 @@
 using System;
 using System.Linq;
-using FluentAssertions;
 using FastCharts.Core.Helpers;
 using FastCharts.Core.Primitives;
 using Xunit;
@@ -28,7 +27,7 @@ namespace FastCharts.Core.Tests
             var result = ValidationHelper.IsFinite(value);
 
             // Assert
-            result.Should().Be(expected);
+            Assert.Equal(expected, result);
         }
 
         [Theory]
@@ -46,17 +45,17 @@ namespace FastCharts.Core.Tests
             var result = ValidationHelper.IsValidRange(min, max);
 
             // Assert
-            result.Should().Be(expected);
+            Assert.Equal(expected, result);
         }
 
         [Fact]
         public void IsValidRangeWithFRangeValidatesCorrectly()
         {
             // Arrange & Act & Assert
-            ValidationHelper.IsValidRange(new FRange(0, 10)).Should().BeTrue();
-            ValidationHelper.IsValidRange(new FRange(-5, 5)).Should().BeTrue();
-            ValidationHelper.IsValidRange(new FRange(10, 10)).Should().BeFalse(); // Equal values
-            ValidationHelper.IsValidRange(new FRange(10, 5)).Should().BeFalse(); // Inverted
+            Assert.True(ValidationHelper.IsValidRange(new FRange(0, 10)));
+            Assert.True(ValidationHelper.IsValidRange(new FRange(-5, 5)));
+            Assert.False(ValidationHelper.IsValidRange(new FRange(10, 10))); // Equal values
+            Assert.False(ValidationHelper.IsValidRange(new FRange(10, 5))); // Inverted
         }
 
         [Theory]
@@ -74,7 +73,7 @@ namespace FastCharts.Core.Tests
             var result = ValidationHelper.AreValidCoordinates(x, y);
 
             // Assert
-            result.Should().Be(expected);
+            Assert.Equal(expected, result);
         }
 
         [Theory]
@@ -94,7 +93,7 @@ namespace FastCharts.Core.Tests
             var result = ValidationHelper.IsValidZoomFactor(factor);
 
             // Assert
-            result.Should().Be(expected);
+            Assert.Equal(expected, result);
         }
 
         [Fact]
@@ -108,17 +107,17 @@ namespace FastCharts.Core.Tests
             var isValidZoom = ValidationHelper.IsValidZoomFactor(1.5);
 
             // Assert basic functionality works
-            isFinite.Should().BeTrue();
-            isValidRange.Should().BeTrue();
-            areValidCoords.Should().BeTrue();
-            isValidZoom.Should().BeTrue();
+            Assert.True(isFinite);
+            Assert.True(isValidRange);
+            Assert.True(areValidCoords);
+            Assert.True(isValidZoom);
 
             // ? ALTERNATIVE: Test that type has static characteristics
             var type = typeof(ValidationHelper);
 
             // A static class should have no public constructors
             var publicConstructors = type.GetConstructors(System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Instance);
-            publicConstructors.Should().BeEmpty("because static classes have no public instance constructors");
+            Assert.Empty(publicConstructors);
 
             // All public methods should be static
             var publicMethods = type.GetMethods(System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Instance);
@@ -126,7 +125,7 @@ namespace FastCharts.Core.Tests
             var totalMethods = publicMethods.Length;
 
             // Static classes only have methods inherited from Object (GetType, ToString, etc.)
-            totalMethods.Should().Be(methodsFromObject, "because static classes should not have public instance methods except from Object");
+            Assert.Equal(methodsFromObject, totalMethods);
         }
 
         [Fact]
@@ -135,14 +134,14 @@ namespace FastCharts.Core.Tests
             // Arrange & Act & Assert
 
             // Very small differences
-            ValidationHelper.IsValidRange(0.0, double.Epsilon).Should().BeTrue();
+            Assert.True(ValidationHelper.IsValidRange(0.0, double.Epsilon));
 
             // Very large ranges
-            ValidationHelper.IsValidRange(double.MinValue / 2, double.MaxValue / 2).Should().BeTrue();
+            Assert.True(ValidationHelper.IsValidRange(double.MinValue / 2, double.MaxValue / 2));
 
             // Mixed finite/infinite values
-            ValidationHelper.IsValidRange(0.0, double.PositiveInfinity).Should().BeFalse();
-            ValidationHelper.IsValidRange(double.NegativeInfinity, 0.0).Should().BeFalse();
+            Assert.False(ValidationHelper.IsValidRange(0.0, double.PositiveInfinity));
+            Assert.False(ValidationHelper.IsValidRange(double.NegativeInfinity, 0.0));
         }
 
         [Fact]
@@ -151,13 +150,13 @@ namespace FastCharts.Core.Tests
             // Arrange & Act & Assert
 
             // Very small values
-            ValidationHelper.AreValidCoordinates(double.Epsilon, -double.Epsilon).Should().BeTrue();
+            Assert.True(ValidationHelper.AreValidCoordinates(double.Epsilon, -double.Epsilon));
 
             // Very large values
-            ValidationHelper.AreValidCoordinates(double.MaxValue / 2, double.MinValue / 2).Should().BeTrue();
+            Assert.True(ValidationHelper.AreValidCoordinates(double.MaxValue / 2, double.MinValue / 2));
 
             // Edge precision values
-            ValidationHelper.AreValidCoordinates(1e-300, 1e300).Should().BeTrue();
+            Assert.True(ValidationHelper.AreValidCoordinates(1e-300, 1e300));
         }
     }
 }

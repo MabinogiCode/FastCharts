@@ -3,7 +3,6 @@ using System.Collections.ObjectModel;
 using System.Threading.Tasks;
 using FastCharts.Core.DataBinding;
 using FastCharts.Core.DataBinding.Series;
-using FluentAssertions;
 using Xunit;
 
 namespace FastCharts.Core.Tests.DataBinding
@@ -30,9 +29,9 @@ namespace FastCharts.Core.Tests.DataBinding
             };
 
             // Act & Assert
-            series.Data.Should().HaveCount(3);
-            series.IsEmpty.Should().BeFalse();
-            series.Data[1].Y.Should().Be(21.0);
+            Assert.Equal(3, series.Data.Count);
+            Assert.False(series.IsEmpty);
+            Assert.Equal(21.0, series.Data[1].Y);
         }
 
         [Fact]
@@ -56,8 +55,8 @@ namespace FastCharts.Core.Tests.DataBinding
             series.RefreshData();
 
             // Assert
-            series.Data.Should().HaveCount(2);
-            eventFired.Should().BeTrue();
+            Assert.Equal(2, series.Data.Count);
+            Assert.True(eventFired);
         }
 
         [Fact]
@@ -73,11 +72,11 @@ namespace FastCharts.Core.Tests.DataBinding
             var series = new ObservableScatterSeries(data, "Location.X", "Location.Y");
 
             // Act & Assert
-            series.Data.Should().HaveCount(2);
-            series.Data[0].X.Should().Be(1.0);
-            series.Data[0].Y.Should().Be(2.0);
-            series.Data[1].X.Should().Be(2.0);
-            series.Data[1].Y.Should().Be(3.0);
+            Assert.Equal(2, series.Data.Count);
+            Assert.Equal(1.0, series.Data[0].X);
+            Assert.Equal(2.0, series.Data[0].Y);
+            Assert.Equal(2.0, series.Data[1].X);
+            Assert.Equal(3.0, series.Data[1].Y);
         }
 
         [Fact]
@@ -94,8 +93,8 @@ namespace FastCharts.Core.Tests.DataBinding
             var series = new ObservableBarSeries(data, nameof(CategoryValue.Category), nameof(CategoryValue.Value));
 
             // Act & Assert
-            series.Data.Should().HaveCount(3);
-            series.Data[1].Y.Should().Be(15);
+            Assert.Equal(3, series.Data.Count);
+            Assert.Equal(15, series.Data[1].Y);
         }
 
         [Fact]
@@ -115,9 +114,9 @@ namespace FastCharts.Core.Tests.DataBinding
             var simpleValue = resolver.GetValue(data, "Value");
 
             // Assert
-            xValue.Should().Be(5.5);
-            yValue.Should().Be(10.2);
-            simpleValue.Should().Be(42);
+            Assert.Equal(5.5, xValue);
+            Assert.Equal(10.2, yValue);
+            Assert.Equal(42, simpleValue);
         }
 
         [Fact]
@@ -131,20 +130,20 @@ namespace FastCharts.Core.Tests.DataBinding
             var invalidValue = resolver.GetValue(data, "NonExistent.Property");
 
             // Assert
-            invalidValue.Should().BeNull();
+            Assert.Null(invalidValue);
         }
 
         [Fact]
         public void DataBindingConverterWithVariousTypesShouldConvertToDouble()
         {
             // Arrange & Act & Assert
-            DataBindingConverter.ToDouble(42).Should().Be(42.0);
-            DataBindingConverter.ToDouble(3.14f).Should().BeApproximately(3.14, 0.001);
-            DataBindingConverter.ToDouble("123.45").Should().Be(123.45);
-            DataBindingConverter.ToDouble(true).Should().Be(1.0);
-            DataBindingConverter.ToDouble(false).Should().Be(0.0);
-            DataBindingConverter.ToDouble(null).Should().Be(double.NaN);
-            DataBindingConverter.ToDouble("invalid").Should().Be(double.NaN);
+            Assert.Equal(42.0, DataBindingConverter.ToDouble(42));
+            Assert.InRange(DataBindingConverter.ToDouble(3.14f), (3.14) - (0.001), (3.14) + (0.001));
+            Assert.Equal(123.45, DataBindingConverter.ToDouble("123.45"));
+            Assert.Equal(1.0, DataBindingConverter.ToDouble(true));
+            Assert.Equal(0.0, DataBindingConverter.ToDouble(false));
+            Assert.Equal(double.NaN, DataBindingConverter.ToDouble(null));
+            Assert.Equal(double.NaN, DataBindingConverter.ToDouble("invalid"));
         }
 
         [Fact]
@@ -165,8 +164,8 @@ namespace FastCharts.Core.Tests.DataBinding
             series.RefreshData();
 
             // Assert
-            series.Data[0].Y.Should().Be(25.5);
-            series.Data[0].Y.Should().NotBe(originalTemperature);
+            Assert.Equal(25.5, series.Data[0].Y);
+            Assert.NotEqual(originalTemperature, series.Data[0].Y);
         }
 
         [Fact]
@@ -191,8 +190,8 @@ namespace FastCharts.Core.Tests.DataBinding
             series.RefreshData();
 
             // Assert
-            series.Data.Should().HaveCount(3);
-            updateCount.Should().BeGreaterThan(0);
+            Assert.Equal(3, series.Data.Count);
+            Assert.True(updateCount > 0);
         }
     }
 }

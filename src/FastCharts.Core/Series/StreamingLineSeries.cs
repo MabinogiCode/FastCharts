@@ -1,386 +1,427 @@
+using System;
+using System.Collections.Generic;
 using FastCharts.Core.Abstractions;
 using FastCharts.Core.Primitives;
 using FastCharts.Core.Resampling;
-using System;
-using System.Collections.Generic;
+using FastCharts.Core.Utilities;
 
-namespace FastCharts.Core.Series
+namespace FastCharts.Core.Series;
+
+/// <summary>
+/// High-performance streaming line series with O(1) circular-buffer FIFO trimming and rolling window support.
+/// Appending is thread-safe with respect to rendering (see <see cref="SeriesBase.SyncRoot"/>);
+/// events are raised after the lock is released, on the appending thread.
+/// </summary>
+public class StreamingLineSeries : LineSeries, IStreamingSeries
 {
+    private readonly PointRingBuffer _ring;
+    private int? _maxPointCount;
+    private TimeSpan? _rollingWindowDuration;
+    private DateTime _referenceTime = DateTime.UtcNow;
+    private bool _hasReferenceTime;
+
     /// <summary>
-    /// High-performance streaming line series with rolling window support
-    /// Optimized for real-time applications with thousands of points per second.
-    /// Data is stored in the base <see cref="LineSeries"/> list, so rendering,
-    /// resampling and range calculation all see the streamed points.
-    /// Appending is thread-safe with respect to rendering (see <see cref="SeriesBase.SyncRoot"/>);
-    /// events are raised after the lock is released, on the appending thread.
+    /// Creates a new streaming line series.
     /// </summary>
-    public class StreamingLineSeries : LineSeries, IStreamingSeries
+    /// <param name="maxPointCount">Maximum points to keep (null = unlimited; must be &gt;= 1 if specified).</param>
+    /// <param name="rollingWindow">Rolling window duration (null = no time-based trimming).</param>
+    public StreamingLineSeries(int? maxPointCount = null, TimeSpan? rollingWindow = null)
+        : this(new PointRingBuffer(ValidateMaxPointCount(maxPointCount) ?? 1024), maxPointCount, rollingWindow)
     {
-        private int? _maxPointCount;
-        private TimeSpan? _rollingWindowDuration;
-        private DateTime _referenceTime = DateTime.UtcNow;
+    }
 
-        /// <summary>
-        /// Creates a new streaming line series
-        /// </summary>
-        /// <param name="maxPointCount">Maximum points to keep (null = unlimited)</param>
-        /// <param name="rollingWindow">Rolling window duration (null = no time-based trimming)</param>
-        public StreamingLineSeries(int? maxPointCount = null, TimeSpan? rollingWindow = null)
+    /// <summary>
+    /// Creates a streaming series from existing data.
+    /// </summary>
+    public StreamingLineSeries(IEnumerable<PointD> initialData, int? maxPointCount = null, TimeSpan? rollingWindow = null)
+        : this(maxPointCount, rollingWindow)
+    {
+        if (initialData != null)
         {
-            _maxPointCount = maxPointCount;
-            _rollingWindowDuration = rollingWindow;
-
-            // Optimize for streaming performance
-            EnableAutoResampling = true;
-            AutoResampleThreshold = 1000; // Start resampling at 1K points
-            Resampler = new LttbResampler();
-        }
-
-        /// <summary>
-        /// Creates a streaming series from existing data
-        /// </summary>
-        /// <param name="initialData">Initial data points</param>
-        /// <param name="maxPointCount">Maximum points to keep</param>
-        /// <param name="rollingWindow">Rolling window duration</param>
-        public StreamingLineSeries(IEnumerable<PointD> initialData, int? maxPointCount = null, TimeSpan? rollingWindow = null)
-            : this(maxPointCount, rollingWindow)
-        {
-            DataCore.AddRange(initialData);
-
-            // Set reference time based on latest data point if available
-            if (DataCore.Count > 0)
+            var batch = initialData as IList<PointD> ?? new List<PointD>(initialData);
+            lock (SyncRoot)
             {
-                var maxX = double.NegativeInfinity;
-                for (var i = 0; i < DataCore.Count; i++)
+                _ring.AddRange(batch);
+                for (var i = 0; i < _ring.Count; i++)
                 {
-                    if (DataCore[i].X > maxX)
-                    {
-                        maxX = DataCore[i].X;
-                    }
+                    UpdateReferenceTimeLocked(_ring[i].X);
                 }
 
-                _referenceTime = FromOADateSafe(maxX) ?? _referenceTime;
+                TrimToWindowInternal();
+                InvalidateRenderCache();
             }
-
-            TrimToWindow(); // Apply window limits to initial data
-            InvalidateCache();
         }
+    }
 
-        /// <summary>
-        /// Gets or sets the maximum number of points to keep in the series
-        /// </summary>
-        public int? MaxPointCount
+    private StreamingLineSeries(PointRingBuffer ring, int? maxPointCount, TimeSpan? rollingWindow)
+        : base(ring, ring)
+    {
+        _ring = ring;
+        _maxPointCount = ValidateMaxPointCount(maxPointCount);
+        _rollingWindowDuration = rollingWindow;
+
+        EnableAutoResampling = true;
+        AutoResampleThreshold = 1000;
+        Resampler = new LttbResampler();
+    }
+
+    /// <summary>
+    /// Gets or sets the maximum number of points to keep in the series (null = unlimited; must be &gt;= 1 if specified).
+    /// </summary>
+    public int? MaxPointCount
+    {
+        get
         {
-            get => _maxPointCount;
-            set
+            lock (SyncRoot)
             {
-                _maxPointCount = value;
-                if (_maxPointCount.HasValue && _maxPointCount.Value > 0)
-                {
-                    TrimToWindow();
-                }
+                return _maxPointCount;
             }
         }
-
-        /// <summary>
-        /// Gets or sets the rolling window duration
-        /// </summary>
-        public TimeSpan? RollingWindowDuration
+        set
         {
-            get => _rollingWindowDuration;
-            set
+            var validated = ValidateMaxPointCount(value);
+            lock (SyncRoot)
+            {
+                _maxPointCount = validated;
+            }
+
+            if (validated.HasValue)
+            {
+                TrimToWindow();
+            }
+        }
+    }
+
+    /// <summary>
+    /// Gets or sets the rolling window duration.
+    /// </summary>
+    public TimeSpan? RollingWindowDuration
+    {
+        get
+        {
+            lock (SyncRoot)
+            {
+                return _rollingWindowDuration;
+            }
+        }
+        set
+        {
+            lock (SyncRoot)
             {
                 _rollingWindowDuration = value;
-                if (_rollingWindowDuration.HasValue)
-                {
-                    TrimToWindow();
-                }
+            }
+
+            if (value.HasValue)
+            {
+                TrimToWindow();
             }
         }
+    }
 
-        /// <summary>
-        /// Gets the current point count
-        /// </summary>
-        public int PointCount => DataCore.Count;
-
-        /// <summary>
-        /// Gets the age of the oldest point in the series
-        /// </summary>
-        public TimeSpan? OldestPointAge
+    /// <summary>
+    /// Gets the current point count.
+    /// </summary>
+    public int PointCount
+    {
+        get
         {
-            get
+            lock (SyncRoot)
             {
-                var minX = double.PositiveInfinity;
-                lock (SyncRoot)
-                {
-                    if (DataCore.Count == 0)
-                    {
-                        return null;
-                    }
+                return _ring.Count;
+            }
+        }
+    }
 
-                    for (var i = 0; i < DataCore.Count; i++)
+    /// <summary>
+    /// Gets the age of the oldest point in the series.
+    /// </summary>
+    public TimeSpan? OldestPointAge
+    {
+        get
+        {
+            var minX = double.PositiveInfinity;
+            lock (SyncRoot)
+            {
+                if (_ring.Count == 0)
+                {
+                    return null;
+                }
+
+                if (IsSortedByXLocked())
+                {
+                    minX = _ring[0].X;
+                }
+                else
+                {
+                    for (var i = 0; i < _ring.Count; i++)
                     {
-                        if (DataCore[i].X < minX)
+                        if (_ring[i].X < minX)
                         {
-                            minX = DataCore[i].X;
+                            minX = _ring[i].X;
                         }
                     }
                 }
-
-                var oldestTime = FromOADateSafe(minX);
-                return oldestTime.HasValue ? DateTime.UtcNow - oldestTime.Value : (TimeSpan?)null;
             }
+
+            var oldestTime = FromOADateSafe(minX);
+            return oldestTime.HasValue ? DateTime.UtcNow - oldestTime.Value : null;
         }
+    }
 
-        /// <summary>
-        /// Event raised when points are added to the series
-        /// </summary>
-        public event EventHandler<StreamingDataEventArgs>? PointsAdded;
+    /// <summary>
+    /// Event raised when points are added to the series.
+    /// </summary>
+    public event EventHandler<StreamingDataEventArgs>? PointsAdded;
 
-        /// <summary>
-        /// Event raised when points are removed from the series
-        /// </summary>
-        public event EventHandler<StreamingDataEventArgs>? PointsRemoved;
+    /// <summary>
+    /// Event raised when points are removed from the series.
+    /// </summary>
+    public event EventHandler<StreamingDataEventArgs>? PointsRemoved;
 
-        /// <summary>
-        /// Appends a new data point efficiently (no intermediate allocations)
-        /// </summary>
-        /// <param name="point">Point to append</param>
-        public void AppendPoint(PointD point)
+    /// <summary>
+    /// Appends a new data point in O(1) time without shifting elements.
+    /// </summary>
+    public void AppendPoint(PointD point)
+    {
+        int count;
+        int removed;
+        lock (SyncRoot)
         {
-            int count;
-            int removed;
-            lock (SyncRoot)
-            {
-                DataCore.Add(point);
-
-                var time = FromOADateSafe(point.X);
-                if (time.HasValue)
-                {
-                    _referenceTime = time.Value;
-                }
-
-                removed = CompleteAppendLocked(addedCount: 1, out count);
-            }
-
-            RaiseAppended(count, addedCount: 1, removed);
+            _ring.Add(point);
+            UpdateReferenceTimeLocked(point.X);
+            removed = CompleteAppendLocked(addedCount: 1, out count);
         }
 
-        /// <summary>
-        /// Appends multiple data points efficiently with batched window management
-        /// </summary>
-        /// <param name="points">Points to append</param>
-        public void AppendPoints(IEnumerable<PointD> points)
+        RaiseAppended(count, addedCount: 1, removed);
+    }
+
+    /// <summary>
+    /// Appends multiple data points efficiently with batched window management.
+    /// </summary>
+    public void AppendPoints(IEnumerable<PointD> points)
+    {
+        if (points == null)
         {
-            if (points == null)
-            {
-                return;
-            }
-
-            // Materialize lazy sequences before taking the lock
-            var batch = points as IList<PointD> ?? new List<PointD>(points);
-            if (batch.Count == 0)
-            {
-                return;
-            }
-
-            var maxX = double.NegativeInfinity;
-            for (var i = 0; i < batch.Count; i++)
-            {
-                if (batch[i].X > maxX)
-                {
-                    maxX = batch[i].X;
-                }
-            }
-
-            int count;
-            int removed;
-            lock (SyncRoot)
-            {
-                DataCore.AddRange(batch);
-
-                var latestTime = FromOADateSafe(maxX);
-                if (latestTime.HasValue)
-                {
-                    _referenceTime = latestTime.Value;
-                }
-
-                removed = CompleteAppendLocked(batch.Count, out count);
-            }
-
-            RaiseAppended(count, batch.Count, removed);
+            return;
         }
 
-        /// <summary>
-        /// Post-append bookkeeping under <see cref="SeriesBase.SyncRoot"/>: ordering tracking,
-        /// window trimming and render cache invalidation. Returns the number of trimmed points.
-        /// </summary>
-        private int CompleteAppendLocked(int addedCount, out int count)
+        var batch = points as IList<PointD> ?? new List<PointD>(points);
+        if (batch.Count == 0)
         {
-            TrackAppendedPoints(DataCore.Count - addedCount);
-            var removedCount = TrimToWindowInternal();
-            InvalidateRenderCache();
-            count = DataCore.Count;
-            return removedCount;
+            return;
         }
 
-        /// <summary>
-        /// Raises change notifications once the lock is released (handlers may marshal to the UI).
-        /// </summary>
-        private void RaiseAppended(int count, int addedCount, int removedCount)
+        var maxX = double.NegativeInfinity;
+        for (var i = 0; i < batch.Count; i++)
+        {
+            if (batch[i].X > maxX)
+            {
+                maxX = batch[i].X;
+            }
+        }
+
+        int count;
+        int removed;
+        lock (SyncRoot)
+        {
+            _ring.AddRange(batch);
+            UpdateReferenceTimeLocked(maxX);
+            removed = CompleteAppendLocked(batch.Count, out count);
+        }
+
+        RaiseAppended(count, batch.Count, removed);
+    }
+
+    /// <summary>
+    /// Trims old data points based on current window settings.
+    /// </summary>
+    public void TrimToWindow()
+    {
+        int removedCount;
+        int count;
+        lock (SyncRoot)
+        {
+            removedCount = TrimToWindowInternal();
+            if (removedCount > 0)
+            {
+                InvalidateRenderCache();
+            }
+
+            count = _ring.Count;
+        }
+
+        if (removedCount > 0)
         {
             NotifyChanged();
-            PointsAdded?.Invoke(this, new StreamingDataEventArgs(count, addedCount, 0));
+            PointsRemoved?.Invoke(this, new StreamingDataEventArgs(count, 0, removedCount));
+        }
+    }
 
-            if (removedCount > 0)
+    /// <summary>
+    /// Appends a real-time data point with current timestamp.
+    /// </summary>
+    public void AppendRealTimePoint(double yValue, DateTime? timestamp = null)
+    {
+        var time = timestamp ?? DateTime.UtcNow;
+        AppendPoint(new PointD(time.ToOADate(), yValue));
+    }
+
+    /// <summary>
+    /// Appends multiple real-time points with timestamps.
+    /// </summary>
+    public void AppendRealTimePoints(IEnumerable<(DateTime timestamp, double value)> values)
+    {
+        if (values == null)
+        {
+            return;
+        }
+
+        var batch = new List<PointD>();
+        var latest = DateTime.MinValue;
+
+        foreach (var (timestamp, value) in values)
+        {
+            batch.Add(new PointD(timestamp.ToOADate(), value));
+            if (timestamp > latest)
             {
-                PointsRemoved?.Invoke(this, new StreamingDataEventArgs(count, 0, removedCount));
+                latest = timestamp;
             }
         }
 
-        /// <summary>
-        /// Trims old data points based on current window settings
-        /// </summary>
-        public void TrimToWindow()
+        if (batch.Count == 0)
         {
-            int removedCount;
-            int count;
-            lock (SyncRoot)
-            {
-                removedCount = TrimToWindowInternal();
-                if (removedCount > 0)
-                {
-                    InvalidateRenderCache();
-                }
-
-                count = DataCore.Count;
-            }
-
-            if (removedCount > 0)
-            {
-                NotifyChanged();
-                PointsRemoved?.Invoke(this, new StreamingDataEventArgs(count, 0, removedCount));
-            }
+            return;
         }
 
-        /// <summary>
-        /// Internal method for trimming data with return count. Call under <see cref="SeriesBase.SyncRoot"/>;
-        /// removals keep the X ordering intact.
-        /// </summary>
-        private int TrimToWindowInternal()
+        int count;
+        int removed;
+        lock (SyncRoot)
         {
-            var initialCount = DataCore.Count;
-
-            // Apply count-based limit
-            if (_maxPointCount.HasValue && DataCore.Count > _maxPointCount.Value)
+            _ring.AddRange(batch);
+            if (!_hasReferenceTime || latest > _referenceTime)
             {
-                var pointsToRemove = DataCore.Count - _maxPointCount.Value;
-                DataCore.RemoveRange(0, pointsToRemove);
-            }
-
-            // Apply time-based limit
-            if (_rollingWindowDuration.HasValue && DataCore.Count > 0)
-            {
-                var cutoffTime = (_referenceTime - _rollingWindowDuration.Value).ToOADate();
-                DataCore.RemoveAll(p => p.X < cutoffTime);
-            }
-
-            return initialCount - DataCore.Count;
-        }
-
-        /// <summary>
-        /// Appends a real-time data point with current timestamp
-        /// Convenience method for real-time scenarios
-        /// </summary>
-        /// <param name="yValue">Y value to append</param>
-        /// <param name="timestamp">Optional timestamp (defaults to current time)</param>
-        public void AppendRealTimePoint(double yValue, DateTime? timestamp = null)
-        {
-            var time = timestamp ?? DateTime.UtcNow;
-            var point = new PointD(time.ToOADate(), yValue);
-            AppendPoint(point);
-        }
-
-        /// <summary>
-        /// Appends multiple real-time points with timestamps
-        /// </summary>
-        /// <param name="values">Y values with timestamps</param>
-        public void AppendRealTimePoints(IEnumerable<(DateTime timestamp, double value)> values)
-        {
-            if (values == null)
-            {
-                return;
-            }
-
-            var batch = new List<PointD>();
-            DateTime latest = default;
-
-            foreach (var (timestamp, value) in values)
-            {
-                batch.Add(new PointD(timestamp.ToOADate(), value));
-                if (timestamp > latest)
-                {
-                    latest = timestamp;
-                }
-            }
-
-            if (batch.Count == 0)
-            {
-                return;
-            }
-
-            int count;
-            int removed;
-            lock (SyncRoot)
-            {
-                DataCore.AddRange(batch);
                 _referenceTime = latest;
-                removed = CompleteAppendLocked(batch.Count, out count);
+                _hasReferenceTime = true;
             }
 
-            RaiseAppended(count, batch.Count, removed);
+            removed = CompleteAppendLocked(batch.Count, out count);
         }
 
-        /// <summary>
-        /// Creates a streaming series optimized for real-time data
-        /// </summary>
-        /// <param name="maxPoints">Maximum points to keep (default: 10,000)</param>
-        /// <param name="rollingWindow">Rolling window duration (default: 1 hour)</param>
-        /// <param name="title">Series title</param>
-        /// <returns>Configured streaming series</returns>
-        public static StreamingLineSeries CreateRealTime(int maxPoints = 10_000, TimeSpan? rollingWindow = null, string? title = null)
-        {
-            var series = new StreamingLineSeries(maxPoints, rollingWindow ?? TimeSpan.FromHours(1))
-            {
-                Title = title ?? "Real-time Data",
-                StrokeThickness = 1.5,
-                EnableAutoResampling = true,
-                AutoResampleThreshold = 2000
-            };
+        RaiseAppended(count, batch.Count, removed);
+    }
 
-            return series;
+    /// <summary>
+    /// Creates a streaming series optimized for real-time data.
+    /// </summary>
+    public static StreamingLineSeries CreateRealTime(int maxPoints = 10_000, TimeSpan? rollingWindow = null, string? title = null)
+    {
+        var series = new StreamingLineSeries(maxPoints, rollingWindow ?? TimeSpan.FromHours(1))
+        {
+            Title = title ?? "Real-time Data",
+            StrokeThickness = 1.5,
+            EnableAutoResampling = true,
+            AutoResampleThreshold = 2000
+        };
+
+        return series;
+    }
+
+    private int CompleteAppendLocked(int addedCount, out int count)
+    {
+        TrackAppendedPoints(_ring.Count - addedCount);
+        var removedCount = TrimToWindowInternal();
+        InvalidateRenderCache();
+        count = _ring.Count;
+        return removedCount;
+    }
+
+    private void RaiseAppended(int count, int addedCount, int removedCount)
+    {
+        NotifyChanged();
+        PointsAdded?.Invoke(this, new StreamingDataEventArgs(count, addedCount, 0));
+
+        if (removedCount > 0)
+        {
+            PointsRemoved?.Invoke(this, new StreamingDataEventArgs(count, 0, removedCount));
+        }
+    }
+
+    private int TrimToWindowInternal()
+    {
+        var initialCount = _ring.Count;
+
+        // O(1) FIFO count-based trim
+        if (_maxPointCount.HasValue && _ring.Count > _maxPointCount.Value)
+        {
+            var pointsToRemove = _ring.Count - _maxPointCount.Value;
+            _ring.RemoveFirst(pointsToRemove);
         }
 
-        /// <summary>
-        /// Converts an OADate X value to DateTime, returning null when the value is out of the valid OADate range.
-        /// Streaming series may carry non-time X values; time-based trimming is then skipped gracefully.
-        /// </summary>
-        private static DateTime? FromOADateSafe(double value)
+        // O(log N) time-based trim when sorted, zero-allocation scan otherwise
+        if (_rollingWindowDuration.HasValue && _ring.Count > 0)
         {
-            // Valid OADate range is roughly [-657435.0, 2958466.0]
-            if (double.IsNaN(value) || double.IsInfinity(value) || value < -657435.0 || value > 2958465.999999)
+            var duration = _rollingWindowDuration.Value;
+            if (duration < TimeSpan.Zero)
             {
-                return null;
+                duration = TimeSpan.Zero;
             }
 
-            try
+            var cutoffDate = _referenceTime.Ticks > duration.Ticks
+                ? _referenceTime - duration
+                : DateTime.MinValue;
+            var cutoffTime = cutoffDate.Year < 100 ? -657434.0 : cutoffDate.ToOADate();
+
+            if (IsSortedByXLocked())
             {
-                return DateTime.FromOADate(value);
+                var firstValid = LowerBoundLocked(cutoffTime);
+                if (firstValid > 0)
+                {
+                    _ring.RemoveFirst(firstValid);
+                }
             }
-            catch (ArgumentException)
+            else
             {
-                return null;
+                _ring.RemoveWhereXLessThan(cutoffTime);
             }
+        }
+
+        return initialCount - _ring.Count;
+    }
+
+    private void UpdateReferenceTimeLocked(double x)
+    {
+        var time = FromOADateSafe(x);
+        if (time.HasValue && (!_hasReferenceTime || time.Value > _referenceTime))
+        {
+            _referenceTime = time.Value;
+            _hasReferenceTime = true;
+        }
+    }
+
+    private static int? ValidateMaxPointCount(int? value)
+    {
+        if (value.HasValue && value.Value < 1)
+        {
+            throw new ArgumentOutOfRangeException(nameof(value), value.Value, "MaxPointCount must be at least 1.");
+        }
+
+        return value;
+    }
+
+    private static DateTime? FromOADateSafe(double value)
+    {
+        if (double.IsNaN(value) || double.IsInfinity(value) || value < -657435.0 || value > 2958465.999999)
+        {
+            return null;
+        }
+
+        try
+        {
+            return DateTime.FromOADate(value);
+        }
+        catch (ArgumentException)
+        {
+            return null;
         }
     }
 }

@@ -43,7 +43,7 @@ namespace FastCharts.Wpf.Extensions
                 throw new ArgumentOutOfRangeException(nameof(height), "Height must be positive");
             }
 
-            var renderer = new SkiaChartRenderer();
+            using var renderer = new SkiaChartRenderer();
             using var stream = File.Create(filePath);
             renderer.ExportPng(model, stream, width, height, quality, transparentBackground);
         }
@@ -80,7 +80,7 @@ namespace FastCharts.Wpf.Extensions
                 throw new ArgumentOutOfRangeException(nameof(height), "Height must be positive");
             }
 
-            var renderer = new SkiaChartRenderer();
+            using var renderer = new SkiaChartRenderer();
             using var stream = File.Create(filePath);
             await renderer.ExportPngAsync(model, stream, width, height, quality, transparentBackground, cancellationToken);
         }
@@ -116,7 +116,7 @@ namespace FastCharts.Wpf.Extensions
                 throw new ArgumentOutOfRangeException(nameof(height), "Height must be positive");
             }
 
-            var renderer = new SkiaChartRenderer();
+            using var renderer = new SkiaChartRenderer();
             renderer.ExportPng(model, destination, width, height, quality, transparentBackground);
         }
     }

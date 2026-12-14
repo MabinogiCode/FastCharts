@@ -1,207 +1,217 @@
-﻿using FastCharts.Core.Abstractions;
-using FastCharts.Core.Primitives;
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Diagnostics;
+using FastCharts.Core.Abstractions;
+using FastCharts.Core.Helpers;
+using FastCharts.Core.Primitives;
 
-namespace FastCharts.Core.Resampling
+namespace FastCharts.Core.Resampling;
+
+/// <summary>
+/// LTTB (Largest Triangle Three Buckets) resampling algorithm implementation.
+/// Optimized for preserving visual characteristics while reducing point count,
+/// with NaN/Infinity resilience and numerically stable triangle area calculation.
+/// </summary>
+public sealed class LttbResampler : IResampler
 {
+    /// <inheritdoc />
+    public string AlgorithmName => "LTTB (Largest Triangle Three Buckets)";
+
+    /// <inheritdoc />
+    public bool PreservesShape => true;
+
+    /// <inheritdoc />
+    public (int MinPoints, int MaxPoints) OptimalRange => (100, 10_000_000);
+
     /// <summary>
-    /// LTTB (Largest Triangle Three Buckets) resampling algorithm implementation
-    /// Optimized for preserving visual characteristics while dramatically reducing point count
-    /// Automatically handles edge cases and small datasets gracefully
+    /// Time taken for the last resampling operation in milliseconds.
     /// </summary>
-    public sealed class LttbResampler : IResampler
+    public double LastOperationTime { get; private set; }
+
+    /// <summary>
+    /// Resamples data using the LTTB algorithm with edge case handling.
+    /// </summary>
+    /// <param name="data">Source data points (must be sorted by X).</param>
+    /// <param name="targetCount">Desired number of output points.</param>
+    /// <returns>Resampled points preserving visual characteristics.</returns>
+    public IReadOnlyList<PointD> Resample(IReadOnlyList<PointD> data, int targetCount)
     {
-        /// <inheritdoc />
-        public string AlgorithmName => "LTTB (Largest Triangle Three Buckets)";
-        /// <inheritdoc />
-        public bool PreservesShape => true;
-        /// <inheritdoc />
-        public (int MinPoints, int MaxPoints) OptimalRange => (100, 10_000_000);
+        var startTimestamp = Stopwatch.GetTimestamp();
 
-        /// <summary>
-        /// Resamples data using the LTTB algorithm with intelligent edge case handling
-        /// </summary>
-        /// <param name="data">Source data points (must be sorted by X)</param>
-        /// <param name="targetCount">Desired number of output points</param>
-        /// <returns>Resampled points preserving visual characteristics</returns>
-        public IReadOnlyList<PointD> Resample(IReadOnlyList<PointD> data, int targetCount)
+        try
         {
-            var sw = Stopwatch.StartNew();
-
-            try
-            {
-                // 🛡️ Edge case: No data
-                if (data == null || data.Count == 0 || targetCount <= 0)
-                {
-                    return Array.Empty<PointD>();
-                }
-
-                // 🛡️ Edge case: Already smaller than target - NO RESAMPLING NEEDED!
-                if (data.Count <= targetCount)
-                {
-                    return data; // Return original data - ZERO quality loss!
-                }
-
-                // 🛡️ Edge case: Tiny datasets (can't form triangles)
-                if (data.Count <= 3 || targetCount <= 2)
-                {
-                    return HandleTinyDataset(data, targetCount);
-                }
-
-                // ⚡ Main LTTB algorithm for larger datasets
-                return PerformLttbResampling(data, targetCount);
-            }
-            finally
-            {
-                sw.Stop();
-                LastOperationTime = sw.Elapsed.TotalMilliseconds;
-            }
-        }
-
-        /// <summary>
-        /// Time taken for the last resampling operation in milliseconds
-        /// </summary>
-        public double LastOperationTime { get; private set; }
-
-        /// <summary>
-        /// Gets resampling statistics from the last operation
-        /// </summary>
-        public ResamplingStats GetLastStats(int originalCount, int resampledCount)
-        {
-            var reductionRatio = originalCount > 0 ? (double)resampledCount / originalCount : 1.0;
-            return new ResamplingStats(originalCount, resampledCount, reductionRatio, LastOperationTime);
-        }
-
-        /// <summary>
-        /// Handles very small datasets that can't use full LTTB algorithm
-        /// </summary>
-        private static IReadOnlyList<PointD> HandleTinyDataset(IReadOnlyList<PointD> data, int targetCount)
-        {
-            if (targetCount <= 0)
+            if (data == null || data.Count == 0 || targetCount <= 0)
             {
                 return Array.Empty<PointD>();
             }
-            if (targetCount == 1)
-            {
-                return new[] { data[data.Count / 2] };
-            }
-            if (targetCount == 2)
-            {
-                return new[] { data[0], data[data.Count - 1] };
-            }
+
             if (data.Count <= targetCount)
             {
                 return data;
             }
-            var result = new List<PointD>(targetCount) { data[0] };
-            for (var i = 1; i < targetCount - 1; i++)
+
+            if (data.Count <= 3 || targetCount <= 2)
             {
-                var index = (int)Math.Round(i * (data.Count - 1.0) / (targetCount - 1.0));
-                if (index >= data.Count)
-                {
-                    index = data.Count - 1;
-                }
-                result.Add(data[index]);
+                return HandleTinyDataset(data, targetCount);
             }
-            result.Add(data[data.Count - 1]);
-            return result;
+
+            return PerformLttbResampling(data, targetCount);
+        }
+        finally
+        {
+            var elapsedTicks = Stopwatch.GetTimestamp() - startTimestamp;
+            LastOperationTime = (elapsedTicks * 1000.0) / Stopwatch.Frequency;
+        }
+    }
+
+    /// <summary>
+    /// Gets resampling statistics from the last operation.
+    /// </summary>
+    public ResamplingStats GetLastStats(int originalCount, int resampledCount)
+    {
+        var reductionRatio = originalCount > 0 ? (double)resampledCount / originalCount : 1.0;
+        return new ResamplingStats(originalCount, resampledCount, reductionRatio, LastOperationTime);
+    }
+
+    private static IReadOnlyList<PointD> HandleTinyDataset(IReadOnlyList<PointD> data, int targetCount)
+    {
+        if (targetCount <= 0)
+        {
+            return Array.Empty<PointD>();
         }
 
-        /// <summary>
-        /// Performs the main LTTB resampling algorithm
-        /// </summary>
-        private static IReadOnlyList<PointD> PerformLttbResampling(IReadOnlyList<PointD> data, int targetCount)
+        if (targetCount == 1)
         {
-            var result = new List<PointD>(targetCount) { data[0] }; // Always include the first point
+            return new[] { data[data.Count / 2] };
+        }
 
-            // Calculate bucket size (how many original points per output point)
-            var bucketSize = (double)(data.Count - 2) / (targetCount - 2);
+        if (targetCount == 2)
+        {
+            return new[] { data[0], data[data.Count - 1] };
+        }
 
-            // Process buckets (skip first and last)
-            for (var i = 1; i < targetCount - 1; i++)
+        if (data.Count <= targetCount)
+        {
+            return data;
+        }
+
+        var result = new List<PointD>(targetCount) { data[0] };
+        for (var i = 1; i < targetCount - 1; i++)
+        {
+            var index = (int)Math.Round(i * (data.Count - 1.0) / (targetCount - 1.0));
+            if (index >= data.Count)
             {
-                // Calculate bucket range
-                // Buckets are half-open [start, end); the last one may reach data.Count - 1
-                // (exclusive), so the second-to-last point remains a candidate.
-                var bucketStart = (int)Math.Floor(bucketSize * (i - 1)) + 1;
-                var bucketEnd = (int)Math.Floor(bucketSize * i) + 1;
-                if (bucketEnd > data.Count - 1)
+                index = data.Count - 1;
+            }
+
+            result.Add(data[index]);
+        }
+
+        result.Add(data[data.Count - 1]);
+        return result;
+    }
+
+    private static IReadOnlyList<PointD> PerformLttbResampling(IReadOnlyList<PointD> data, int targetCount)
+    {
+        var result = new List<PointD>(targetCount) { data[0] };
+        var bucketSize = (double)(data.Count - 2) / (targetCount - 2);
+        var lastValidPrev = IsFinitePoint(data[0]) ? data[0] : new PointD(0, 0);
+
+        for (var i = 1; i < targetCount - 1; i++)
+        {
+            var bucketStart = (int)Math.Floor(bucketSize * (i - 1)) + 1;
+            var bucketEnd = (int)Math.Floor(bucketSize * i) + 1;
+            if (bucketEnd > data.Count - 1)
+            {
+                bucketEnd = data.Count - 1;
+            }
+
+            var prevPoint = result[result.Count - 1];
+            if (IsFinitePoint(prevPoint))
+            {
+                lastValidPrev = prevPoint;
+            }
+            else
+            {
+                prevPoint = lastValidPrev;
+            }
+
+            var nextBucketStart = (int)Math.Floor(bucketSize * i) + 1;
+            var nextBucketEnd = (int)Math.Floor(bucketSize * (i + 1)) + 1;
+            if (nextBucketEnd > data.Count)
+            {
+                nextBucketEnd = data.Count;
+            }
+
+            // Compute shifted average of finite points in next bucket to avoid overflow
+            var avgX = 0.0;
+            var avgY = 0.0;
+            var count = 0;
+            for (var j = nextBucketStart; j < nextBucketEnd; j++)
+            {
+                var p = data[j];
+                if (!IsFinitePoint(p))
                 {
-                    bucketEnd = data.Count - 1;
+                    continue;
                 }
 
-                // Get the previous point (from result)
-                var prevPoint = result[result.Count - 1];
+                count++;
+                avgX += (p.X - avgX) / count;
+                avgY += (p.Y - avgY) / count;
+            }
 
-                // Calculate average of next bucket for triangle calculation
-                // The "next bucket" of the last iteration is the final point itself
-                var nextBucketStart = (int)Math.Floor(bucketSize * i) + 1;
-                var nextBucketEnd = (int)Math.Floor(bucketSize * (i + 1)) + 1;
-                if (nextBucketEnd > data.Count)
+            if (count == 0)
+            {
+                var lastPt = data[data.Count - 1];
+                if (IsFinitePoint(lastPt))
                 {
-                    nextBucketEnd = data.Count;
-                }
-
-                var avgX = 0.0;
-                var avgY = 0.0;
-                var count = 0;
-
-                for (var j = nextBucketStart; j < nextBucketEnd; j++)
-                {
-                    avgX += data[j].X;
-                    avgY += data[j].Y;
-                    count++;
-                }
-
-                if (count > 0)
-                {
-                    avgX /= count;
-                    avgY /= count;
+                    avgX = lastPt.X;
+                    avgY = lastPt.Y;
                 }
                 else
                 {
-                    avgX = data[data.Count - 1].X;
-                    avgY = data[data.Count - 1].Y;
+                    avgX = prevPoint.X;
+                    avgY = prevPoint.Y;
                 }
-
-                // Find point in current bucket that creates largest triangle
-                var maxArea = -1.0;
-                var selectedIndex = bucketStart;
-
-                for (var j = bucketStart; j < bucketEnd; j++)
-                {
-                    var area = CalculateTriangleArea(
-                        prevPoint.X, prevPoint.Y,
-                        data[j].X, data[j].Y,
-                        avgX, avgY);
-
-                    if (area > maxArea)
-                    {
-                        maxArea = area;
-                        selectedIndex = j;
-                    }
-                }
-
-                result.Add(data[selectedIndex]);
             }
 
-            // Always include the last point
-            result.Add(data[data.Count - 1]);
+            var maxArea = -1.0;
+            var selectedIndex = bucketStart;
+            var foundFinite = false;
 
-            return result;
+            for (var j = bucketStart; j < bucketEnd; j++)
+            {
+                var p = data[j];
+                if (!IsFinitePoint(p))
+                {
+                    continue;
+                }
+
+                var area = CalculateTriangleArea(prevPoint.X, prevPoint.Y, p.X, p.Y, avgX, avgY);
+                if (!foundFinite || area > maxArea)
+                {
+                    maxArea = area;
+                    selectedIndex = j;
+                    foundFinite = true;
+                }
+            }
+
+            result.Add(data[selectedIndex]);
         }
 
-        /// <summary>
-        /// Calculates the area of a triangle formed by three points
-        /// Uses the cross product formula for efficiency
-        /// </summary>
-        private static double CalculateTriangleArea(double x1, double y1, double x2, double y2, double x3, double y3)
-        {
-            // Triangle area = |x1(y2-y3) + x2(y3-y1) + x3(y1-y2)| / 2
-            // We can skip division by 2 since we only need relative areas
-            return Math.Abs(x1 * (y2 - y3) + x2 * (y3 - y1) + x3 * (y1 - y2));
-        }
+        result.Add(data[data.Count - 1]);
+        return result;
+    }
+
+    private static bool IsFinitePoint(PointD p)
+    {
+        return ValidationHelper.IsFinite(p.X) && ValidationHelper.IsFinite(p.Y);
+    }
+
+    private static double CalculateTriangleArea(double x1, double y1, double x2, double y2, double x3, double y3)
+    {
+        // Shifted cross-product avoids catastrophic cancellation on large-offset X (e.g. OADates / timestamps)
+        var area = Math.Abs(((x1 - x3) * (y2 - y1)) - ((x1 - x2) * (y3 - y1)));
+        return double.IsNaN(area) ? 0.0 : area;
     }
 }

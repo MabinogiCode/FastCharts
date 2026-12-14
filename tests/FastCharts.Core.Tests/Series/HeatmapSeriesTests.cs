@@ -1,7 +1,6 @@
 using System;
 using FastCharts.Core.Helpers;
 using FastCharts.Core.Series;
-using FluentAssertions;
 using Xunit;
 
 namespace FastCharts.Core.Tests.Series
@@ -19,10 +18,10 @@ namespace FastCharts.Core.Tests.Series
         {
             var series = Grid2By3();
 
-            series.GetValue(0, 1).Should().Be(2.0);
-            series.GetValue(2, 0).Should().Be(5.0);
-            series.Columns.Should().Be(2);
-            series.Rows.Should().Be(3);
+            Assert.Equal(2.0, series.GetValue(0, 1));
+            Assert.Equal(5.0, series.GetValue(2, 0));
+            Assert.Equal(2, series.Columns);
+            Assert.Equal(3, series.Rows);
         }
 
         [Fact]
@@ -33,7 +32,7 @@ namespace FastCharts.Core.Tests.Series
 
             values[0] = 99;
 
-            series.GetValue(0, 0).Should().Be(1.0);
+            Assert.Equal(1.0, series.GetValue(0, 0));
         }
 
         [Fact]
@@ -41,11 +40,11 @@ namespace FastCharts.Core.Tests.Series
         {
             var ok = Grid2By3().TryGetRanges(out var x, out var y);
 
-            ok.Should().BeTrue();
-            x.Min.Should().Be(0);
-            x.Max.Should().Be(2);
-            y.Min.Should().Be(10);
-            y.Max.Should().Be(13);
+            Assert.True(ok);
+            Assert.Equal(0, x.Min);
+            Assert.Equal(2, x.Max);
+            Assert.Equal(10, y.Min);
+            Assert.Equal(13, y.Max);
         }
 
         [Fact]
@@ -53,10 +52,10 @@ namespace FastCharts.Core.Tests.Series
         {
             var series = new HeatmapSeries(new[] { double.NaN, 4.0, double.PositiveInfinity, -2.0 }, 2, 2, 0, 1, 0, 1);
 
-            series.TryGetValueRange(out var range).Should().BeTrue();
+            Assert.True(series.TryGetValueRange(out var range));
 
-            range.Min.Should().Be(-2.0);
-            range.Max.Should().Be(4.0);
+            Assert.Equal(-2.0, range.Min);
+            Assert.Equal(4.0, range.Max);
         }
 
         [Fact]
@@ -64,7 +63,7 @@ namespace FastCharts.Core.Tests.Series
         {
             var series = new HeatmapSeries(new[] { double.NaN, double.NaN }, 2, 1, 0, 1, 0, 1);
 
-            series.TryGetValueRange(out _).Should().BeFalse();
+            Assert.False(series.TryGetValueRange(out _));
         }
 
         [Fact]
@@ -76,8 +75,8 @@ namespace FastCharts.Core.Tests.Series
 
             series.SetValues(new[] { 0.0, 0.0, 0.0, 0.0, 0.0, 9.0 });
 
-            series.GetValue(2, 1).Should().Be(9.0);
-            raised.Should().Be(1);
+            Assert.Equal(9.0, series.GetValue(2, 1));
+            Assert.Equal(1, raised);
         }
 
         [Fact]
@@ -85,7 +84,7 @@ namespace FastCharts.Core.Tests.Series
         {
             Action act = () => Grid2By3().SetValues(new[] { 1.0 });
 
-            act.Should().Throw<ArgumentException>();
+            Assert.Throws<ArgumentException>(act);
         }
 
         [Theory]
@@ -96,7 +95,7 @@ namespace FastCharts.Core.Tests.Series
         {
             Action act = () => new HeatmapSeries(new[] { 1.0 }, 1, 1, xMin, xMax, yMin, yMax);
 
-            act.Should().Throw<ArgumentException>();
+            Assert.Throws<ArgumentException>(act);
         }
 
         [Fact]
@@ -104,7 +103,7 @@ namespace FastCharts.Core.Tests.Series
         {
             Action act = () => new HeatmapSeries(new[] { 1.0, 2.0, 3.0 }, 2, 2, 0, 1, 0, 1);
 
-            act.Should().Throw<ArgumentException>();
+            Assert.Throws<ArgumentException>(act);
         }
 
         [Fact]
@@ -114,10 +113,10 @@ namespace FastCharts.Core.Tests.Series
 
             model.AddHeatmap(new[] { 1.0, 5.0, 3.0, 9.0 }, 2, 2, 0, 2, 0, 2, "Density");
 
-            model.ColorAxis.Range.Min.Should().Be(1.0);
-            model.ColorAxis.Range.Max.Should().Be(9.0);
-            model.XAxis.VisibleRange.Min.Should().BeLessThanOrEqualTo(0);
-            model.XAxis.VisibleRange.Max.Should().BeGreaterThanOrEqualTo(2);
+            Assert.Equal(1.0, model.ColorAxis.Range.Min);
+            Assert.Equal(9.0, model.ColorAxis.Range.Max);
+            Assert.True(model.XAxis.VisibleRange.Min <= 0);
+            Assert.True(model.XAxis.VisibleRange.Max >= 2);
         }
 
         [Fact]
@@ -125,16 +124,16 @@ namespace FastCharts.Core.Tests.Series
         {
             var model = new ChartModel();
             var before = PlotLayout.Compute(model, 800, 600);
-            PlotLayout.HasColorBar(model).Should().BeFalse();
+            Assert.False(PlotLayout.HasColorBar(model));
 
             var heatmap = model.AddHeatmap(new[] { 1.0 }, 1, 1, 0, 1, 0, 1);
             var with = PlotLayout.Compute(model, 800, 600);
 
-            PlotLayout.HasColorBar(model).Should().BeTrue();
-            with.Width.Should().BeApproximately(before.Width - PlotLayout.ColorBarReservedWidth, 1e-9);
+            Assert.True(PlotLayout.HasColorBar(model));
+            Assert.InRange(with.Width, (before.Width - PlotLayout.ColorBarReservedWidth) - (1e-9), (before.Width - PlotLayout.ColorBarReservedWidth) + (1e-9));
 
             heatmap.IsVisible = false;
-            PlotLayout.HasColorBar(model).Should().BeFalse();
+            Assert.False(PlotLayout.HasColorBar(model));
         }
     }
 }

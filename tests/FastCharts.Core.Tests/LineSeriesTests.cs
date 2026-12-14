@@ -3,7 +3,6 @@ using System;
 using FastCharts.Core.Primitives;
 using FastCharts.Core.Series;
 
-using FluentAssertions;
 
 using Xunit;
 
@@ -23,31 +22,31 @@ public class LineSeriesTests
 
         var s = new LineSeries(points) { StrokeThickness = 2 };
 
-        s.IsEmpty.Should().BeFalse();
-        s.Data.Should().HaveCount(3);
-        s.StrokeThickness.Should().Be(2);
+        Assert.False(s.IsEmpty);
+        Assert.Equal(3, s.Data.Count);
+        Assert.Equal(2, s.StrokeThickness);
 
         var xr = s.GetXRange();
         var yr = s.GetYRange();
 
-        xr.Min.Should().Be(0);
-        xr.Max.Should().Be(10);
-        yr.Min.Should().Be(-5);
-        yr.Max.Should().Be(20);
+        Assert.Equal(0, xr.Min);
+        Assert.Equal(10, xr.Max);
+        Assert.Equal(-5, yr.Min);
+        Assert.Equal(20, yr.Max);
     }
 
     [Fact]
     public void LineSeriesWithNoPointsShouldBeEmptyAndZeroRanges()
     {
         var s = new LineSeries(Array.Empty<PointD>());
-        s.IsEmpty.Should().BeTrue();
+        Assert.True(s.IsEmpty);
 
         var xr = s.GetXRange();
         var yr = s.GetYRange();
 
-        xr.Min.Should().Be(0);
-        xr.Max.Should().Be(0);
-        yr.Min.Should().Be(0);
-        yr.Max.Should().Be(0);
+        Assert.Equal(0, xr.Min);
+        Assert.Equal(0, xr.Max);
+        Assert.Equal(0, yr.Min);
+        Assert.Equal(0, yr.Max);
     }
 }

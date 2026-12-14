@@ -7,7 +7,6 @@ using FastCharts.Core.Primitives;
 using FastCharts.Core.Series;
 using FastCharts.Rendering.Skia;
 
-using FluentAssertions;
 
 using SkiaSharp;
 
@@ -66,7 +65,7 @@ public class ConcurrentStreamingTests
         // Assert
         try
         {
-            act.Should().NotThrow();
+            Assert.Null(Record.Exception(act));
         }
         finally
         {
@@ -74,6 +73,6 @@ public class ConcurrentStreamingTests
             await producer;
         }
 
-        streaming.PointCount.Should().BeLessThanOrEqualTo(3000);
+        Assert.True(streaming.PointCount <= 3000);
     }
 }

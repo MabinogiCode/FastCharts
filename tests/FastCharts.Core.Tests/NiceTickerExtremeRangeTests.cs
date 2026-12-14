@@ -1,6 +1,5 @@
 using FastCharts.Core.Axes.Ticks;
 using FastCharts.Core.Primitives;
-using FluentAssertions;
 using Xunit;
 
 namespace FastCharts.Core.Tests
@@ -16,8 +15,8 @@ namespace FastCharts.Core.Tests
             var ticks = ticker.GetTicks(range, 1.0);
             var minors = ticker.GetMinorTicks(range, new double[] { 1e16, 1e16 + 2 });
 
-            ticks.Count.Should().BeLessThanOrEqualTo(1001);
-            minors.Count.Should().BeLessThanOrEqualTo(8001);
+            Assert.True(ticks.Count <= 1001);
+            Assert.True(minors.Count <= 8001);
         }
     }
 }

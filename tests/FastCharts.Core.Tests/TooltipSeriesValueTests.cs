@@ -1,5 +1,4 @@
 using FastCharts.Core.Interaction;
-using FluentAssertions;
 using Xunit;
 
 namespace FastCharts.Core.Tests;
@@ -13,10 +12,10 @@ public class TooltipSeriesValueTests
         var value = new TooltipSeriesValue();
 
         // Assert
-        value.Title.Should().BeNull();
-        value.X.Should().Be(0);
-        value.Y.Should().Be(0);
-        value.PaletteIndex.Should().BeNull();
+        Assert.Null(value.Title);
+        Assert.Equal(0, value.X);
+        Assert.Equal(0, value.Y);
+        Assert.Null(value.PaletteIndex);
     }
 
     [Fact]
@@ -32,10 +31,10 @@ public class TooltipSeriesValueTests
         value.PaletteIndex = 2;
 
         // Assert
-        value.Title.Should().Be("Test Series");
-        value.X.Should().Be(123.45);
-        value.Y.Should().Be(678.90);
-        value.PaletteIndex.Should().Be(2);
+        Assert.Equal("Test Series", value.Title);
+        Assert.Equal(123.45, value.X);
+        Assert.Equal(678.90, value.Y);
+        Assert.Equal(2, value.PaletteIndex);
     }
 
     [Fact]
@@ -51,6 +50,6 @@ public class TooltipSeriesValueTests
         value.PaletteIndex = null;
 
         // Assert
-        value.PaletteIndex.Should().BeNull();
+        Assert.Null(value.PaletteIndex);
     }
 }

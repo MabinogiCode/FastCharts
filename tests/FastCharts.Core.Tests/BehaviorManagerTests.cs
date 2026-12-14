@@ -2,7 +2,6 @@ using System.Collections.Generic;
 using FastCharts.Core.Services;
 using FastCharts.Core.Interaction;
 using FastCharts.Core.Interaction.Behaviors;
-using FluentAssertions;
 using Xunit;
 
 namespace FastCharts.Core.Tests
@@ -29,14 +28,14 @@ namespace FastCharts.Core.Tests
             _behaviorManager.ConfigureDefaultBehaviors(behaviors);
 
             // Assert
-            behaviors.Should().HaveCount(7);
-            behaviors.Should().ContainSingle(b => b is CrosshairBehavior);
-            behaviors.Should().ContainSingle(b => b is MultiSeriesTooltipBehavior);
-            behaviors.Should().ContainSingle(b => b is ZoomRectBehavior);
-            behaviors.Should().ContainSingle(b => b is NearestPointBehavior);
-            behaviors.Should().ContainSingle(b => b is LegendToggleBehavior);
-            behaviors.Should().ContainSingle(b => b is ZoomWheelBehavior);
-            behaviors.Should().ContainSingle(b => b is PanBehavior);
+            Assert.Equal(7, behaviors.Count);
+            Assert.Single(behaviors, b => b is CrosshairBehavior);
+            Assert.Single(behaviors, b => b is MultiSeriesTooltipBehavior);
+            Assert.Single(behaviors, b => b is ZoomRectBehavior);
+            Assert.Single(behaviors, b => b is NearestPointBehavior);
+            Assert.Single(behaviors, b => b is LegendToggleBehavior);
+            Assert.Single(behaviors, b => b is ZoomWheelBehavior);
+            Assert.Single(behaviors, b => b is PanBehavior);
         }
 
         [Fact]
@@ -49,7 +48,7 @@ namespace FastCharts.Core.Tests
             _behaviorManager.ConfigureDefaultBehaviors(behaviors);
 
             // Assert
-            behaviors.Should().HaveCount(1); // Should remain unchanged
+            Assert.Single(behaviors); // Should remain unchanged
         }
 
         [Fact]
@@ -62,8 +61,8 @@ namespace FastCharts.Core.Tests
             _behaviorManager.EnsureBehaviorType<CrosshairBehavior>(behaviors);
 
             // Assert
-            behaviors.Should().HaveCount(1);
-            behaviors.Should().ContainSingle(b => b is CrosshairBehavior);
+            Assert.Single(behaviors);
+            Assert.Single(behaviors, b => b is CrosshairBehavior);
         }
 
         [Fact]
@@ -76,7 +75,7 @@ namespace FastCharts.Core.Tests
             _behaviorManager.EnsureBehaviorType<CrosshairBehavior>(behaviors);
 
             // Assert
-            behaviors.Should().HaveCount(1); // Should not duplicate
+            Assert.Single(behaviors); // Should not duplicate
         }
 
         [Fact]
@@ -94,9 +93,9 @@ namespace FastCharts.Core.Tests
             _behaviorManager.RemoveBehaviorType<CrosshairBehavior>(behaviors);
 
             // Assert
-            behaviors.Should().HaveCount(1);
-            behaviors.Should().NotContain(b => b is CrosshairBehavior);
-            behaviors.Should().ContainSingle(b => b is ZoomWheelBehavior);
+            Assert.Single(behaviors);
+            Assert.DoesNotContain(behaviors, b => b is CrosshairBehavior);
+            Assert.Single(behaviors, b => b is ZoomWheelBehavior);
         }
 
         [Fact]
@@ -109,8 +108,8 @@ namespace FastCharts.Core.Tests
             _behaviorManager.RemoveBehaviorType<CrosshairBehavior>(behaviors);
 
             // Assert
-            behaviors.Should().HaveCount(1);
-            behaviors.Should().ContainSingle(b => b is ZoomWheelBehavior);
+            Assert.Single(behaviors);
+            Assert.Single(behaviors, b => b is ZoomWheelBehavior);
         }
     }
 }

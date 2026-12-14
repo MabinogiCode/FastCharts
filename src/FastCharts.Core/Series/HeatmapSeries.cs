@@ -35,7 +35,7 @@ namespace FastCharts.Core.Series
                 throw new ArgumentException("The grid needs at least one row and one column.");
             }
 
-            if (values.Length != columns * rows)
+            if ((long)values.Length != (long)columns * rows)
             {
                 throw new ArgumentException("The number of values must equal columns x rows.", nameof(values));
             }

@@ -21,7 +21,7 @@ namespace FastCharts.Core.DataBinding.Series
         /// </summary>
         public ObservableLineSeries()
         {
-            _binder = new SeriesDataBinder(ReplacePoints, () => Data.Count);
+            _binder = new SeriesDataBinder(ReplacePoints, () => Data.Count, AddPoints);
             _binder.DataBindingUpdated += (_, args) => DataBindingUpdated?.Invoke(this, args);
         }
 
@@ -34,9 +34,7 @@ namespace FastCharts.Core.DataBinding.Series
         public ObservableLineSeries(IEnumerable<object> itemsSource, string xPath, string yPath)
             : this()
         {
-            _binder.XPath = xPath;
-            _binder.YPath = yPath;
-            _binder.ItemsSource = itemsSource;
+            _binder.Configure(itemsSource, xPath, yPath);
         }
 
         /// <inheritdoc />

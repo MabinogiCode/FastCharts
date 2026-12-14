@@ -4,7 +4,6 @@ using System.Linq;
 using FastCharts.Core;
 using FastCharts.Core.Series;
 
-using FluentAssertions;
 
 using Xunit;
 
@@ -20,9 +19,10 @@ public class HistogramBuilderTests
 
         var series = HistogramBuilder.Build(values, binCount: 5);
 
-        series.Data.Should().HaveCount(5);
-        series.Data.Sum(b => b.Y).Should().Be(10);
-        series.Width.Should().BeApproximately(9.0 / 5.0, 1e-12); // range/bins
+        Assert.Equal(5, series.Data.Count);
+        Assert.Equal(10, series.Data.Sum(b => b.Y));
+        Assert.NotNull(series.Width);
+        Assert.InRange(series.Width!.Value, (9.0 / 5.0) - (1e-12), (9.0 / 5.0) + (1e-12)); // range/bins
     }
 
     [Fact]
@@ -33,10 +33,10 @@ public class HistogramBuilderTests
         var series = HistogramBuilder.Build(values, binCount: 5);
 
         var binWidth = (10.0 - 0.0) / 5.0; // 2.0
-        series.Width.Should().Be(binWidth);
-        series.Data.Sum(b => b.Y).Should().Be(values.Length); // every sample counted once
+        Assert.Equal(binWidth, series.Width);
+        Assert.Equal(values.Length, series.Data.Sum(b => b.Y)); // every sample counted once
         // First bar centered on first bin.
-        series.Data[0].X.Should().Be(0 + (0.5 * binWidth));
+        Assert.Equal(0 + (0.5 * binWidth), series.Data[0].X);
     }
 
     [Fact]
@@ -46,9 +46,9 @@ public class HistogramBuilderTests
 
         var series = HistogramBuilder.Build(values, binCount: 2);
 
-        series.Data.Should().HaveCount(2);
-        series.Data[0].Y.Should().Be(1); // the 0
-        series.Data[1].Y.Should().Be(1); // the 10 clamps into last bin, not a 3rd bin
+        Assert.Equal(2, series.Data.Count);
+        Assert.Equal(1, series.Data[0].Y); // the 0
+        Assert.Equal(1, series.Data[1].Y); // the 10 clamps into last bin, not a 3rd bin
     }
 
     [Fact]
@@ -58,10 +58,10 @@ public class HistogramBuilderTests
 
         var series = HistogramBuilder.Build(values);
 
-        series.Data.Should().HaveCount(1);
-        series.Data[0].X.Should().Be(7.0);
-        series.Data[0].Y.Should().Be(25);
-        series.Width.Should().Be(1.0);
+        Assert.Single(series.Data);
+        Assert.Equal(7.0, series.Data[0].X);
+        Assert.Equal(25, series.Data[0].Y);
+        Assert.Equal(1.0, series.Width);
     }
 
     [Fact]
@@ -69,8 +69,8 @@ public class HistogramBuilderTests
     {
         var series = HistogramBuilder.Build(Array.Empty<double>());
 
-        series.IsEmpty.Should().BeTrue();
-        series.Data.Should().BeEmpty();
+        Assert.True(series.IsEmpty);
+        Assert.Empty(series.Data);
     }
 
     [Fact]
@@ -81,7 +81,7 @@ public class HistogramBuilderTests
         var series = HistogramBuilder.Build(values, binCount: 3);
 
         // Only 1,2,3,4 are finite => 4 samples counted.
-        series.Data.Sum(b => b.Y).Should().Be(4);
+        Assert.Equal(4, series.Data.Sum(b => b.Y));
     }
 
     [Fact]
@@ -92,7 +92,7 @@ public class HistogramBuilderTests
 
         var series = HistogramBuilder.Build(values);
 
-        series.Data.Should().HaveCount(8);
+        Assert.Equal(8, series.Data.Count);
     }
 
     [Fact]
@@ -100,7 +100,7 @@ public class HistogramBuilderTests
     {
         Action act = () => HistogramBuilder.Build(null!);
 
-        act.Should().Throw<ArgumentNullException>();
+        Assert.Throws<ArgumentNullException>(act);
     }
 
     [Fact]
@@ -111,9 +111,9 @@ public class HistogramBuilderTests
 
         var series = model.AddHistogram(values, binCount: 10, title: "Dist");
 
-        series.Should().NotBeNull();
-        series.Title.Should().Be("Dist");
-        model.Series.Should().Contain(series);
-        series.Data.Should().HaveCount(10);
+        Assert.NotNull(series);
+        Assert.Equal("Dist", series.Title);
+        Assert.Contains(series, model.Series);
+        Assert.Equal(10, series.Data.Count);
     }
 }

@@ -43,9 +43,7 @@ namespace FastCharts.Core.DataBinding.Series
         public ObservableBarSeries(IEnumerable<object> itemsSource, string xPath, string yPath)
             : this()
         {
-            _binder.XPath = xPath;
-            _binder.YPath = yPath;
-            _binder.ItemsSource = itemsSource;
+            _binder.Configure(itemsSource, xPath, yPath);
         }
 
         /// <inheritdoc />

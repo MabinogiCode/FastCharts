@@ -3,7 +3,6 @@ using System.Linq;
 using FastCharts.Core.Abstractions;
 using FastCharts.Core.Primitives;
 using FastCharts.Core.Series;
-using FluentAssertions;
 using Xunit;
 
 namespace FastCharts.Core.Tests.Series
@@ -24,9 +23,9 @@ namespace FastCharts.Core.Tests.Series
 
             var renderData = series.GetRenderData(800);
 
-            renderData.Should().HaveCount(2);
-            renderData[0].X.Should().Be(1);
-            renderData[1].Y.Should().Be(20);
+            Assert.Equal(2, renderData.Count);
+            Assert.Equal(1, renderData[0].X);
+            Assert.Equal(20, renderData[1].Y);
         }
 
         [Fact]
@@ -35,8 +34,8 @@ namespace FastCharts.Core.Tests.Series
             LineSeries series = new StreamingLineSeries();
             ((StreamingLineSeries)series).AppendPoints(new[] { new PointD(1, 1), new PointD(2, 2), new PointD(3, 3) });
 
-            series.Data.Should().HaveCount(3);
-            series.IsEmpty.Should().BeFalse();
+            Assert.Equal(3, series.Data.Count);
+            Assert.False(series.IsEmpty);
         }
 
         [Fact]
@@ -46,12 +45,12 @@ namespace FastCharts.Core.Tests.Series
             streaming.AppendPoints(new[] { new PointD(5, -3), new PointD(15, 7) });
 
             var provider = (ISeriesRangeProvider)streaming;
-            provider.TryGetRanges(out var xRange, out var yRange).Should().BeTrue();
+            Assert.True(provider.TryGetRanges(out var xRange, out var yRange));
 
-            xRange.Min.Should().Be(5);
-            xRange.Max.Should().Be(15);
-            yRange.Min.Should().Be(-3);
-            yRange.Max.Should().Be(7);
+            Assert.Equal(5, xRange.Min);
+            Assert.Equal(15, xRange.Max);
+            Assert.Equal(-3, yRange.Min);
+            Assert.Equal(7, yRange.Max);
         }
 
         [Fact]
@@ -60,8 +59,8 @@ namespace FastCharts.Core.Tests.Series
             var streaming = new StreamingLineSeries(maxPointCount: 5);
             streaming.AppendPoints(Enumerable.Range(0, 10).Select(i => new PointD(i, i)));
 
-            streaming.PointCount.Should().Be(5);
-            streaming.Data[0].X.Should().Be(5); // Oldest points trimmed FIFO
+            Assert.Equal(5, streaming.PointCount);
+            Assert.Equal(5, streaming.Data[0].X); // Oldest points trimmed FIFO
         }
 
         [Fact]
@@ -73,7 +72,7 @@ namespace FastCharts.Core.Tests.Series
 
             streaming.AppendPoints(Enumerable.Range(0, 8).Select(i => new PointD(i, i)));
 
-            removed.Should().Be(5);
+            Assert.Equal(5, removed);
         }
 
         [Fact]
@@ -84,8 +83,8 @@ namespace FastCharts.Core.Tests.Series
 
             var act = () => streaming.AppendPoint(new PointD(1e12, 42));
 
-            act.Should().NotThrow();
-            streaming.PointCount.Should().Be(1);
+            Assert.Null(Record.Exception(act));
+            Assert.Equal(1, streaming.PointCount);
         }
 
         [Fact]
@@ -98,10 +97,10 @@ namespace FastCharts.Core.Tests.Series
             LineSeries asBase = streaming;
             var renderData = asBase.GetRenderData(400);
 
-            renderData.Count.Should().BeLessThan(5000);
-            renderData.Count.Should().BeGreaterThan(2);
-            renderData[0].X.Should().Be(0); // LTTB keeps endpoints
-            renderData[renderData.Count - 1].X.Should().Be(4999);
+            Assert.True(renderData.Count < 5000);
+            Assert.True(renderData.Count > 2);
+            Assert.Equal(0, renderData[0].X); // LTTB keeps endpoints
+            Assert.Equal(4999, renderData[renderData.Count - 1].X);
         }
     }
 }

@@ -65,43 +65,21 @@ namespace FastCharts.Core.Tests.Services
         }
 
         [Fact]
-        public void LegendSyncServiceAddSeriesToLegendWithNullParametersExecutesWithoutException()
+        public void LegendSyncServiceUpdateSeriesVisibilityUpdatesSeriesAndLegendItem()
         {
             // Arrange
             var service = new LegendSyncService();
             var legend = new LegendModel();
-            var series = new LineSeries(new[] { new PointD(0, 0), new PointD(1, 1) });
+            var series = new LineSeries(new[] { new PointD(0, 0), new PointD(1, 1) }) { Title = "Line 1" };
+            service.SyncLegendWithSeries(legend, new SeriesBase[] { series });
 
-            // Act & Assert - should not throw
-            var exception1 = Record.Exception(() => service.AddSeriesToLegend(null, null));
-            var exception2 = Record.Exception(() => service.AddSeriesToLegend(legend, null));
-            var exception3 = Record.Exception(() => service.AddSeriesToLegend(null, series));
-            var exception4 = Record.Exception(() => service.AddSeriesToLegend(legend, series));
+            // Act
+            service.UpdateSeriesVisibility(legend, series, false);
 
-            Assert.Null(exception1);
-            Assert.Null(exception2);
-            Assert.Null(exception3);
-            Assert.Null(exception4);
-        }
-
-        [Fact]
-        public void LegendSyncServiceRemoveSeriesFromLegendWithNullParametersExecutesWithoutException()
-        {
-            // Arrange
-            var service = new LegendSyncService();
-            var legend = new LegendModel();
-            var series = new LineSeries(new[] { new PointD(0, 0), new PointD(1, 1) });
-
-            // Act & Assert - should not throw
-            var exception1 = Record.Exception(() => service.RemoveSeriesFromLegend(null, null));
-            var exception2 = Record.Exception(() => service.RemoveSeriesFromLegend(legend, null));
-            var exception3 = Record.Exception(() => service.RemoveSeriesFromLegend(null, series));
-            var exception4 = Record.Exception(() => service.RemoveSeriesFromLegend(legend, series));
-
-            Assert.Null(exception1);
-            Assert.Null(exception2);
-            Assert.Null(exception3);
-            Assert.Null(exception4);
+            // Assert
+            Assert.False(series.IsVisible);
+            Assert.Single(legend.Items);
+            Assert.False(legend.Items[0].IsVisible);
         }
     }
 }

@@ -46,6 +46,7 @@ namespace FastCharts.Benchmarks
         {
             _canvas.Dispose();
             _bitmap.Dispose();
+            _renderer.Dispose();
         }
 
         [Benchmark(Baseline = true)]

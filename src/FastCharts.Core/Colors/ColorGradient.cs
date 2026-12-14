@@ -31,7 +31,17 @@ namespace FastCharts.Core.Colors
 
             for (var i = 0; i < list.Count; i++)
             {
-                list[i] = new ColorStop(Math.Min(1.0, Math.Max(0.0, list[i].Position)), list[i].Color);
+                var pos = list[i].Position;
+                if (double.IsNaN(pos))
+                {
+                    pos = 0.0;
+                }
+                else
+                {
+                    pos = Math.Min(1.0, Math.Max(0.0, pos));
+                }
+
+                list[i] = new ColorStop(pos, list[i].Color);
             }
 
             list.Sort((a, b) => a.Position.CompareTo(b.Position));
@@ -42,6 +52,11 @@ namespace FastCharts.Core.Colors
         /// Gets the number of color stops.
         /// </summary>
         public int StopCount => _stops.Length;
+
+        /// <summary>
+        /// Gets the ordered color stops of the gradient.
+        /// </summary>
+        public IReadOnlyList<ColorStop> Stops => _stops;
 
         /// <summary>
         /// Returns the color at normalized position <paramref name="t"/>. Values outside [0, 1]

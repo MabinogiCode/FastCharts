@@ -6,7 +6,6 @@ using FastCharts.Core.Primitives;
 using FastCharts.Core.Series;
 using FastCharts.Rendering.Skia;
 
-using FluentAssertions;
 
 using SkiaSharp;
 
@@ -36,8 +35,8 @@ public class ViewRangePersistenceTests
         Render(model);
 
         // Assert
-        model.XAxis.VisibleRange.Min.Should().BeApproximately(25, 1e-9);
-        model.XAxis.VisibleRange.Max.Should().BeApproximately(75, 1e-9);
+        Assert.InRange(model.XAxis.VisibleRange.Min, (25) - (1e-9), (25) + (1e-9));
+        Assert.InRange(model.XAxis.VisibleRange.Max, (75) - (1e-9), (75) + (1e-9));
     }
 
     [Fact]
@@ -52,8 +51,8 @@ public class ViewRangePersistenceTests
         Render(model);
 
         // Assert
-        model.XAxis.VisibleRange.Min.Should().BeApproximately(10, 1e-9);
-        model.XAxis.VisibleRange.Max.Should().BeApproximately(110, 1e-9);
+        Assert.InRange(model.XAxis.VisibleRange.Min, (10) - (1e-9), (10) + (1e-9));
+        Assert.InRange(model.XAxis.VisibleRange.Max, (110) - (1e-9), (110) + (1e-9));
     }
 
     [Fact]
@@ -72,8 +71,8 @@ public class ViewRangePersistenceTests
         Render(model);
 
         // Assert
-        zoomed.Size.Should().BeLessThan(100);
-        model.XAxis.VisibleRange.Should().Be(zoomed);
+        Assert.True(zoomed.Size < 100);
+        Assert.Equal(zoomed, model.XAxis.VisibleRange);
     }
 
     [Fact]
@@ -90,8 +89,8 @@ public class ViewRangePersistenceTests
         Render(model);
 
         // Assert
-        zoomed.Size.Should().BeLessThan(100);
-        model.XAxis.VisibleRange.Should().Be(zoomed);
+        Assert.True(zoomed.Size < 100);
+        Assert.Equal(zoomed, model.XAxis.VisibleRange);
     }
 
     [Fact]
@@ -115,8 +114,8 @@ public class ViewRangePersistenceTests
         var secondary = model.YAxisSecondary.VisibleRange;
         var primaryT0 = (primary.Min - primaryBefore.Min) / primaryBefore.Size;
         var secondaryT0 = (secondary.Min - secondaryBefore.Min) / secondaryBefore.Size;
-        secondaryT0.Should().BeApproximately(primaryT0, 1e-9);
-        (secondary.Size / secondaryBefore.Size).Should().BeApproximately(primary.Size / primaryBefore.Size, 1e-9);
+        Assert.InRange(secondaryT0, (primaryT0) - (1e-9), (primaryT0) + (1e-9));
+        Assert.InRange((secondary.Size / secondaryBefore.Size), (primary.Size / primaryBefore.Size) - (1e-9), (primary.Size / primaryBefore.Size) + (1e-9));
     }
 
     [Fact]
@@ -137,9 +136,9 @@ public class ViewRangePersistenceTests
         Render(b);
 
         // Assert
-        a.XAxis.VisibleRange.Min.Should().BeApproximately(10, 1e-9);
-        b.XAxis.VisibleRange.Min.Should().BeApproximately(10, 1e-9);
-        b.XAxis.VisibleRange.Max.Should().BeApproximately(110, 1e-9);
+        Assert.InRange(a.XAxis.VisibleRange.Min, (10) - (1e-9), (10) + (1e-9));
+        Assert.InRange(b.XAxis.VisibleRange.Min, (10) - (1e-9), (10) + (1e-9));
+        Assert.InRange(b.XAxis.VisibleRange.Max, (110) - (1e-9), (110) + (1e-9));
     }
 
     [Fact]
@@ -153,8 +152,8 @@ public class ViewRangePersistenceTests
         Render(model);
 
         // Assert
-        model.Viewport.X.Should().Be(new FRange(20, 40));
-        model.XAxis.VisibleRange.Should().Be(new FRange(20, 40));
+        Assert.Equal(new FRange(20, 40), model.Viewport.X);
+        Assert.Equal(new FRange(20, 40), model.XAxis.VisibleRange);
     }
 
     private static ChartModel CreateModel()

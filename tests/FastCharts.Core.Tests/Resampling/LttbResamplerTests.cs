@@ -1,6 +1,5 @@
-﻿using FastCharts.Core.Primitives;
+using FastCharts.Core.Primitives;
 using FastCharts.Core.Resampling;
-using FluentAssertions;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -20,10 +19,10 @@ namespace FastCharts.Core.Tests.Resampling
         public void LttbResamplerPropertiesAreCorrect()
         {
             // Assert
-            _resampler.AlgorithmName.Should().Contain("LTTB");
-            _resampler.PreservesShape.Should().BeTrue();
-            _resampler.OptimalRange.MinPoints.Should().BeGreaterThan(0);
-            _resampler.OptimalRange.MaxPoints.Should().BeGreaterThan(_resampler.OptimalRange.MinPoints);
+            Assert.Contains("LTTB", _resampler.AlgorithmName);
+            Assert.True(_resampler.PreservesShape);
+            Assert.True(_resampler.OptimalRange.MinPoints > 0);
+            Assert.True(_resampler.OptimalRange.MaxPoints > _resampler.OptimalRange.MinPoints);
         }
 
         [Fact]
@@ -36,7 +35,7 @@ namespace FastCharts.Core.Tests.Resampling
             var result = _resampler.Resample(emptyData, 100);
 
             // Assert
-            result.Should().BeEmpty();
+            Assert.Empty(result);
         }
 
         [Fact]
@@ -46,7 +45,7 @@ namespace FastCharts.Core.Tests.Resampling
             var result = _resampler.Resample(null!, 100);
 
             // Assert
-            result.Should().BeEmpty();
+            Assert.Empty(result);
         }
 
         [Fact]
@@ -66,8 +65,8 @@ namespace FastCharts.Core.Tests.Resampling
             var result = _resampler.Resample(smallData, 10);
 
             // Assert - Should return ALL original points (ZERO loss!)
-            result.Should().BeEquivalentTo(smallData);
-            result.Count.Should().Be(5); // Preserved all 5 points
+            Assert.Equal(smallData, result);
+            Assert.Equal(5, result.Count); // Preserved all 5 points
         }
 
         [Fact]
@@ -80,7 +79,7 @@ namespace FastCharts.Core.Tests.Resampling
             var result = _resampler.Resample(data, 100);
 
             // Assert - Should return original (no processing needed)
-            result.Should().BeEquivalentTo(data);
+            Assert.Equal(data, result);
         }
 
         [Fact]
@@ -92,11 +91,11 @@ namespace FastCharts.Core.Tests.Resampling
 
             // Act & Assert - 2 points
             var result2 = _resampler.Resample(twoPoints, 5);
-            result2.Should().BeEquivalentTo(twoPoints); // Can't resample 2 points to 5
+            Assert.Equal(twoPoints, result2); // Can't resample 2 points to 5
 
             // Act & Assert - 3 points  
             var result3 = _resampler.Resample(threePoints, 3);
-            result3.Should().BeEquivalentTo(threePoints); // Perfect match
+            Assert.Equal(threePoints, result3); // Perfect match
         }
 
         [Fact]
@@ -109,7 +108,7 @@ namespace FastCharts.Core.Tests.Resampling
             var result = _resampler.Resample(singlePoint, 10);
 
             // Assert
-            result.Should().BeEquivalentTo(singlePoint);
+            Assert.Equal(singlePoint, result);
         }
 
         [Fact]
@@ -122,9 +121,9 @@ namespace FastCharts.Core.Tests.Resampling
             var result = _resampler.Resample(largeData, 100);
 
             // Assert
-            result.Count.Should().Be(100); // Exact target
-            result[0].Should().Be(largeData[0]); // First point preserved
-            result[^1].Should().Be(largeData[^1]); // Last point preserved
+            Assert.Equal(100, result.Count); // Exact target
+            Assert.Equal(largeData[0], result[0]); // First point preserved
+            Assert.Equal(largeData[^1], result[^1]); // Last point preserved
         }
 
         [Fact]
@@ -139,8 +138,8 @@ namespace FastCharts.Core.Tests.Resampling
             var result = _resampler.Resample(data, 50);
 
             // Assert - Endpoints MUST be preserved for continuity
-            result[0].Should().Be(firstPoint);
-            result[^1].Should().Be(lastPoint);
+            Assert.Equal(firstPoint, result[0]);
+            Assert.Equal(lastPoint, result[^1]);
         }
 
         [Fact]
@@ -156,7 +155,7 @@ namespace FastCharts.Core.Tests.Resampling
             // Assert - X values should remain in ascending order
             for (var i = 1; i < result.Count; i++)
             {
-                result[i].X.Should().BeGreaterThanOrEqualTo(result[i - 1].X);
+                Assert.True(result[i].X >= result[i - 1].X);
             }
         }
 
@@ -170,7 +169,7 @@ namespace FastCharts.Core.Tests.Resampling
             var result = _resampler.Resample(sinData, 200);
 
             // Assert - Should preserve general sin wave characteristics
-            result.Count.Should().Be(200);
+            Assert.Equal(200, result.Count);
 
             // Find peaks in original and resampled data
             var originalPeaks = FindPeaks(sinData).Count;
@@ -178,7 +177,7 @@ namespace FastCharts.Core.Tests.Resampling
 
             // Should preserve most peaks (LTTB's strength!)
             var peakPreservationRatio = (double)resampledPeaks / originalPeaks;
-            peakPreservationRatio.Should().BeGreaterThan(0.7); // At least 70% of peaks preserved
+            Assert.True(peakPreservationRatio > 0.7); // At least 70% of peaks preserved
         }
 
         [Fact]
@@ -193,9 +192,9 @@ namespace FastCharts.Core.Tests.Resampling
             var elapsed = DateTime.UtcNow - startTime;
 
             // Assert - Should complete in reasonable time
-            result.Count.Should().Be(1000);
-            elapsed.TotalMilliseconds.Should().BeLessThan(100); // < 100ms for 100K points
-            _resampler.LastOperationTime.Should().BeGreaterThan(0);
+            Assert.Equal(1000, result.Count);
+            Assert.True(elapsed.TotalMilliseconds < 100); // < 100ms for 100K points
+            Assert.True(_resampler.LastOperationTime > 0);
         }
 
         [Fact]
@@ -208,7 +207,7 @@ namespace FastCharts.Core.Tests.Resampling
             var result = _resampler.Resample(data, 0);
 
             // Assert
-            result.Should().BeEmpty();
+            Assert.Empty(result);
         }
 
         [Fact]
@@ -221,9 +220,9 @@ namespace FastCharts.Core.Tests.Resampling
             var result = _resampler.Resample(data, 2);
 
             // Assert - Should return first and last points
-            result.Count.Should().Be(2);
-            result[0].Should().Be(data[0]);
-            result[1].Should().Be(data[^1]);
+            Assert.Equal(2, result.Count);
+            Assert.Equal(data[0], result[0]);
+            Assert.Equal(data[^1], result[1]);
         }
 
         // Helper methods for test data generation

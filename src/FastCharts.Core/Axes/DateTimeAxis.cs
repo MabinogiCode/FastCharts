@@ -1,7 +1,9 @@
 using System;
+using System.Globalization;
 using FastCharts.Core.Abstractions;
 using FastCharts.Core.Axes.Ticks;
 using FastCharts.Core.Formatting;
+using FastCharts.Core.Helpers;
 using FastCharts.Core.Primitives;
 using FastCharts.Core.Scales;
 
@@ -24,19 +26,51 @@ public sealed class DateTimeAxis : AxisBase, IAxis<double>
         LabelFormat = "yyyy-MM-dd";
         DateTimeFormatter = new AdaptiveDateTimeFormatter();
     }
+
     /// <inheritdoc />
     public IScale<double> Scale { get; private set; }
+
     /// <inheritdoc />
     public ITicker<double> Ticker { get; }
+
     /// <summary>
     /// Gets or sets the formatter that turns tick dates into labels (adaptive by default).
     /// </summary>
     public IDateTimeFormatter? DateTimeFormatter { get; set; }
+
     /// <inheritdoc />
     public override void UpdateScale(double pixelMin, double pixelMax)
     {
+        if (IsInverted)
+        {
+            (pixelMin, pixelMax) = (pixelMax, pixelMin);
+        }
+
         Scale = new LinearScale(VisibleRange.Min, VisibleRange.Max, pixelMin, pixelMax);
     }
+
+    /// <inheritdoc />
+    public override string? FormatValue(double value, FRange visibleRange)
+    {
+        if (!TryFromOADate(value, out var date))
+        {
+            return null;
+        }
+
+        var fmt = DateTimeFormatter;
+        if (fmt is AdaptiveDateTimeFormatter)
+        {
+            return AdaptiveDateTimeFormatter.Format(date, visibleRange.Size);
+        }
+
+        if (fmt != null)
+        {
+            return fmt.Format(date);
+        }
+
+        return date.ToString(LabelFormat ?? "yyyy-MM-dd", CultureInfo.InvariantCulture);
+    }
+
     /// <summary>
     /// Sets the visible range from two dates.
     /// </summary>
@@ -46,24 +80,33 @@ public sealed class DateTimeAxis : AxisBase, IAxis<double>
         {
             (min, max) = (max, min);
         }
-        VisibleRange = new FRange(min.ToOADate(), max.ToOADate());
+
+        var minOa = min.Year < 100 ? -657434.0 : min.ToOADate();
+        var maxOa = max.Year < 100 ? -657434.0 : max.ToOADate();
+        SetVisibleRange(minOa, maxOa);
     }
+
     /// <summary>
     /// Sets the visible range from two OLE Automation dates.
     /// </summary>
-    public void SetVisibleRange(double minOADate, double maxOADate)
+    public override void SetVisibleRange(double min, double max)
     {
-        if (minOADate > maxOADate)
+        if (!ValidationHelper.IsFinite(min) || !ValidationHelper.IsFinite(max))
         {
-            (minOADate, maxOADate) = (maxOADate, minOADate);
+            return;
         }
-        VisibleRange = new FRange(minOADate, maxOADate);
+
+        if (min > max)
+        {
+            (min, max) = (max, min);
+        }
+
+        VisibleRange = new FRange(min, max);
     }
 
     /// <summary>
     /// Converts an OLE Automation date (the X unit of date axes) to a <see cref="DateTime"/>,
-    /// returning false instead of throwing for values outside the supported range — which a
-    /// date axis reaches when zoomed out far beyond year 1 or 9999.
+    /// returning false instead of throwing for values outside the supported range.
     /// </summary>
     public static bool TryFromOADate(double oaDate, out DateTime result)
     {

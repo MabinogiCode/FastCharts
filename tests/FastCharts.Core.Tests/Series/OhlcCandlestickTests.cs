@@ -1,7 +1,6 @@
 using System.Linq;
 using FastCharts.Core.Primitives;
 using FastCharts.Core.Series;
-using FluentAssertions;
 using Xunit;
 
 namespace FastCharts.Core.Tests.Series
@@ -17,8 +16,8 @@ namespace FastCharts.Core.Tests.Series
             var withoutVolume = new OhlcPoint(1, 10, 12, 9, 11);
             var withVolume = new OhlcPoint(1, 10, 12, 9, 11, 5000);
 
-            withoutVolume.Volume.Should().BeNull();
-            withVolume.Volume.Should().Be(5000);
+            Assert.Null(withoutVolume.Volume);
+            Assert.Equal(5000, withVolume.Volume);
         }
 
         [Fact]
@@ -26,11 +25,11 @@ namespace FastCharts.Core.Tests.Series
         {
             var series = new OhlcSeries();
 
-            series.BullColor.Should().BeNull("null means theme-derived color");
-            series.BearColor.Should().BeNull();
-            series.ShowVolume.Should().BeFalse();
-            series.VolumePaneRatio.Should().Be(0.2);
-            series.VolumeOpacity.Should().Be(0.35);
+            Assert.Null(series.BullColor);
+            Assert.Null(series.BearColor);
+            Assert.False(series.ShowVolume);
+            Assert.Equal(0.2, series.VolumePaneRatio);
+            Assert.Equal(0.35, series.VolumeOpacity);
         }
 
         [Fact]
@@ -42,8 +41,8 @@ namespace FastCharts.Core.Tests.Series
                 BearColor = new ColorRgba(220, 40, 40)
             };
 
-            series.BullColor!.Value.G.Should().Be(200);
-            series.BearColor!.Value.R.Should().Be(220);
+            Assert.Equal(200, series.BullColor!.Value.G);
+            Assert.Equal(220, series.BearColor!.Value.R);
         }
 
         [Fact]
@@ -58,8 +57,8 @@ namespace FastCharts.Core.Tests.Series
 
             var yRange = series.GetYRange();
 
-            yRange.Min.Should().Be(8);
-            yRange.Max.Should().Be(18);
+            Assert.Equal(8, yRange.Min);
+            Assert.Equal(18, yRange.Max);
         }
 
         [Fact]
@@ -81,7 +80,7 @@ namespace FastCharts.Core.Tests.Series
             // Full render pipeline must succeed with volume band enabled
             renderer.ExportPng(model, stream, 800, 600);
 
-            stream.Length.Should().BeGreaterThan(0);
+            Assert.True(stream.Length > 0);
         }
     }
 }

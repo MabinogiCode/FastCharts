@@ -1,7 +1,6 @@
 using FastCharts.Core;
 using FastCharts.Core.Interactivity;
 using FastCharts.Core.Primitives;
-using FluentAssertions;
 using Xunit;
 
 namespace FastCharts.Core.Tests.Interaction
@@ -22,8 +21,8 @@ namespace FastCharts.Core.Tests.Interaction
 
             price.XAxis.VisibleRange = new FRange(10, 20);
 
-            indicator.XAxis.VisibleRange.Min.Should().Be(10);
-            indicator.XAxis.VisibleRange.Max.Should().Be(20);
+            Assert.Equal(10, indicator.XAxis.VisibleRange.Min);
+            Assert.Equal(20, indicator.XAxis.VisibleRange.Max);
         }
 
         [Fact]
@@ -37,8 +36,8 @@ namespace FastCharts.Core.Tests.Interaction
 
             b.XAxis.VisibleRange = new FRange(-5, 5);
 
-            a.XAxis.VisibleRange.Min.Should().Be(-5);
-            a.XAxis.VisibleRange.Max.Should().Be(5);
+            Assert.Equal(-5, a.XAxis.VisibleRange.Min);
+            Assert.Equal(5, a.XAxis.VisibleRange.Max);
         }
 
         [Fact]
@@ -52,8 +51,8 @@ namespace FastCharts.Core.Tests.Interaction
 
             link.Add(b);
 
-            b.XAxis.VisibleRange.Min.Should().Be(100);
-            b.XAxis.VisibleRange.Max.Should().Be(200);
+            Assert.Equal(100, b.XAxis.VisibleRange.Min);
+            Assert.Equal(200, b.XAxis.VisibleRange.Max);
         }
 
         [Fact]
@@ -65,10 +64,10 @@ namespace FastCharts.Core.Tests.Interaction
             link.Add(a);
             link.Add(b);
 
-            link.Remove(b).Should().BeTrue();
+            Assert.True(link.Remove(b));
             a.XAxis.VisibleRange = new FRange(1, 2);
 
-            b.XAxis.VisibleRange.Max.Should().NotBe(2);
+            Assert.NotEqual(2, b.XAxis.VisibleRange.Max);
         }
 
         [Fact]
@@ -83,8 +82,8 @@ namespace FastCharts.Core.Tests.Interaction
 
             a.Pan(5, 0); // shift X by +5
 
-            b.XAxis.VisibleRange.Min.Should().Be(5);
-            b.XAxis.VisibleRange.Max.Should().Be(15);
+            Assert.Equal(5, b.XAxis.VisibleRange.Min);
+            Assert.Equal(15, b.XAxis.VisibleRange.Max);
         }
 
         [Fact]
@@ -100,7 +99,7 @@ namespace FastCharts.Core.Tests.Interaction
             a.SetXAxisLogarithmic(); // replaces the X axis instance
 
             a.XAxis.VisibleRange = new FRange(1, 50);
-            b.XAxis.VisibleRange.Max.Should().Be(50);
+            Assert.Equal(50, b.XAxis.VisibleRange.Max);
         }
 
         [Fact]
@@ -115,7 +114,7 @@ namespace FastCharts.Core.Tests.Interaction
             link.Dispose();
             a.XAxis.VisibleRange = new FRange(7, 8);
 
-            b.XAxis.VisibleRange.Max.Should().NotBe(8);
+            Assert.NotEqual(8, b.XAxis.VisibleRange.Max);
         }
     }
 }

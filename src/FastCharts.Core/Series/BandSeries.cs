@@ -1,7 +1,7 @@
 using System.Collections.Generic;
-using System.Linq;
 using FastCharts.Core.Abstractions;
 using FastCharts.Core.Primitives;
+using FastCharts.Core.Utilities;
 
 namespace FastCharts.Core.Series;
 
@@ -14,12 +14,15 @@ public sealed class BandSeries : SeriesBase, ISeriesRangeProvider
     /// Gets the band points.
     /// </summary>
     public IList<BandPoint> Data { get; }
+
     /// <summary>
     /// Gets or sets the fill opacity, 0 to 1 (default 0.25).
     /// </summary>
     public double FillOpacity { get; set; }
+
     /// <inheritdoc />
     public override bool IsEmpty => Data == null || Data.Count == 0;
+
     /// <summary>
     /// Initializes a new, empty <see cref="BandSeries"/>.
     /// </summary>
@@ -28,6 +31,7 @@ public sealed class BandSeries : SeriesBase, ISeriesRangeProvider
         Data = new List<BandPoint>();
         FillOpacity = 0.25;
     }
+
     /// <summary>
     /// Initializes a new <see cref="BandSeries"/> with the given points.
     /// </summary>
@@ -39,18 +43,20 @@ public sealed class BandSeries : SeriesBase, ISeriesRangeProvider
 
     bool ISeriesRangeProvider.TryGetRanges(out FRange xRange, out FRange yRange)
     {
-        if (IsEmpty)
+        lock (SyncRoot)
         {
-            xRange = default;
-            yRange = default;
-            return false;
+            if (IsEmpty)
+            {
+                xRange = default;
+                yRange = default;
+                return false;
+            }
+
+            var (minX, maxX) = DataHelper.GetMinMax(Data, p => p.X);
+            var (minY, maxY) = DataHelper.GetMinMax(Data, p => p.YLow, p => p.YHigh);
+            xRange = new FRange(minX, maxX);
+            yRange = new FRange(minY, maxY);
+            return true;
         }
-        var minX = Data.Min(p => p.X);
-        var maxX = Data.Max(p => p.X);
-        var minY = Data.Min(p => p.YLow);
-        var maxY = Data.Max(p => p.YHigh);
-        xRange = new FRange(minX, maxX);
-        yRange = new FRange(minY, maxY);
-        return true;
     }
 }

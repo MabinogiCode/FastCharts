@@ -4,7 +4,6 @@ using FastCharts.Core.Primitives;
 using FastCharts.Core.Series;
 using FastCharts.Core.Tests.DataBinding;
 
-using FluentAssertions;
 
 using Xunit;
 
@@ -30,7 +29,7 @@ public class ChartModelInvalidationTests
         series.AddPoint(new PointD(1, 1));
 
         // Assert
-        raised.Should().Be(1);
+        Assert.Equal(1, raised);
     }
 
     [Fact]
@@ -47,7 +46,7 @@ public class ChartModelInvalidationTests
         series.AppendPoint(new PointD(1, 1));
 
         // Assert
-        raised.Should().BeGreaterThan(0);
+        Assert.True(raised > 0);
     }
 
     [Fact]
@@ -65,7 +64,7 @@ public class ChartModelInvalidationTests
         items.Add(new Point2D { X = 1, Y = 1 });
 
         // Assert
-        raised.Should().BeGreaterThan(0);
+        Assert.True(raised > 0);
     }
 
     [Fact]
@@ -83,7 +82,7 @@ public class ChartModelInvalidationTests
         series.AddPoint(new PointD(1, 1));
 
         // Assert
-        raised.Should().Be(0);
+        Assert.Equal(0, raised);
     }
 
     [Fact]
@@ -101,7 +100,7 @@ public class ChartModelInvalidationTests
         series.AddPoint(new PointD(1, 1));
 
         // Assert
-        raised.Should().Be(0);
+        Assert.Equal(0, raised);
     }
 
     [Fact]
@@ -116,6 +115,6 @@ public class ChartModelInvalidationTests
         model.Invalidate();
 
         // Assert
-        raised.Should().Be(1);
+        Assert.Equal(1, raised);
     }
 }

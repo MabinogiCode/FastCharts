@@ -3,7 +3,6 @@ using System.Linq;
 using FastCharts.Core;
 using FastCharts.Core.Extensions;
 using FastCharts.Core.Series;
-using FluentAssertions;
 using Xunit;
 
 namespace FastCharts.Core.Tests.Series
@@ -27,15 +26,16 @@ namespace FastCharts.Core.Tests.Series
 
             var series = model.AddSeries(data, "Mesures");
 
-            model.Series.Should().Contain(series);
-            series.Title.Should().Be("Mesures");
-            series.Data.Select(p => p.X).Should().BeInAscendingOrder();
-            series.Data.Should().HaveCount(3);
+            Assert.Contains(series, model.Series);
+            Assert.Equal("Mesures", series.Title);
+            var xs = series.Data.Select(p => p.X).ToArray();
+            Assert.Equal(xs.OrderBy(x => x), xs);
+            Assert.Equal(3, series.Data.Count);
 
             // Auto-fit happened: axes cover the data
-            model.XAxis.DataRange.Min.Should().BeLessThanOrEqualTo(1);
-            model.XAxis.DataRange.Max.Should().BeGreaterThanOrEqualTo(3);
-            model.YAxis.DataRange.Max.Should().BeGreaterThanOrEqualTo(30);
+            Assert.True(model.XAxis.DataRange.Min <= 1);
+            Assert.True(model.XAxis.DataRange.Max >= 3);
+            Assert.True(model.YAxis.DataRange.Max >= 30);
         }
 
         [Fact]
@@ -45,10 +45,10 @@ namespace FastCharts.Core.Tests.Series
 
             var series = model.AddSeries(new[] { 5.0, 7.0, 6.0 });
 
-            series.Data.Should().HaveCount(3);
-            series.Data[0].X.Should().Be(0);
-            series.Data[2].X.Should().Be(2);
-            series.Data[1].Y.Should().Be(7.0);
+            Assert.Equal(3, series.Data.Count);
+            Assert.Equal(0, series.Data[0].X);
+            Assert.Equal(2, series.Data[2].X);
+            Assert.Equal(7.0, series.Data[1].Y);
         }
 
         [Fact]
@@ -58,7 +58,7 @@ namespace FastCharts.Core.Tests.Series
 
             var series = new LineSeries(dict);
 
-            series.Data.Select(p => p.X).Should().ContainInOrder(5, 7.5, 10);
+            Assert.Equal(new[] { 5.0, 7.5, 10.0 }, series.Data.Select(p => p.X).ToArray());
         }
 
         [Fact]
@@ -68,9 +68,9 @@ namespace FastCharts.Core.Tests.Series
 
             var series = dict.ToLineSeries("Quick");
 
-            series.Should().BeAssignableTo<SeriesBase>();
-            series.Title.Should().Be("Quick");
-            series.GetRenderData(800).Should().HaveCount(2);
+            Assert.IsAssignableFrom<SeriesBase>(series);
+            Assert.Equal("Quick", series.Title);
+            Assert.Equal(2, series.GetRenderData(800).Count);
         }
 
         [Fact]
@@ -78,15 +78,15 @@ namespace FastCharts.Core.Tests.Series
         {
             var series = new[] { 1.0, 2.0, 3.0 }.ToLineSeries();
 
-            series.Data.Should().HaveCount(3);
-            series.IsEmpty.Should().BeFalse();
+            Assert.Equal(3, series.Data.Count);
+            Assert.False(series.IsEmpty);
         }
 
         [Fact]
         public void LineSeriesFromNullEnumerablesAreEmptyNotBroken()
         {
-            new LineSeries((IEnumerable<KeyValuePair<double, double>>)null!).IsEmpty.Should().BeTrue();
-            new LineSeries((IEnumerable<double>)null!).IsEmpty.Should().BeTrue();
+            Assert.True(new LineSeries((IEnumerable<KeyValuePair<double, double>>)null!).IsEmpty);
+            Assert.True(new LineSeries((IEnumerable<double>)null!).IsEmpty);
         }
     }
 }

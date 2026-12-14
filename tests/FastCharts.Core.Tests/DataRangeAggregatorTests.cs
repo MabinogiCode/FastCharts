@@ -1,7 +1,6 @@
 using FastCharts.Core.Primitives;
 using FastCharts.Core.Series;
 using FastCharts.Core.Utilities;
-using FluentAssertions;
 using Xunit;
 
 namespace FastCharts.Core.Tests;
@@ -21,9 +20,9 @@ public class DataRangeAggregatorTests
         var result = DataRangeAggregator.Aggregate(emptySeries);
 
         // Assert
-        result.HasX.Should().BeFalse();
-        result.HasPrimary.Should().BeFalse();
-        result.HasSecondary.Should().BeFalse();
+        Assert.False(result.HasX);
+        Assert.False(result.HasPrimary);
+        Assert.False(result.HasSecondary);
     }
 
     [Fact]
@@ -41,13 +40,13 @@ public class DataRangeAggregatorTests
         var result = DataRangeAggregator.Aggregate(new[] { series });
 
         // Assert
-        result.HasX.Should().BeTrue();
-        result.HasPrimary.Should().BeTrue();
-        result.HasSecondary.Should().BeFalse();
-        result.XMin.Should().Be(1);
-        result.XMax.Should().Be(3);
-        result.PrimaryYMin.Should().Be(5);
-        result.PrimaryYMax.Should().Be(20);
+        Assert.True(result.HasX);
+        Assert.True(result.HasPrimary);
+        Assert.False(result.HasSecondary);
+        Assert.Equal(1, result.XMin);
+        Assert.Equal(3, result.XMax);
+        Assert.Equal(5, result.PrimaryYMin);
+        Assert.Equal(20, result.PrimaryYMax);
     }
 
     [Fact]
@@ -65,13 +64,13 @@ public class DataRangeAggregatorTests
         var result = DataRangeAggregator.Aggregate(new[] { series });
 
         // Assert
-        result.HasX.Should().BeTrue();
-        result.HasPrimary.Should().BeFalse();
-        result.HasSecondary.Should().BeTrue();
-        result.XMin.Should().Be(1);
-        result.XMax.Should().Be(2);
-        result.SecondaryYMin.Should().Be(100);
-        result.SecondaryYMax.Should().Be(200);
+        Assert.True(result.HasX);
+        Assert.False(result.HasPrimary);
+        Assert.True(result.HasSecondary);
+        Assert.Equal(1, result.XMin);
+        Assert.Equal(2, result.XMax);
+        Assert.Equal(100, result.SecondaryYMin);
+        Assert.Equal(200, result.SecondaryYMax);
     }
 
     [Fact]
@@ -93,15 +92,15 @@ public class DataRangeAggregatorTests
         var result = DataRangeAggregator.Aggregate(new[] { primarySeries, secondarySeries });
 
         // Assert
-        result.HasX.Should().BeTrue();
-        result.HasPrimary.Should().BeTrue();
-        result.HasSecondary.Should().BeTrue();
-        result.XMin.Should().Be(1);
-        result.XMax.Should().Be(4);
-        result.PrimaryYMin.Should().Be(10);
-        result.PrimaryYMax.Should().Be(40);
-        result.SecondaryYMin.Should().Be(100);
-        result.SecondaryYMax.Should().Be(300);
+        Assert.True(result.HasX);
+        Assert.True(result.HasPrimary);
+        Assert.True(result.HasSecondary);
+        Assert.Equal(1, result.XMin);
+        Assert.Equal(4, result.XMax);
+        Assert.Equal(10, result.PrimaryYMin);
+        Assert.Equal(40, result.PrimaryYMax);
+        Assert.Equal(100, result.SecondaryYMin);
+        Assert.Equal(300, result.SecondaryYMax);
     }
 
     [Fact]
@@ -121,11 +120,11 @@ public class DataRangeAggregatorTests
         var result = DataRangeAggregator.Aggregate(new[] { visibleSeries, invisibleSeries });
 
         // Assert
-        result.HasX.Should().BeTrue();
-        result.XMin.Should().Be(1);
-        result.XMax.Should().Be(1);
-        result.PrimaryYMin.Should().Be(10);
-        result.PrimaryYMax.Should().Be(10);
+        Assert.True(result.HasX);
+        Assert.Equal(1, result.XMin);
+        Assert.Equal(1, result.XMax);
+        Assert.Equal(10, result.PrimaryYMin);
+        Assert.Equal(10, result.PrimaryYMax);
     }
 
     [Fact]
@@ -144,14 +143,14 @@ public class DataRangeAggregatorTests
             y2Max: 0.0);
 
         // Assert
-        result.HasX.Should().BeTrue();
-        result.HasPrimary.Should().BeTrue();
-        result.HasSecondary.Should().BeFalse();
-        result.XMin.Should().Be(1.0);
-        result.XMax.Should().Be(10.0);
-        result.PrimaryYMin.Should().Be(2.0);
-        result.PrimaryYMax.Should().Be(20.0);
-        result.SecondaryYMin.Should().Be(0.0);
-        result.SecondaryYMax.Should().Be(0.0);
+        Assert.True(result.HasX);
+        Assert.True(result.HasPrimary);
+        Assert.False(result.HasSecondary);
+        Assert.Equal(1.0, result.XMin);
+        Assert.Equal(10.0, result.XMax);
+        Assert.Equal(2.0, result.PrimaryYMin);
+        Assert.Equal(20.0, result.PrimaryYMax);
+        Assert.Equal(0.0, result.SecondaryYMin);
+        Assert.Equal(0.0, result.SecondaryYMax);
     }
 }

@@ -4,7 +4,6 @@ using System.Linq;
 using FastCharts.Core.Finance;
 using FastCharts.Core.Primitives;
 using FastCharts.Core.Series;
-using FluentAssertions;
 using Xunit;
 
 namespace FastCharts.Core.Tests.Finance
@@ -24,9 +23,9 @@ namespace FastCharts.Core.Tests.Finance
         {
             var sma = Indicators.Sma(Constant(42, 10), 3);
 
-            sma.Data.Should().HaveCount(8); // 10 - 3 + 1
-            sma.Data.Should().OnlyContain(p => Math.Abs(p.Y - 42) < 1e-9);
-            sma.Title.Should().Be("SMA 3");
+            Assert.Equal(8, sma.Data.Count); // 10 - 3 + 1
+            Assert.All(sma.Data, p => Assert.True(Math.Abs(p.Y - 42) < 1e-9));
+            Assert.Equal("SMA 3", sma.Title);
         }
 
         [Fact]
@@ -38,8 +37,8 @@ namespace FastCharts.Core.Tests.Finance
             var sma = Indicators.Sma(source, 3);
 
             // Windows: (1+2+3)/3=2, (2+3+4)/3=3, (3+4+5)/3=4
-            sma.Data.Select(p => p.Y).Should().ContainInOrder(2.0, 3.0, 4.0);
-            sma.Data[0].X.Should().Be(2); // aligned on last point of window
+            Assert.Equal(new[] { 2.0, 3.0, 4.0 }, sma.Data.Select(p => p.Y).ToArray());
+            Assert.Equal(2, sma.Data[0].X); // aligned on last point of window
         }
 
         [Fact]
@@ -52,10 +51,10 @@ namespace FastCharts.Core.Tests.Finance
 
             // Seed = SMA(2,4) = 3 ; alpha = 2/3
             // ema(6) = (6-3)*2/3 + 3 = 5 ; ema(8) = (8-5)*2/3 + 5 = 7
-            ema.Data.Should().HaveCount(3);
-            ema.Data[0].Y.Should().BeApproximately(3.0, 1e-9);
-            ema.Data[1].Y.Should().BeApproximately(5.0, 1e-9);
-            ema.Data[2].Y.Should().BeApproximately(7.0, 1e-9);
+            Assert.Equal(3, ema.Data.Count);
+            Assert.InRange(ema.Data[0].Y, (3.0) - (1e-9), (3.0) + (1e-9));
+            Assert.InRange(ema.Data[1].Y, (5.0) - (1e-9), (5.0) + (1e-9));
+            Assert.InRange(ema.Data[2].Y, (7.0) - (1e-9), (7.0) + (1e-9));
         }
 
         [Fact]
@@ -63,7 +62,7 @@ namespace FastCharts.Core.Tests.Finance
         {
             var ema = Indicators.Ema(Constant(1, 3), 5);
 
-            ema.IsEmpty.Should().BeTrue();
+            Assert.True(ema.IsEmpty);
         }
 
         [Fact]
@@ -71,10 +70,10 @@ namespace FastCharts.Core.Tests.Finance
         {
             var bb = Indicators.BollingerBands(Constant(10, 30), 20, 2);
 
-            bb.Middle.Data.Should().HaveCount(11);
-            bb.Band.Data.Should().HaveCount(11);
-            bb.Middle.Data.Should().OnlyContain(p => Math.Abs(p.Y - 10) < 1e-9);
-            bb.Band.Data.Should().OnlyContain(b => Math.Abs(b.YHigh - b.YLow) < 1e-9);
+            Assert.Equal(11, bb.Middle.Data.Count);
+            Assert.Equal(11, bb.Band.Data.Count);
+            Assert.All(bb.Middle.Data, p => Assert.True(Math.Abs(p.Y - 10) < 1e-9));
+            Assert.All(bb.Band.Data, b => Assert.True(Math.Abs(b.YHigh - b.YLow) < 1e-9));
         }
 
         [Fact]
@@ -88,9 +87,9 @@ namespace FastCharts.Core.Tests.Finance
 
             for (var i = 0; i < bb.Middle.Data.Count; i++)
             {
-                bb.Band.Data[i].YLow.Should().BeLessThan(bb.Middle.Data[i].Y);
-                bb.Band.Data[i].YHigh.Should().BeGreaterThan(bb.Middle.Data[i].Y);
-                bb.Band.Data[i].X.Should().Be(bb.Middle.Data[i].X);
+                Assert.True(bb.Band.Data[i].YLow < bb.Middle.Data[i].Y);
+                Assert.True(bb.Band.Data[i].YHigh > bb.Middle.Data[i].Y);
+                Assert.Equal(bb.Middle.Data[i].X, bb.Band.Data[i].X);
             }
         }
 
@@ -102,15 +101,15 @@ namespace FastCharts.Core.Tests.Finance
 
             var sma = Indicators.Sma(ohlc, 5);
 
-            sma.Data.Should().OnlyContain(p => Math.Abs(p.Y - 7.0) < 1e-9);
+            Assert.All(sma.Data, p => Assert.True(Math.Abs(p.Y - 7.0) < 1e-9));
         }
 
         [Fact]
         public void IndicatorsInvalidArgumentsThrow()
         {
-            FluentActions.Invoking(() => Indicators.Sma((IReadOnlyList<PointD>)null!, 3)).Should().Throw<ArgumentNullException>();
-            FluentActions.Invoking(() => Indicators.Sma(Constant(1, 5), 0)).Should().Throw<ArgumentOutOfRangeException>();
-            FluentActions.Invoking(() => Indicators.Ema(Constant(1, 5), -1)).Should().Throw<ArgumentOutOfRangeException>();
+            Assert.Throws<ArgumentNullException>(() => Indicators.Sma((IReadOnlyList<PointD>)null!, 3));
+            Assert.Throws<ArgumentOutOfRangeException>(() => Indicators.Sma(Constant(1, 5), 0));
+            Assert.Throws<ArgumentOutOfRangeException>(() => Indicators.Ema(Constant(1, 5), -1));
         }
 
         [Fact]
@@ -119,9 +118,9 @@ namespace FastCharts.Core.Tests.Finance
             var sma = Indicators.Sma(Constant(5, 20), 4);
             var bb = Indicators.BollingerBands(Constant(5, 30), 10);
 
-            sma.Should().BeAssignableTo<SeriesBase>();
-            bb.Middle.Should().BeAssignableTo<SeriesBase>();
-            bb.Band.Should().BeAssignableTo<SeriesBase>();
+            Assert.IsAssignableFrom<SeriesBase>(sma);
+            Assert.IsAssignableFrom<SeriesBase>(bb.Middle);
+            Assert.IsAssignableFrom<SeriesBase>(bb.Band);
         }
     }
 }

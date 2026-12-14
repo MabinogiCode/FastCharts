@@ -34,11 +34,9 @@ namespace FastCharts.Wpf.Extensions
                 throw new ArgumentException("Maximum value must be greater than minimum value");
             }
 
-            var logAxis = new LogarithmicAxis { LogBase = logBase };
+            var logAxis = new LogarithmicAxis(logBase);
             logAxis.SetVisibleRange(minValue, maxValue);
-
-            // This would require ChartModel to support replacing axes
-            // For now, we'll return the configured axis
+            model.ReplaceXAxis(logAxis);
             return logAxis;
         }
 
@@ -67,9 +65,9 @@ namespace FastCharts.Wpf.Extensions
                 throw new ArgumentException("Maximum value must be greater than minimum value");
             }
 
-            var logAxis = new LogarithmicAxis { LogBase = logBase };
+            var logAxis = new LogarithmicAxis(logBase);
             logAxis.SetVisibleRange(minValue, maxValue);
-
+            model.ReplaceYAxis(logAxis);
             return logAxis;
         }
 

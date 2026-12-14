@@ -5,7 +5,6 @@ using System.Threading;
 using FastCharts.Core.DataBinding;
 using FastCharts.Core.Primitives;
 
-using FluentAssertions;
 
 using Xunit;
 
@@ -46,8 +45,8 @@ public class SeriesDataBinderSchedulingTests
             binder.ItemsSource = new ObservableCollection<Point2D> { new Point2D { X = 1, Y = 2 } };
 
             // Assert
-            applied.Wait(TimeSpan.FromSeconds(5)).Should().BeTrue();
-            context.PostCount.Should().BeGreaterThan(0);
+            Assert.True(applied.Wait(TimeSpan.FromSeconds(5)));
+            Assert.True(context.PostCount > 0);
         }
     }
 
@@ -79,7 +78,7 @@ public class SeriesDataBinderSchedulingTests
             binder.ItemsSource = new List<Point2D> { new Point2D { X = 1, Y = 2 } };
 
             // Assert
-            applied.Wait(TimeSpan.FromSeconds(5)).Should().BeTrue();
+            Assert.True(applied.Wait(TimeSpan.FromSeconds(5)));
         }
     }
 }

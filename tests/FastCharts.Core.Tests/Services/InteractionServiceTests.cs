@@ -104,18 +104,24 @@ namespace FastCharts.Core.Tests.Services
         }
 
         [Fact]
-        public void InteractionServiceUpdateInteractionStateExecutesWithoutException()
+        public void InteractionServiceZoomAtOnLogarithmicAxisZoomsInLogSpace()
         {
             // Arrange
             var service = new InteractionService();
-            var interactionState = new InteractionState();
+            var xAxis = new LogarithmicAxis();
+            var yAxis = new LogarithmicAxis();
+            xAxis.SetVisibleRange(1, 1000);
+            yAxis.SetVisibleRange(1, 1000);
 
-            // Act & Assert - should not throw
-            var exception1 = Record.Exception(() => service.UpdateInteractionState(interactionState));
-            var exception2 = Record.Exception(() => service.UpdateInteractionState(null));
+            // Act: zoom in by 0.5 around geometric center sqrt(1000) ~= 31.62
+            var center = Math.Sqrt(1000.0);
+            service.ZoomAt(xAxis, yAxis, null, 0.5, 0.5, center, center);
 
-            Assert.Null(exception1);
-            Assert.Null(exception2);
+            // Assert: remains strictly positive and shrinks in log space
+            Assert.True(xAxis.VisibleRange.Min > 1.0);
+            Assert.True(xAxis.VisibleRange.Max < 1000.0);
+            Assert.True(yAxis.VisibleRange.Min > 1.0);
+            Assert.True(yAxis.VisibleRange.Max < 1000.0);
         }
     }
 }

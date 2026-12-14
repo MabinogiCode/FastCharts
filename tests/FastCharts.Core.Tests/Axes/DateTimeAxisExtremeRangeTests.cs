@@ -6,7 +6,6 @@ using FastCharts.Core.Primitives;
 using FastCharts.Core.Series;
 using FastCharts.Rendering.Skia;
 
-using FluentAssertions;
 
 using SkiaSharp;
 
@@ -40,7 +39,7 @@ public class DateTimeAxisExtremeRangeTests
         var act = () => new SkiaChartRenderer().Render(model, canvas, 400, 300);
 
         // Assert
-        act.Should().NotThrow();
+        Assert.Null(Record.Exception(act));
     }
 
     [Fact]
@@ -53,8 +52,8 @@ public class DateTimeAxisExtremeRangeTests
         var ticks = ticker.GetTicks(new FRange(-1e6 / 2, 1e6 / 2), 1);
 
         // Assert
-        ticks.Should().NotBeEmpty();
-        ticks.Count.Should().BeLessThanOrEqualTo(30);
+        Assert.NotEmpty(ticks);
+        Assert.True(ticks.Count <= 30);
     }
 
     [Theory]
@@ -63,7 +62,7 @@ public class DateTimeAxisExtremeRangeTests
     [InlineData(3e6)]
     public void TryFromOADateRejectsOutOfRangeValues(double oaDate)
     {
-        DateTimeAxis.TryFromOADate(oaDate, out _).Should().BeFalse();
+        Assert.False(DateTimeAxis.TryFromOADate(oaDate, out _));
     }
 
     [Fact]
@@ -71,7 +70,7 @@ public class DateTimeAxisExtremeRangeTests
     {
         var expected = new DateTime(2024, 3, 15, 12, 0, 0);
 
-        DateTimeAxis.TryFromOADate(expected.ToOADate(), out var actual).Should().BeTrue();
-        actual.Should().Be(expected);
+        Assert.True(DateTimeAxis.TryFromOADate(expected.ToOADate(), out var actual));
+        Assert.Equal(expected, actual);
     }
 }

@@ -1,6 +1,5 @@
 using FastCharts.Core.Scales;
 
-using FluentAssertions;
 
 using Xunit;
 
@@ -13,9 +12,9 @@ public class LinearScaleTests
     {
         var s = new LinearScale(dataMin: 0, dataMax: 100, pixelMin: 0, pixelMax: 200);
 
-        s.ToPixels(0).Should().Be(0);
-        s.ToPixels(50).Should().Be(100);
-        s.ToPixels(100).Should().Be(200);
+        Assert.Equal(0, s.ToPixels(0));
+        Assert.Equal(100, s.ToPixels(50));
+        Assert.Equal(200, s.ToPixels(100));
     }
 
     [Fact]
@@ -23,8 +22,8 @@ public class LinearScaleTests
     {
         var s = new LinearScale(0, 100, 0, 200);
 
-        s.FromPixels(0).Should().Be(0);
-        s.FromPixels(100).Should().Be(50);
-        s.FromPixels(200).Should().Be(100);
+        Assert.Equal(0, s.FromPixels(0));
+        Assert.Equal(50, s.FromPixels(100));
+        Assert.Equal(100, s.FromPixels(200));
     }
 }

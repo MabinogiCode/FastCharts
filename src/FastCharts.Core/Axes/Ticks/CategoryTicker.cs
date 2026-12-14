@@ -1,72 +1,72 @@
 using System;
 using System.Collections.Generic;
 using FastCharts.Core.Abstractions;
+using FastCharts.Core.Helpers;
 using FastCharts.Core.Primitives;
 
-namespace FastCharts.Core.Axes.Ticks
+namespace FastCharts.Core.Axes.Ticks;
+
+/// <summary>
+/// Ticker implementation for categorical axes that generates ticks at category positions.
+/// </summary>
+public sealed class CategoryTicker : ITicker<double>
 {
+    private readonly IReadOnlyList<string> _categories;
+    private readonly double _spacing;
+
     /// <summary>
-    /// Ticker implementation for categorical axes that generates ticks at category positions
+    /// Initializes a new CategoryTicker with the given categories.
     /// </summary>
-    public sealed class CategoryTicker : ITicker<double>
+    /// <param name="categories">List of category labels.</param>
+    /// <param name="spacing">Spacing between categories (default 1.0).</param>
+    public CategoryTicker(IReadOnlyList<string>? categories, double spacing = 1.0)
     {
-        private readonly IReadOnlyList<string> _categories;
-        private readonly double _spacing;
+        _categories = categories ?? Array.Empty<string>();
+        _spacing = ValidationHelper.IsFinite(spacing) ? Math.Max(spacing, 0.1) : 1.0;
+    }
 
-        /// <summary>
-        /// Initializes a new CategoryTicker with the given categories
-        /// </summary>
-        /// <param name="categories">List of category labels</param>
-        /// <param name="spacing">Spacing between categories (default 1.0)</param>
-        public CategoryTicker(IReadOnlyList<string>? categories, double spacing = 1.0)
+    /// <summary>
+    /// Generates major ticks at each visible category position.
+    /// </summary>
+    public IReadOnlyList<double> GetTicks(FRange range, double approxStep)
+    {
+        if (_categories.Count == 0 || !ValidationHelper.IsFinite(range.Min) || !ValidationHelper.IsFinite(range.Max) || range.Max < range.Min)
         {
-            _categories = categories ?? new List<string>();
-            _spacing = Math.Max(spacing, 0.1); // Prevent zero or negative spacing
+            return Array.Empty<double>();
         }
 
-        /// <summary>
-        /// Generates major ticks at each category position
-        /// </summary>
-        /// <param name="range">Visible range of the axis</param>
-        /// <param name="approxStep">Approximate step size (ignored for categories)</param>
-        /// <returns>Collection of tick positions</returns>
-        public IReadOnlyList<double> GetTicks(FRange range, double approxStep)
+        var minIdxDouble = Math.Floor(range.Min / _spacing);
+        var maxIdxDouble = Math.Ceiling(range.Max / _spacing);
+        if (maxIdxDouble < 0 || minIdxDouble > _categories.Count - 1)
         {
-            var ticks = new List<double>();
+            return Array.Empty<double>();
+        }
 
-            if (_categories.Count == 0)
+        var startIndex = (int)Math.Max(0, minIdxDouble);
+        var endIndex = (int)Math.Min(_categories.Count - 1, maxIdxDouble);
+        if (startIndex > endIndex)
+        {
+            return Array.Empty<double>();
+        }
+
+        var ticks = new List<double>(endIndex - startIndex + 1);
+        for (var i = startIndex; i <= endIndex; i++)
+        {
+            var position = i * _spacing;
+            if (position >= range.Min && position <= range.Max)
             {
-                return ticks;
+                ticks.Add(position);
             }
-
-            // Calculate which category indices are visible
-            var startIndex = (int)Math.Max(0, Math.Floor(range.Min / _spacing));
-            var endIndex = (int)Math.Min(_categories.Count - 1, Math.Ceiling(range.Max / _spacing));
-
-            // Generate ticks for visible categories
-            for (var i = startIndex; i <= endIndex; i++)
-            {
-                var position = i * _spacing;
-                if (position >= range.Min && position <= range.Max)
-                {
-                    ticks.Add(position);
-                }
-            }
-
-            return ticks;
         }
 
-        /// <summary>
-        /// Generates minor ticks between categories (typically none for categorical data)
-        /// </summary>
-        /// <param name="range">Visible range of the axis</param>
-        /// <param name="majorTicks">Major tick positions for reference</param>
-        /// <returns>Collection of minor tick positions (empty for categories)</returns>
-        public IReadOnlyList<double> GetMinorTicks(FRange range, IReadOnlyList<double> majorTicks)
-        {
-            // For categorical axes, we typically don't want minor ticks between categories
-            // This maintains the discrete nature of categorical data
-            return new List<double>();
-        }
+        return ticks;
+    }
+
+    /// <summary>
+    /// Generates minor ticks between categories (empty for discrete categories).
+    /// </summary>
+    public IReadOnlyList<double> GetMinorTicks(FRange range, IReadOnlyList<double> majorTicks)
+    {
+        return Array.Empty<double>();
     }
 }

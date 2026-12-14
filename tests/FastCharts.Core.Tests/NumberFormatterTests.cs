@@ -1,6 +1,5 @@
 using FastCharts.Core.Formatting;
 
-using FluentAssertions;
 
 using Xunit;
 
@@ -17,7 +16,7 @@ public class NumberFormatterTests
     public void CompactShouldProduceExpectedSuffixes(double value, string expectedPrefix)
     {
         var f = new CompactNumberFormatter(digits: 1);
-        f.Format(value).Should().StartWith(expectedPrefix);
+        Assert.StartsWith(expectedPrefix, f.Format(value));
     }
 
     [Theory]
@@ -27,14 +26,14 @@ public class NumberFormatterTests
     {
         var f = new ScientificNumberFormatter(significantDigits: 3);
         var s = f.Format(value);
-        s.Should().StartWith(expectedStart);
+        Assert.StartsWith(expectedStart, s);
     }
 
     [Fact]
     public void SuffixFormatterShouldScaleDownNumbers()
     {
         var f = new SuffixNumberFormatter(maxDecimals: 2);
-        f.Format(1532).Should().StartWith("1.53k");
-        f.Format(0.0000021).Should().StartWith("2.1μ");
+        Assert.StartsWith("1.53k", f.Format(1532));
+        Assert.StartsWith("2.1μ", f.Format(0.0000021));
     }
 }

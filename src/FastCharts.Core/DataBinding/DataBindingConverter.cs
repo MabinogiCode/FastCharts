@@ -67,14 +67,22 @@ namespace FastCharts.Core.DataBinding
         }
 
         /// <summary>
+        /// Attempts to convert a value to a finite double coordinate in a single pass.
+        /// </summary>
+        public static bool TryToDouble(object? value, out double result)
+        {
+            result = ToDouble(value);
+            return !double.IsNaN(result) && !double.IsInfinity(result);
+        }
+
+        /// <summary>
         /// Checks if a value represents a valid numeric coordinate
         /// </summary>
         /// <param name="value">Value to check</param>
         /// <returns>True if value can be converted to a valid double</returns>
         public static bool IsValidCoordinate(object? value)
         {
-            var doubleValue = ToDouble(value);
-            return !double.IsNaN(doubleValue) && !double.IsInfinity(doubleValue);
+            return TryToDouble(value, out _);
         }
 
         /// <summary>

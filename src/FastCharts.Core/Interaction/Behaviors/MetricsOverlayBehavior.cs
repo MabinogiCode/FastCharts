@@ -145,10 +145,9 @@ namespace FastCharts.Core.Interaction.Behaviors
 
         private void UpdateDataMetrics(ChartModel model)
         {
-            // Count total data points across all series
             var totalPoints = 0;
             var resampledSeries = 0;
-            var totalResampledPoints = 0;
+            var totalDisplayedPoints = 0;
 
             foreach (var series in model.Series)
             {
@@ -157,27 +156,32 @@ namespace FastCharts.Core.Interaction.Behaviors
                     continue;
                 }
 
-                // Get original point count
-                var originalCount = GetSeriesPointCount(series);
+                int originalCount;
+                lock (series.SyncRoot)
+                {
+                    originalCount = GetSeriesPointCount(series);
+                }
+
                 totalPoints += originalCount;
 
-                // Check if series uses resampling: read the stats of the last real render instead
-                // of resampling for an assumed width (which evicted the renderer's cache each frame)
                 if (series is Series.LineSeries lineSeries && lineSeries.EnableAutoResampling)
                 {
                     var stats = lineSeries.GetLastResamplingStats();
                     if (stats.HasValue && stats.Value.ResampledCount < originalCount)
                     {
                         resampledSeries++;
-                        totalResampledPoints += stats.Value.ResampledCount;
+                        totalDisplayedPoints += stats.Value.ResampledCount;
+                        continue;
                     }
                 }
+
+                totalDisplayedPoints += originalCount;
             }
 
             _metrics.DataPointCount = totalPoints;
             _metrics.SeriesCount = model.Series.Count;
             _metrics.IsResampled = resampledSeries > 0;
-            _metrics.ResamplingRatio = totalPoints > 0 ? (double)totalResampledPoints / totalPoints : 1.0;
+            _metrics.ResamplingRatio = totalPoints > 0 ? (double)totalDisplayedPoints / totalPoints : 1.0;
         }
 
         private static int GetSeriesPointCount(Series.SeriesBase series)
@@ -188,8 +192,10 @@ namespace FastCharts.Core.Interaction.Behaviors
                 Series.ScatterSeries scatter => scatter.Data.Count,
                 Series.BarSeries bar => bar.Data.Count,
                 Series.StackedBarSeries stackedBar => stackedBar.Data.Count,
+                Series.BandSeries band => band.Data.Count,
                 Series.OhlcSeries ohlc => ohlc.Data.Count,
                 Series.ErrorBarSeries errorBar => errorBar.Data.Count,
+                Series.HeatmapSeries heatmap => heatmap.Rows * heatmap.Columns,
                 _ => 0
             };
         }

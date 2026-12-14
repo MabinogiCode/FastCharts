@@ -2,182 +2,159 @@ using System;
 using FastCharts.Core.Abstractions;
 using FastCharts.Core.Axes;
 using FastCharts.Core.Helpers;
-using FastCharts.Core.Interaction;
 using FastCharts.Core.Primitives;
-using FastCharts.Core.Utilities;
-using FastCharts.Core.Services;
 
-namespace FastCharts.Core.Services
+namespace FastCharts.Core.Services;
+
+/// <summary>
+/// Default implementation of interaction service for handling chart zoom and pan operations.
+/// </summary>
+public sealed class InteractionService : IInteractionService
 {
-    /// <summary>
-    /// Default implementation of interaction service for handling chart zoom and pan operations
-    /// </summary>
-    public sealed class InteractionService : IInteractionService
+    /// <inheritdoc />
+    public void ZoomAt(
+        IAxis<double> xAxis,
+        IAxis<double> yAxis,
+        IAxis<double>? yAxisSecondary,
+        double factorX,
+        double factorY,
+        double centerDataX,
+        double centerDataY)
     {
-        /// <summary>
-        /// Performs zoom operation at specified center point with given factors
-        /// </summary>
-        /// <param name="xAxis">X axis to apply zoom to</param>
-        /// <param name="yAxis">Y axis to apply zoom to</param>
-        /// <param name="yAxisSecondary">Optional secondary Y axis to apply zoom to</param>
-        /// <param name="factorX">Zoom factor for X axis (> 0)</param>
-        /// <param name="factorY">Zoom factor for Y axis (> 0)</param>
-        /// <param name="centerDataX">Center point X in data coordinates</param>
-        /// <param name="centerDataY">Center point Y in data coordinates</param>
-        /// <exception cref="ArgumentOutOfRangeException">Thrown when parameters are invalid</exception>
-        /// <exception cref="InvalidOperationException">Thrown when resulting range is invalid</exception>
-        public void ZoomAt(
-            IAxis<double> xAxis,
-            IAxis<double> yAxis,
-            IAxis<double>? yAxisSecondary,
-            double factorX,
-            double factorY,
-            double centerDataX,
-            double centerDataY)
+        ValidateZoomParameters(factorX, factorY, centerDataX, centerDataY);
+
+        var newX = ZoomAxis(xAxis, factorX, centerDataX);
+        var newY = ZoomAxis(yAxis, factorY, centerDataY);
+
+        ValidateResultingRanges(newX, newY);
+        ApplyRanges(xAxis, yAxis, yAxisSecondary, newX, newY);
+    }
+
+    /// <inheritdoc />
+    public void Pan(
+        IAxis<double> xAxis,
+        IAxis<double> yAxis,
+        IAxis<double>? yAxisSecondary,
+        double deltaDataX,
+        double deltaDataY)
+    {
+        ValidatePanParameters(deltaDataX, deltaDataY);
+
+        var xRange = xAxis.VisibleRange;
+        var yRange = yAxis.VisibleRange;
+
+        var newX = new FRange(xRange.Min + deltaDataX, xRange.Max + deltaDataX);
+        var newY = new FRange(yRange.Min + deltaDataY, yRange.Max + deltaDataY);
+
+        ValidateResultingRanges(newX, newY);
+        ApplyRanges(xAxis, yAxis, yAxisSecondary, newX, newY);
+    }
+
+    private static FRange ZoomAxis(IAxis<double> axis, double factor, double centerData)
+    {
+        var range = axis.VisibleRange;
+        if (!AxisCoordinates.IsLinear(axis))
         {
-            ValidateZoomParameters(factorX, factorY, centerDataX, centerDataY);
-
-            var xRange = xAxis.VisibleRange;
-            var yRange = yAxis.VisibleRange;
-
-            var newSizeX = xRange.Size * factorX;
-            var newSizeY = yRange.Size * factorY;
-
-            var newMinX = centerDataX - (centerDataX - xRange.Min) * factorX;
-            var newMaxX = newMinX + newSizeX;
-            var newMinY = centerDataY - (centerDataY - yRange.Min) * factorY;
-            var newMaxY = newMinY + newSizeY;
-
-            // Handle degenerate ranges
-            if (DoubleUtils.AreEqual(newMinX, newMaxX))
+            var p = AxisCoordinates.ToNormalized(axis, range, centerData);
+            if (!ValidationHelper.IsFinite(p))
             {
-                newMinX -= 1e-6;
-                newMaxX += 1e-6;
+                p = 0.5;
             }
 
-            if (DoubleUtils.AreEqual(newMinY, newMaxY))
-            {
-                newMinY -= 1e-6;
-                newMaxY += 1e-6;
-            }
-
-            ValidateResultingRanges(newMinX, newMaxX, newMinY, newMaxY);
-
-            // Apply zoom to axes
-            ApplyRanges(xAxis, yAxis, yAxisSecondary, new FRange(newMinX, newMaxX), new FRange(newMinY, newMaxY));
+            var sub = AxisCoordinates.SubRange(axis, range, p - (p * factor), p + ((1.0 - p) * factor));
+            return EnsureNonDegenerate(sub, range);
         }
 
-        /// <summary>
-        /// Performs pan operation by specified deltas
-        /// </summary>
-        /// <param name="xAxis">X axis to apply pan to</param>
-        /// <param name="yAxis">Y axis to apply pan to</param>
-        /// <param name="yAxisSecondary">Optional secondary Y axis to apply pan to</param>
-        /// <param name="deltaDataX">Pan delta for X axis in data coordinates</param>
-        /// <param name="deltaDataY">Pan delta for Y axis in data coordinates</param>
-        /// <exception cref="ArgumentOutOfRangeException">Thrown when parameters are invalid</exception>
-        /// <exception cref="InvalidOperationException">Thrown when resulting range is invalid</exception>
-        public void Pan(
-            IAxis<double> xAxis,
-            IAxis<double> yAxis,
-            IAxis<double>? yAxisSecondary,
-            double deltaDataX,
-            double deltaDataY)
+        var newSize = range.Size * factor;
+        var newMin = centerData - ((centerData - range.Min) * factor);
+        var newMax = newMin + newSize;
+        return EnsureNonDegenerate(new FRange(newMin, newMax), range);
+    }
+
+    private static FRange EnsureNonDegenerate(FRange candidate, FRange previous)
+    {
+        if (!ValidationHelper.IsFinite(candidate.Min) || !ValidationHelper.IsFinite(candidate.Max))
         {
-            ValidatePanParameters(deltaDataX, deltaDataY);
-
-            var xRange = xAxis.VisibleRange;
-            var yRange = yAxis.VisibleRange;
-
-            var newMinX = xRange.Min + deltaDataX;
-            var newMaxX = xRange.Max + deltaDataX;
-            var newMinY = yRange.Min + deltaDataY;
-            var newMaxY = yRange.Max + deltaDataY;
-
-            ValidateResultingRanges(newMinX, newMaxX, newMinY, newMaxY);
-
-            // Apply pan to axes
-            ApplyRanges(xAxis, yAxis, yAxisSecondary, new FRange(newMinX, newMaxX), new FRange(newMinY, newMaxY));
+            return candidate;
         }
 
-        /// <summary>
-        /// Updates interaction state for the chart
-        /// </summary>
-        /// <param name="interactionState">New interaction state</param>
-        public void UpdateInteractionState(InteractionState? interactionState)
+        if (candidate.Max <= candidate.Min)
         {
-            // This is a placeholder for more complex interaction state management
-            // In the future, this could handle state persistence, validation, or events
+            var half = Math.Max(Math.Abs(previous.Size) * 1e-6, Math.Abs(candidate.Min) * 1e-12);
+            if (half <= 0)
+            {
+                half = 1e-12;
+            }
+
+            return new FRange(candidate.Min - half, candidate.Min + half);
         }
 
-        /// <summary>
-        /// Applies the new primary ranges; the secondary Y axis (if any) follows the primary Y
-        /// change proportionally so it keeps its own scale instead of copying the primary range.
-        /// </summary>
-        private static void ApplyRanges(
-            IAxis<double> xAxis,
-            IAxis<double> yAxis,
-            IAxis<double>? yAxisSecondary,
-            FRange newX,
-            FRange newY)
-        {
-            var oldY = yAxis.VisibleRange;
-            xAxis.VisibleRange = newX;
-            yAxis.VisibleRange = newY;
+        return candidate;
+    }
 
-            if (yAxisSecondary != null)
-            {
-                AxisCoordinates.FollowRelative(yAxis, oldY, newY, yAxisSecondary);
-            }
+    private static void ApplyRanges(
+        IAxis<double> xAxis,
+        IAxis<double> yAxis,
+        IAxis<double>? yAxisSecondary,
+        FRange newX,
+        FRange newY)
+    {
+        var oldY = yAxis.VisibleRange;
+        xAxis.VisibleRange = newX;
+        yAxis.VisibleRange = newY;
+
+        if (yAxisSecondary != null)
+        {
+            AxisCoordinates.FollowRelative(yAxis, oldY, newY, yAxisSecondary);
+        }
+    }
+
+    private static void ValidateZoomParameters(double factorX, double factorY, double centerDataX, double centerDataY)
+    {
+        if (!ValidationHelper.IsFinite(factorX) || factorX <= 0d)
+        {
+            throw new ArgumentOutOfRangeException(nameof(factorX), factorX, "Zoom factor X must be finite and positive");
         }
 
-        private static void ValidateZoomParameters(double factorX, double factorY, double centerDataX, double centerDataY)
+        if (!ValidationHelper.IsFinite(factorY) || factorY <= 0d)
         {
-            if (double.IsNaN(factorX) || double.IsInfinity(factorX) || factorX <= 0d)
-            {
-                throw new ArgumentOutOfRangeException(nameof(factorX), factorX, "Zoom factor X must be finite and positive");
-            }
-
-            if (double.IsNaN(factorY) || double.IsInfinity(factorY) || factorY <= 0d)
-            {
-                throw new ArgumentOutOfRangeException(nameof(factorY), factorY, "Zoom factor Y must be finite and positive");
-            }
-
-            if (double.IsNaN(centerDataX) || double.IsInfinity(centerDataX))
-            {
-                throw new ArgumentOutOfRangeException(nameof(centerDataX), centerDataX, "Center X must be finite");
-            }
-
-            if (double.IsNaN(centerDataY) || double.IsInfinity(centerDataY))
-            {
-                throw new ArgumentOutOfRangeException(nameof(centerDataY), centerDataY, "Center Y must be finite");
-            }
+            throw new ArgumentOutOfRangeException(nameof(factorY), factorY, "Zoom factor Y must be finite and positive");
         }
 
-        private static void ValidatePanParameters(double deltaDataX, double deltaDataY)
+        if (!ValidationHelper.IsFinite(centerDataX))
         {
-            if (double.IsNaN(deltaDataX) || double.IsInfinity(deltaDataX))
-            {
-                throw new ArgumentOutOfRangeException(nameof(deltaDataX), deltaDataX, "Delta X must be finite");
-            }
-
-            if (double.IsNaN(deltaDataY) || double.IsInfinity(deltaDataY))
-            {
-                throw new ArgumentOutOfRangeException(nameof(deltaDataY), deltaDataY, "Delta Y must be finite");
-            }
+            throw new ArgumentOutOfRangeException(nameof(centerDataX), centerDataX, "Center X must be finite");
         }
 
-        private static void ValidateResultingRanges(double newMinX, double newMaxX, double newMinY, double newMaxY)
+        if (!ValidationHelper.IsFinite(centerDataY))
         {
-            if (!ValidationHelper.IsValidRange(newMinX, newMaxX))
-            {
-                throw new InvalidOperationException($"Resulting X range is invalid: [{newMinX}, {newMaxX}]");
-            }
+            throw new ArgumentOutOfRangeException(nameof(centerDataY), centerDataY, "Center Y must be finite");
+        }
+    }
 
-            if (!ValidationHelper.IsValidRange(newMinY, newMaxY))
-            {
-                throw new InvalidOperationException($"Resulting Y range is invalid: [{newMinY}, {newMaxY}]");
-            }
+    private static void ValidatePanParameters(double deltaDataX, double deltaDataY)
+    {
+        if (!ValidationHelper.IsFinite(deltaDataX))
+        {
+            throw new ArgumentOutOfRangeException(nameof(deltaDataX), deltaDataX, "Delta X must be finite");
+        }
+
+        if (!ValidationHelper.IsFinite(deltaDataY))
+        {
+            throw new ArgumentOutOfRangeException(nameof(deltaDataY), deltaDataY, "Delta Y must be finite");
+        }
+    }
+
+    private static void ValidateResultingRanges(FRange newX, FRange newY)
+    {
+        if (!ValidationHelper.IsValidRange(newX))
+        {
+            throw new InvalidOperationException($"Resulting X range is invalid: [{newX.Min}, {newX.Max}]");
+        }
+
+        if (!ValidationHelper.IsValidRange(newY))
+        {
+            throw new InvalidOperationException($"Resulting Y range is invalid: [{newY.Min}, {newY.Max}]");
         }
     }
 }

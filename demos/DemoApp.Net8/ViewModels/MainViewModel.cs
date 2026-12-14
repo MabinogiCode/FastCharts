@@ -882,5 +882,6 @@ public sealed class MainViewModel : ReactiveObject, IDisposable
         }
 
         Charts.Clear();
+        _renderer.Dispose();
     }
 }

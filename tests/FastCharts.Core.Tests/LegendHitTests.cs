@@ -1,5 +1,4 @@
 using FastCharts.Core.Interaction;
-using FluentAssertions;
 using Xunit;
 
 namespace FastCharts.Core.Tests;
@@ -13,11 +12,11 @@ public class LegendHitTests
         var hit = new LegendHit();
 
         // Assert
-        hit.X.Should().Be(0);
-        hit.Y.Should().Be(0);
-        hit.Width.Should().Be(0);
-        hit.Height.Should().Be(0);
-        hit.SeriesReference.Should().BeNull();
+        Assert.Equal(0, hit.X);
+        Assert.Equal(0, hit.Y);
+        Assert.Equal(0, hit.Width);
+        Assert.Equal(0, hit.Height);
+        Assert.Null(hit.SeriesReference);
     }
 
     [Fact]
@@ -35,11 +34,11 @@ public class LegendHitTests
         hit.SeriesReference = seriesRef;
 
         // Assert
-        hit.X.Should().Be(10.5);
-        hit.Y.Should().Be(20.7);
-        hit.Width.Should().Be(100.0);
-        hit.Height.Should().Be(50.0);
-        hit.SeriesReference.Should().BeSameAs(seriesRef);
+        Assert.Equal(10.5, hit.X);
+        Assert.Equal(20.7, hit.Y);
+        Assert.Equal(100.0, hit.Width);
+        Assert.Equal(50.0, hit.Height);
+        Assert.Same(seriesRef, hit.SeriesReference);
     }
 
     [Fact]
@@ -50,15 +49,15 @@ public class LegendHitTests
 
         // Act & Assert - Should accept string
         hit.SeriesReference = "String reference";
-        hit.SeriesReference.Should().Be("String reference");
+        Assert.Equal("String reference", hit.SeriesReference);
 
         // Act & Assert - Should accept object
         var objRef = new { Id = 1, Name = "Test" };
         hit.SeriesReference = objRef;
-        hit.SeriesReference.Should().BeSameAs(objRef);
+        Assert.Same(objRef, hit.SeriesReference);
 
         // Act & Assert - Should accept null
         hit.SeriesReference = null;
-        hit.SeriesReference.Should().BeNull();
+        Assert.Null(hit.SeriesReference);
     }
 }

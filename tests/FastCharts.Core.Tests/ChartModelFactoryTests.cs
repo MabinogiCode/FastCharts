@@ -3,7 +3,6 @@ using FastCharts.Core.Factories;
 using FastCharts.Core.Services;
 using FastCharts.Core.Axes;
 using FastCharts.Core.Themes.BuiltIn;
-using FluentAssertions;
 using Xunit;
 
 namespace FastCharts.Core.Tests
@@ -37,10 +36,10 @@ namespace FastCharts.Core.Tests
             var act3 = () => new ChartModelFactory(_dataRangeService, _interactionService, null!, _axisManagementService);
             var act4 = () => new ChartModelFactory(_dataRangeService, _interactionService, _legendSyncService, null!);
 
-            act1.Should().Throw<ArgumentNullException>();
-            act2.Should().Throw<ArgumentNullException>();
-            act3.Should().Throw<ArgumentNullException>();
-            act4.Should().Throw<ArgumentNullException>();
+            Assert.Throws<ArgumentNullException>(act1);
+            Assert.Throws<ArgumentNullException>(act2);
+            Assert.Throws<ArgumentNullException>(act3);
+            Assert.Throws<ArgumentNullException>(act4);
         }
 
         [Fact]
@@ -50,11 +49,11 @@ namespace FastCharts.Core.Tests
             var model = _factory.CreateDefault();
 
             // Assert
-            model.Should().NotBeNull();
-            model.XAxis.Should().NotBeNull();
-            model.YAxis.Should().NotBeNull();
-            model.Series.Should().BeEmpty();
-            model.Title.Should().Be("Chart");
+            Assert.NotNull(model);
+            Assert.NotNull(model.XAxis);
+            Assert.NotNull(model.YAxis);
+            Assert.Empty(model.Series);
+            Assert.Equal("Chart", model.Title);
         }
 
         [Fact]
@@ -62,7 +61,7 @@ namespace FastCharts.Core.Tests
         {
             // Act & Assert
             var act = () => _factory.CreateWithConfiguration(null!);
-            act.Should().Throw<ArgumentNullException>();
+            Assert.Throws<ArgumentNullException>(act);
         }
 
         [Fact]
@@ -80,10 +79,10 @@ namespace FastCharts.Core.Tests
             var model = _factory.CreateWithConfiguration(config);
 
             // Assert
-            model.Should().NotBeNull();
-            model.XAxis.Should().BeOfType<DateTimeAxis>();
-            model.Theme.Should().BeOfType<DarkTheme>();
-            model.Title.Should().Be("Test Chart");
+            Assert.NotNull(model);
+            Assert.IsType<DateTimeAxis>(model.XAxis);
+            Assert.IsType<DarkTheme>(model.Theme);
+            Assert.Equal("Test Chart", model.Title);
         }
 
         [Fact]
@@ -99,10 +98,10 @@ namespace FastCharts.Core.Tests
             var model = _factory.CreateWithConfiguration(config);
 
             // Assert
-            model.Should().NotBeNull();
-            model.Title.Should().Be("Partial Config");
-            model.XAxis.Should().BeOfType<NumericAxis>(); // Default should remain
-            model.Theme.Should().BeOfType<LightTheme>(); // Default should remain
+            Assert.NotNull(model);
+            Assert.Equal("Partial Config", model.Title);
+            Assert.IsType<NumericAxis>(model.XAxis); // Default should remain
+            Assert.IsType<LightTheme>(model.Theme); // Default should remain
         }
 
         [Fact]
@@ -118,8 +117,8 @@ namespace FastCharts.Core.Tests
             var model = _factory.CreateWithConfiguration(config);
 
             // Assert
-            model.Should().NotBeNull();
-            model.Title.Should().Be("Chart"); // Should remain default
+            Assert.NotNull(model);
+            Assert.Equal("Chart", model.Title); // Should remain default
         }
     }
 }

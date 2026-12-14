@@ -4,7 +4,6 @@ using System.Linq;
 using FastCharts.Core.Primitives;
 using FastCharts.Core.Series;
 using FastCharts.Core.Services;
-using FluentAssertions;
 using Xunit;
 
 namespace FastCharts.Core.Tests
@@ -28,10 +27,10 @@ namespace FastCharts.Core.Tests
             var result = _service.CalculateDataRanges(null!);
 
             // Assert
-            result.HasData.Should().BeFalse();
-            result.HasX.Should().BeFalse();
-            result.HasPrimary.Should().BeFalse();
-            result.HasSecondary.Should().BeFalse();
+            Assert.False(result.HasData);
+            Assert.False(result.HasX);
+            Assert.False(result.HasPrimary);
+            Assert.False(result.HasSecondary);
         }
 
         [Fact]
@@ -44,7 +43,7 @@ namespace FastCharts.Core.Tests
             var result = _service.CalculateDataRanges(series);
 
             // Assert
-            result.HasData.Should().BeFalse();
+            Assert.False(result.HasData);
         }
 
         [Fact]
@@ -60,7 +59,7 @@ namespace FastCharts.Core.Tests
             var result = _service.CalculateDataRanges(series);
 
             // Assert
-            result.HasData.Should().BeFalse();
+            Assert.False(result.HasData);
         }
 
         [Fact]
@@ -81,13 +80,13 @@ namespace FastCharts.Core.Tests
             var result = _service.CalculateDataRanges(series);
 
             // Assert
-            result.HasData.Should().BeTrue();
-            result.HasX.Should().BeTrue();
-            result.HasPrimary.Should().BeTrue();
-            result.XRange.Min.Should().Be(0);
-            result.XRange.Max.Should().Be(10);
-            result.PrimaryYRange.Min.Should().Be(10);
-            result.PrimaryYRange.Max.Should().Be(20);
+            Assert.True(result.HasData);
+            Assert.True(result.HasX);
+            Assert.True(result.HasPrimary);
+            Assert.Equal(0, result.XRange.Min);
+            Assert.Equal(10, result.XRange.Max);
+            Assert.Equal(10, result.PrimaryYRange.Min);
+            Assert.Equal(20, result.PrimaryYRange.Max);
         }
 
         [Theory]
@@ -109,9 +108,9 @@ namespace FastCharts.Core.Tests
             var result = _service.CalculateDataRanges(series);
 
             // Assert
-            result.HasData.Should().BeTrue();
-            result.PrimaryYRange.Min.Should().Be(expectedMin);
-            result.PrimaryYRange.Max.Should().Be(expectedMax);
+            Assert.True(result.HasData);
+            Assert.Equal(expectedMin, result.PrimaryYRange.Min);
+            Assert.Equal(expectedMax, result.PrimaryYRange.Max);
         }
 
         [Fact]
@@ -136,11 +135,11 @@ namespace FastCharts.Core.Tests
             var result = _service.CalculateDataRanges(series);
 
             // Assert
-            result.HasData.Should().BeTrue();
-            result.XRange.Min.Should().Be(0); // Min of all series
-            result.XRange.Max.Should().Be(8); // Max of all series
-            result.PrimaryYRange.Min.Should().Be(5); // Min of all series
-            result.PrimaryYRange.Max.Should().Be(25); // Max of all series
+            Assert.True(result.HasData);
+            Assert.Equal(0, result.XRange.Min); // Min of all series
+            Assert.Equal(8, result.XRange.Max); // Max of all series
+            Assert.Equal(5, result.PrimaryYRange.Min); // Min of all series
+            Assert.Equal(25, result.PrimaryYRange.Max); // Max of all series
         }
     }
 }

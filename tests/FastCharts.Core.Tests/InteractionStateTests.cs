@@ -1,5 +1,4 @@
 using FastCharts.Core.Interaction;
-using FluentAssertions;
 using Xunit;
 
 namespace FastCharts.Core.Tests;
@@ -13,25 +12,27 @@ public class InteractionStateTests
         var state = new InteractionState();
 
         // Assert
-        state.ShowCrosshair.Should().BeFalse();
-        state.PixelX.Should().Be(0);
-        state.PixelY.Should().Be(0);
-        state.DataX.Should().BeNull();
-        state.DataY.Should().BeNull();
-        state.TooltipText.Should().BeNull();
-        state.TooltipSeries.Should().NotBeNull().And.BeEmpty();
-        state.TooltipLocked.Should().BeFalse();
-        state.TooltipAnchorX.Should().BeNull();
-        state.ShowSelectionRect.Should().BeFalse();
-        state.SelX1.Should().Be(0);
-        state.SelY1.Should().Be(0);
-        state.SelX2.Should().Be(0);
-        state.SelY2.Should().Be(0);
-        state.ShowNearest.Should().BeFalse();
-        state.NearestDataX.Should().Be(0);
-        state.NearestDataY.Should().Be(0);
-        state.LegendHits.Should().NotBeNull().And.BeEmpty();
-        state.IsPanning.Should().BeFalse();
+        Assert.False(state.ShowCrosshair);
+        Assert.Equal(0, state.PixelX);
+        Assert.Equal(0, state.PixelY);
+        Assert.Null(state.DataX);
+        Assert.Null(state.DataY);
+        Assert.Null(state.TooltipText);
+        Assert.NotNull(state.TooltipSeries);
+        Assert.Empty(state.TooltipSeries);
+        Assert.False(state.TooltipLocked);
+        Assert.Null(state.TooltipAnchorX);
+        Assert.False(state.ShowSelectionRect);
+        Assert.Equal(0, state.SelX1);
+        Assert.Equal(0, state.SelY1);
+        Assert.Equal(0, state.SelX2);
+        Assert.Equal(0, state.SelY2);
+        Assert.False(state.ShowNearest);
+        Assert.Equal(0, state.NearestDataX);
+        Assert.Equal(0, state.NearestDataY);
+        Assert.NotNull(state.LegendHits);
+        Assert.Empty(state.LegendHits);
+        Assert.False(state.IsPanning);
     }
 
     [Fact]
@@ -60,23 +61,23 @@ public class InteractionStateTests
         state.IsPanning = true;
 
         // Assert
-        state.ShowCrosshair.Should().BeTrue();
-        state.PixelX.Should().Be(123.45);
-        state.PixelY.Should().Be(678.90);
-        state.DataX.Should().Be(10.5);
-        state.DataY.Should().Be(20.7);
-        state.TooltipText.Should().Be("Test tooltip");
-        state.TooltipLocked.Should().BeTrue();
-        state.TooltipAnchorX.Should().Be(15.3);
-        state.ShowSelectionRect.Should().BeTrue();
-        state.SelX1.Should().Be(100);
-        state.SelY1.Should().Be(200);
-        state.SelX2.Should().Be(150);
-        state.SelY2.Should().Be(250);
-        state.ShowNearest.Should().BeTrue();
-        state.NearestDataX.Should().Be(42.1);
-        state.NearestDataY.Should().Be(84.2);
-        state.IsPanning.Should().BeTrue();
+        Assert.True(state.ShowCrosshair);
+        Assert.Equal(123.45, state.PixelX);
+        Assert.Equal(678.90, state.PixelY);
+        Assert.Equal(10.5, state.DataX);
+        Assert.Equal(20.7, state.DataY);
+        Assert.Equal("Test tooltip", state.TooltipText);
+        Assert.True(state.TooltipLocked);
+        Assert.Equal(15.3, state.TooltipAnchorX);
+        Assert.True(state.ShowSelectionRect);
+        Assert.Equal(100, state.SelX1);
+        Assert.Equal(200, state.SelY1);
+        Assert.Equal(150, state.SelX2);
+        Assert.Equal(250, state.SelY2);
+        Assert.True(state.ShowNearest);
+        Assert.Equal(42.1, state.NearestDataX);
+        Assert.Equal(84.2, state.NearestDataY);
+        Assert.True(state.IsPanning);
     }
 
     [Fact]
@@ -96,8 +97,8 @@ public class InteractionStateTests
         state.TooltipSeries.Add(tooltipValue);
 
         // Assert
-        state.TooltipSeries.Should().HaveCount(1);
-        state.TooltipSeries[0].Should().BeSameAs(tooltipValue);
+        Assert.Single(state.TooltipSeries);
+        Assert.Same(tooltipValue, state.TooltipSeries[0]);
     }
 
     [Fact]
@@ -118,8 +119,8 @@ public class InteractionStateTests
         state.LegendHits.Add(legendHit);
 
         // Assert
-        state.LegendHits.Should().HaveCount(1);
-        state.LegendHits[0].Should().BeSameAs(legendHit);
+        Assert.Single(state.LegendHits);
+        Assert.Same(legendHit, state.LegendHits[0]);
     }
 
     [Fact]
@@ -137,8 +138,8 @@ public class InteractionStateTests
         state.DataY = null;
 
         // Assert
-        state.DataX.Should().BeNull();
-        state.DataY.Should().BeNull();
+        Assert.Null(state.DataX);
+        Assert.Null(state.DataY);
     }
 
     [Fact]
@@ -154,6 +155,6 @@ public class InteractionStateTests
         state.TooltipAnchorX = null;
 
         // Assert
-        state.TooltipAnchorX.Should().BeNull();
+        Assert.Null(state.TooltipAnchorX);
     }
 }

@@ -2,7 +2,6 @@ using System;
 using System.Linq;
 using FastCharts.Core.Primitives;
 using FastCharts.Core.Series;
-using FluentAssertions;
 using Xunit;
 
 namespace FastCharts.Core.Tests.Series
@@ -21,8 +20,8 @@ namespace FastCharts.Core.Tests.Series
             var first = series.GetRenderData(800);
             var second = series.GetRenderData(800);
 
-            ReferenceEquals(first, second).Should().BeTrue("small datasets must not be copied on every frame");
-            ReferenceEquals(first, series.Data).Should().BeTrue();
+            Assert.True(ReferenceEquals(first, second), "small datasets must not be copied on every frame");
+            Assert.True(ReferenceEquals(first, series.Data));
         }
 
         [Fact]
@@ -35,7 +34,7 @@ namespace FastCharts.Core.Tests.Series
 
             var renderData = series.GetRenderData(800);
 
-            ReferenceEquals(renderData, series.Data).Should().BeTrue();
+            Assert.True(ReferenceEquals(renderData, series.Data));
         }
 
         [Fact]
@@ -46,8 +45,8 @@ namespace FastCharts.Core.Tests.Series
             var first = series.GetRenderData(500);
             var second = series.GetRenderData(500);
 
-            first.Count.Should().BeLessThan(10000);
-            ReferenceEquals(first, second).Should().BeTrue("same viewport and unchanged data must hit the cache");
+            Assert.True(first.Count < 10000);
+            Assert.True(ReferenceEquals(first, second), "same viewport and unchanged data must hit the cache");
         }
 
         [Fact]
@@ -59,8 +58,8 @@ namespace FastCharts.Core.Tests.Series
             series.AddPoint(new PointD(10000, 10000));
             var second = series.GetRenderData(500);
 
-            ReferenceEquals(first, second).Should().BeFalse("adding a point must invalidate the resample cache");
-            second[second.Count - 1].X.Should().Be(10000);
+            Assert.False(ReferenceEquals(first, second), "adding a point must invalidate the resample cache");
+            Assert.Equal(10000, second[second.Count - 1].X);
         }
 
         [Fact]
@@ -71,7 +70,7 @@ namespace FastCharts.Core.Tests.Series
             var narrow = series.GetRenderData(200);
             var wide = series.GetRenderData(2000);
 
-            wide.Count.Should().BeGreaterThan(narrow.Count);
+            Assert.True(wide.Count > narrow.Count);
         }
 
         [Fact]
@@ -81,8 +80,8 @@ namespace FastCharts.Core.Tests.Series
 
             series.ReplacePoints(new[] { new PointD(5, 5), new PointD(6, 6) });
 
-            series.Data.Should().HaveCount(2);
-            series.Data[0].X.Should().Be(5);
+            Assert.Equal(2, series.Data.Count);
+            Assert.Equal(5, series.Data[0].X);
         }
     }
 }

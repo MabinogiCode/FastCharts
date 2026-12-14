@@ -4,7 +4,6 @@ using FastCharts.Core.Interaction.Behaviors;
 using FastCharts.Core.Primitives;
 using FastCharts.Core.Series;
 
-using FluentAssertions;
 
 using Xunit;
 
@@ -26,10 +25,10 @@ public class NearestPointBehaviorTests
         var handled = Move(model, 48 + 200, 16 + 50);
 
         // Assert
-        handled.Should().BeTrue();
-        model.InteractionState!.ShowNearest.Should().BeTrue();
-        model.InteractionState.NearestDataX.Should().Be(5);
-        model.InteractionState.NearestDataY.Should().Be(5);
+        Assert.True(handled);
+        Assert.True(model.InteractionState!.ShowNearest);
+        Assert.Equal(5, model.InteractionState.NearestDataX);
+        Assert.Equal(5, model.InteractionState.NearestDataY);
     }
 
     [Fact]
@@ -43,7 +42,7 @@ public class NearestPointBehaviorTests
         Move(model, 48 + 200, 16 + 50);
 
         // Assert
-        model.InteractionState!.ShowNearest.Should().BeFalse();
+        Assert.False(model.InteractionState!.ShowNearest);
     }
 
     [Fact]
@@ -58,7 +57,7 @@ public class NearestPointBehaviorTests
         Move(model, 48 + 400, 16 + 50);
 
         // Assert
-        model.InteractionState!.ShowNearest.Should().BeFalse();
+        Assert.False(model.InteractionState!.ShowNearest);
     }
 
     [Fact]
@@ -73,9 +72,9 @@ public class NearestPointBehaviorTests
         Move(model, 48 + 200, 16 + 50);
 
         // Assert
-        model.InteractionState!.ShowNearest.Should().BeTrue();
-        model.InteractionState.NearestDataY.Should().Be(1500);
-        model.InteractionState.NearestYAxisIndex.Should().Be(1);
+        Assert.True(model.InteractionState!.ShowNearest);
+        Assert.Equal(1500, model.InteractionState.NearestDataY);
+        Assert.Equal(1, model.InteractionState.NearestYAxisIndex);
     }
 
     private static ChartModel CreateModel(params SeriesBase[] series)

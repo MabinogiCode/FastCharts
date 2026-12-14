@@ -1,7 +1,6 @@
 using FastCharts.Core.Primitives;
 using FastCharts.Core.Series;
 
-using FluentAssertions;
 
 using Xunit;
 
@@ -20,8 +19,8 @@ public class BarSeriesTests
         })
         { Width = 0.5 };
 
-        s.GetWidthFor(0).Should().Be(0.5);
-        s.GetWidthFor(1).Should().Be(0.5);
+        Assert.Equal(0.5, s.GetWidthFor(0));
+        Assert.Equal(0.5, s.GetWidthFor(1));
     }
 
     [Fact]
@@ -34,7 +33,7 @@ public class BarSeriesTests
             new BarPoint(5, 3),
         });
         // min dx = 2 => width ~ 1.6
-        s.GetWidthFor(1).Should().BeApproximately(1.6, 1e-6);
+        Assert.InRange(s.GetWidthFor(1), (1.6) - (1e-6), (1.6) + (1e-6));
     }
 
     [Fact]
@@ -49,10 +48,10 @@ public class BarSeriesTests
         var xr = s.GetXRange();
         var yr = s.GetYRange();
 
-        xr.Min.Should().BeLessThan(10);
-        xr.Max.Should().BeGreaterThan(20);
-        yr.Min.Should().BeLessThanOrEqualTo(-3);
-        yr.Max.Should().BeGreaterThanOrEqualTo(2);
+        Assert.True(xr.Min < 10);
+        Assert.True(xr.Max > 20);
+        Assert.True(yr.Min <= -3);
+        Assert.True(yr.Max >= 2);
     }
 
     [Fact]
@@ -65,8 +64,8 @@ public class BarSeriesTests
             new BarPoint(3, 3),
         });
 
-        s.GetAutoWidth().Should().BeApproximately(0.8, 1e-12);
-        s.GetWidthFor(0).Should().BeApproximately(0.8, 1e-12);
-        s.GetWidthFor(1).Should().Be(5);
+        Assert.InRange(s.GetAutoWidth(), (0.8) - (1e-12), (0.8) + (1e-12));
+        Assert.InRange(s.GetWidthFor(0), (0.8) - (1e-12), (0.8) + (1e-12));
+        Assert.Equal(5, s.GetWidthFor(1));
     }
 }

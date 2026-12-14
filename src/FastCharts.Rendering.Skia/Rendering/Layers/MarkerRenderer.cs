@@ -5,14 +5,11 @@ namespace FastCharts.Rendering.Skia.Rendering.Layers;
 
 /// <summary>
 /// Shared marker drawing for scatter points and line series markers.
+/// Accepts a caller-owned reusable <see cref="SKPath"/> to eliminate per-point native allocations.
 /// </summary>
 internal static class MarkerRenderer
 {
-    /// <summary>
-    /// Draws a single marker centered on (px, py). For stroke-based shapes (Cross, Plus)
-    /// the paint style is switched temporarily to stroke.
-    /// </summary>
-    public static void Draw(SKCanvas canvas, MarkerShape shape, float px, float py, float half, SKPaint paint)
+    public static void Draw(SKCanvas canvas, MarkerShape shape, float px, float py, float half, SKPaint paint, SKPath? scratchPath = null)
     {
         switch (shape)
         {
@@ -22,24 +19,50 @@ internal static class MarkerRenderer
 
             case MarkerShape.Triangle:
                 {
-                    using var path = new SKPath();
-                    path.MoveTo(px, py - half);
-                    path.LineTo(px - half, py + half);
-                    path.LineTo(px + half, py + half);
-                    path.Close();
-                    canvas.DrawPath(path, paint);
+                    var owned = scratchPath == null;
+                    var path = scratchPath ?? new SKPath();
+                    try
+                    {
+                        path.Rewind();
+                        path.MoveTo(px, py - half);
+                        path.LineTo(px - half, py + half);
+                        path.LineTo(px + half, py + half);
+                        path.Close();
+                        canvas.DrawPath(path, paint);
+                    }
+                    finally
+                    {
+                        if (owned)
+                        {
+                            path.Dispose();
+                        }
+                    }
+
                     break;
                 }
 
             case MarkerShape.Diamond:
                 {
-                    using var path = new SKPath();
-                    path.MoveTo(px, py - half);
-                    path.LineTo(px + half, py);
-                    path.LineTo(px, py + half);
-                    path.LineTo(px - half, py);
-                    path.Close();
-                    canvas.DrawPath(path, paint);
+                    var owned = scratchPath == null;
+                    var path = scratchPath ?? new SKPath();
+                    try
+                    {
+                        path.Rewind();
+                        path.MoveTo(px, py - half);
+                        path.LineTo(px + half, py);
+                        path.LineTo(px, py + half);
+                        path.LineTo(px - half, py);
+                        path.Close();
+                        canvas.DrawPath(path, paint);
+                    }
+                    finally
+                    {
+                        if (owned)
+                        {
+                            path.Dispose();
+                        }
+                    }
+
                     break;
                 }
 

@@ -16,7 +16,7 @@ public sealed class ZoomWheelBehavior : IBehavior
     /// <inheritdoc />
     public bool OnEvent(ChartModel model, InteractionEvent ev)
     {
-        if (ev.Type != PointerEventType.Wheel)
+        if (ev.Type != PointerEventType.Wheel || FastCharts.Core.Utilities.DoubleUtils.IsZero(ev.WheelDelta, 0.0))
         {
             return false;
         }

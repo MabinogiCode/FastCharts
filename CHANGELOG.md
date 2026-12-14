@@ -7,7 +7,43 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### ⚠️ **Breaking Changes (v2.0)**
+
+- **Zero external dependencies in `FastCharts.Core` and no ReactiveUI coupling in `FastCharts.Wpf`**: `ReactiveUI`, `ReactiveUI.WPF`, `DynamicData`, and `System.Reactive` have been removed from the library packages. `ChartModel`, `InteractionState`, and `ChartViewModel` now inherit from a lightweight `ObservableObject` (`INotifyPropertyChanged`), and `ChartViewModel` commands use `DelegateCommand` (`ICommand`). Applications using ReactiveUI continue to work seamlessly via standard `INotifyPropertyChanged` (`WhenAnyValue`, etc.).
+- **Unified logarithmic axis stack**: `LogNumericAxis`, `LogScale`, and `LogTicker` have been consolidated into `LogarithmicAxis`, `LogarithmicScale`, and `LogarithmicTicker` (with `MinPositiveValue`, `SetVisibleRangeByPowers`, `GetVisibleRangePowers`, `IsValidValue`, and `ClampValue` now on `LogarithmicAxis`).
+- **Removed dead/obsolete v1 API surface**: removed unused DI container (`SimpleServiceContainer`, `ServiceCollectionExtensions`, `FastChartsOptions`), unused v1 abstractions (`INotifyPropertyChanged`, `IChartModelMvvm`, `ICommandSupport`, `IDownsampler`, `IHitTester`, `IPainter`, `ITextMeasurer`, `IRenderer`, `IRenderSurface`, `ISeries` in `Abstractions`, `Margin`, `RectD`, `NumericTicker*`, `SkiaPainter`, `SkiaTextMeasurer`, `RenderingHelper`, and legacy WPF `Axes`/`Contracts`/`Downsampling` types).
+- **Consistent parameter validation**: `SkiaChartRenderer.ExportPng(model, stream, ...)` now throws `ArgumentNullException` when `destination` is `null` (matching `ExportPngAsync`); `ChartModel.AddSeries(null!)` throws `ArgumentNullException`; `StreamingLineSeries.MaxPointCount` rejects values `<= 0` with `ArgumentOutOfRangeException`.
+- **`SkiaChartRenderer` implements `IDisposable`**: dispose renderer instances (or call `ClearCaches()`) to release native Skia `SKImage`/`SKPath` caches promptly.
+
 ### ✨ **Added**
+
+- **Custom renderer extensibility**: `SkiaRenderContext`, `SkiaChartRenderer.RegisterSeriesRenderer<TSeries>`, and `SkiaChartRenderer.RegisterAnnotationRenderer<TAnnotation>` enable third-party series and annotations without modifying library source.
+- **Completed chart features**:
+  - `ChartModel.ShowTitle` (defaults to `false` to preserve default margins) renders `ChartModel.Title` above the plot with `PlotLayout.TitleReservedHeight`.
+  - `PinnedTooltip` instances are rendered by `SkiaChartRenderer` and repositioned on zoom/pan/wheel using `PlotLayout` + `AxisCoordinates`.
+  - `SeriesBase.ZIndex` controls series rendering order.
+  - `AxisBase.ShowMinorTicks` draws minor tick marks on X, primary Y, and secondary Y axes.
+  - `IAnnotation.IncludeInAutoFit` is honored by `AutoFitDataRange` for `AnnotationLine` and `AnnotationRange`.
+  - `AxisBase.IsInverted` flips coordinate mapping, tick/grid layout, series/heatmap rendering, and pan/zoom/linked-axis interactions (e.g., depth charts with 0 at top).
+- **WPF `FastChart` improvements**: added `AutoFitOnLoad` and `UseDefaultBehaviors` dependency properties, exposed `Renderer` property and `RenderError` event, added mouse capture during drag interactions, and replaced `DateTime.UtcNow` throttling with monotonic `Stopwatch.GetTimestamp()`.
+- **Polymorphic `AxisBase`**: virtual `IsLinear`, `ToNormalized`, `FromNormalized`, `FormatValue`, and `SetVisibleRange` remove type-switch coupling across axes, ticks, and rendering.
+
+### ⚡ **Performance**
+
+- **O(1) streaming FIFO & O(log N) rolling window**: `StreamingLineSeries` is now backed by `PointRingBuffer` instead of `List<T>.RemoveRange(0, n)`, eliminating O(N) array shifts on every point.
+- **O(N) Bollinger Bands**: replaced O(N * period) variance recalculation with a sliding window.
+- **High-volume 100k–1M point LOD across all series types**: added direct pinned-buffer pixel rasterization in `ScatterLayer` (~11.3 ms / 88 FPS at 1M points on CPU, 10 KB/frame), pixel-column OHLC+volume aggregation in `OhlcLayer` (~25.3 ms at 1M candles), and pixel-column envelope aggregation in `BarLayer` (~12.6 ms / 80 FPS at 1M bars), with automatic switch back to detailed vector drawing when zoomed in; added `LargeVolumeRenderBenchmarks`.
+- **Skia rendering hot path**: viewport culling added to `BarLayer`, `StackedBarLayer`, `OhlcLayer`, `ErrorBarLayer`, `ScatterLayer`, `HeatmapLayer` (non-linear), and `LineLayer.DrawMarkers`; hoisted `SKPaint` allocations out of loops in `OhlcLayer` and `StackedBarLayer`; shared single-pass tick computation between `GridLayer` and `AxesTicksLayer`; `SKShader.CreateLinearGradient` in `ColorBarLayer`; `GetRenderData` decimation used in `AreaBandLayer` and `StepLineLayer`; reusable scratch `SKPath` in `MarkerRenderer`; zero-copy `ListSegment` window slicing in `LineSeries`.
+- **Zero-allocation mouse hover**: `FastChart.OnSkiaMouseMove` skips redraws when no behavior handles the event; `LegendHit` and `TooltipSeriesValue` are lightweight DTOs without `INotifyPropertyChanged` overhead.
+
+### 🛠️ **Fixed (Audit Remediation)**
+
+- **Tickers & numeric robustness**: fixed pre-1899 OA date clamping in `DateTickerHelper` (`-657434.0..DateTime.MaxValue.ToOADate()`), added sub-minute date steps (`1s`/`10s`/`1m`), guarded `NaN`/`Infinity`/`[-1e308, 1e308]` across `NiceTicker`, `DateTicker`, `CategoryTicker`, `LogarithmicTicker`, `LinearScale`, `LogarithmicScale`, `DataHelper.GetMinMax`, `ColorAxis`, `LttbResampler`, and `Indicators.Sma`; fixed `NaN` gap splitting on linear and logarithmic axes (`AxisCoordinates.ToNormalized` preserves `NaN`); fixed `HeatmapSeries` `long` index overflow; fixed exact change detection in `AxisBase.VisibleRange` for deep zoom at large magnitudes; fixed mojibake (`"?"` -> `"∞"` / `"-∞"` / `"→"`) in `ScientificNumberFormatter` and `RenderMetrics`.
+- **Rendering purity & theming**: `SkiaChartRenderer.Render` no longer mutates `XAxis`/`YAxis.VisibleRange` on degenerate ranges; `RenderToBitmap` disposes `SKBitmap` on exception; `AxesTicksLayer` honors `LogarithmicAxis.NumberFormatter` and `DateTimeAxis` on Y; dark/light theme colors applied to tooltips and annotations; `ColorBarLayer` offsets past secondary Y axis labels; `TooltipSeriesValue` resolves exact series swatch colors and wraps palette indices modulo `palette.Count`.
+- **Lifecycle & memory leaks**: `ChartModel.Dispose()` clears `Legend.Items`, `Annotations`, `LegendHits`, and `TooltipSeries` and raises internal `Disposing` so `ChartLinkGroup` (now using `WeakReference<ChartModel>`) auto-unlinks disposed models; `FastChart.OnUnloaded` clears renderer caches; `LegendToggleBehavior` marks `InteractionEvent.Handled = true` and syncs legend visibility; `LogarithmicAxisExtensions.UseLogarithmicXAxis`/`YAxis` now replace the axes on `ChartModel`; `SeriesDataBinder` handles `Dispose()` safely and batches initial `Configure(...)` refreshes.
+- **Test suite licensing**: migrated all test projects off commercial `FluentAssertions` v8 to pure xUnit `Assert` (zero third-party assertion dependencies).
+
+### ✨ **Added (Previous Unreleased)**
 
 - **Heatmap** (`HeatmapSeries`, `model.AddHeatmap(values, columns, rows, xMin, xMax, yMin, yMax)`): a uniform grid drawn as flat-colored cells; NaN cells stay empty. Values are row-major, row 0 is the lowest Y.
 - **Color axis** (`model.ColorAxis`): `ColorGradient` / `ColorStop`, presets in `ColorGradients` (`Viridis` by default, `Heat`, `CoolWarm`, `Grayscale`), auto or fixed `Range`, `NoDataColor`, and a color bar drawn right of the plot (`IsVisible`, `Title`). `PlotLayout` reserves its room, so behaviors and renderer stay aligned.

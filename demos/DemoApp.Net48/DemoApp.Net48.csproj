@@ -24,8 +24,6 @@
     <ProjectReference Include="..\..\src\FastCharts.Wpf\FastCharts.Wpf.csproj" />
   </ItemGroup>
   <ItemGroup Condition="'$(OS)'=='Windows_NT'">
-    <!-- Updated to match FastCharts.Wpf dependency to avoid NU1605 downgrade warning -->
-    <PackageReference Include="DynamicData" />
     <!-- Explicit references pin the System.* facades so the compiler and the runtime unify on one version (MSB3277) -->
     <PackageReference Include="System.Buffers" />
     <PackageReference Include="System.Numerics.Vectors" />

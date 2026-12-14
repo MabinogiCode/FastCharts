@@ -7,7 +7,6 @@ using FastCharts.Core.Series;
 using FastCharts.Rendering.Skia;
 using FastCharts.Rendering.Skia.Rendering;
 
-using FluentAssertions;
 
 using SkiaSharp;
 
@@ -25,7 +24,7 @@ public class LogAxisRenderingTests
     public void PixelMapperMapsLogAxisLogarithmically()
     {
         // Arrange
-        var axis = new LogNumericAxis();
+        var axis = new LogarithmicAxis();
         axis.SetVisibleRange(1, 100);
         var plot = new SKRect(0, 0, 100, 100);
 
@@ -33,7 +32,7 @@ public class LogAxisRenderingTests
         var py = PixelMapper.Y(10.0, axis, plot);
 
         // Assert
-        py.Should().BeApproximately(50f, 1e-3f);
+        Assert.InRange(py, (50f) - (1e-3f), (50f) + (1e-3f));
     }
 
     [Fact]
@@ -47,7 +46,7 @@ public class LogAxisRenderingTests
         var px = PixelMapper.X(50.0, axis, plot);
 
         // Assert
-        px.Should().BeApproximately(35f, 1e-3f);
+        Assert.InRange(px, (35f) - (1e-3f), (35f) + (1e-3f));
     }
 
     [Fact]
@@ -63,7 +62,7 @@ public class LogAxisRenderingTests
         var value = PixelMapper.ToDataX(px, axis, plot);
 
         // Assert
-        value.Should().BeApproximately(316.0, 0.01);
+        Assert.InRange(value, (316.0) - (0.01), (316.0) + (0.01));
     }
 
     [Fact]
@@ -73,17 +72,18 @@ public class LogAxisRenderingTests
         using var model = new ChartModel();
         model.AddSeries(new LineSeries(Enumerable.Range(1, 100).Select(i => new PointD(i, i * i))));
         model.YAxis.VisibleRange = new FRange(1, 10000);
-        var warmRenderer = new SkiaChartRenderer();
+        using var warmRenderer = new SkiaChartRenderer();
         ExportBytes(warmRenderer, model);
 
         // Act: same visible range, different transform
         model.SetYAxisLogarithmic();
         var fromWarmCache = ExportBytes(warmRenderer, model);
-        var fromScratch = ExportBytes(new SkiaChartRenderer(), model);
+        using var freshRenderer = new SkiaChartRenderer();
+        var fromScratch = ExportBytes(freshRenderer, model);
 
         // Assert
-        model.YAxis.VisibleRange.Should().Be(new FRange(1, 10000));
-        fromWarmCache.Should().Equal(fromScratch, "the line cache must not reuse geometry projected with the old axis");
+        Assert.Equal(new FRange(1, 10000), model.YAxis.VisibleRange);
+        Assert.Equal(fromScratch, fromWarmCache);
     }
 
     private static byte[] ExportBytes(SkiaChartRenderer renderer, ChartModel model)

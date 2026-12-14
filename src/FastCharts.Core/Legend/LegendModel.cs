@@ -1,6 +1,5 @@
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
-using System.Linq;
 using FastCharts.Core.Series;
 
 namespace FastCharts.Core.Legend;
@@ -14,13 +13,15 @@ public sealed class LegendModel
     /// Gets the legend entries.
     /// </summary>
     public ObservableCollection<LegendItem> Items { get; } = new();
+
     /// <summary>
     /// Gets or sets whether the legend is drawn.
     /// </summary>
     public bool IsVisible { get; set; } = true;
 
     /// <summary>
-    /// Rebuilds the entries from the series (heatmaps are skipped: the color bar is their legend); untitled series are named "Series N".
+    /// Rebuilds the entries from the series (heatmaps are skipped: the color bar is their legend);
+    /// preserves each series' visibility and names untitled series "Series N".
     /// </summary>
     public void SyncFromSeries(IReadOnlyList<SeriesBase> seriesList)
     {
@@ -30,11 +31,11 @@ public sealed class LegendModel
             var s = seriesList[i];
             if (s is HeatmapSeries)
             {
-                continue; // its colors are explained by the color bar, not by a legend swatch
+                continue;
             }
 
             var title = s.Title ?? $"Series {i + 1}";
-            Items.Add(new LegendItem(title, s, i));
+            Items.Add(new LegendItem(title, s, i) { IsVisible = s.IsVisible });
         }
     }
 
@@ -43,6 +44,14 @@ public sealed class LegendModel
     /// </summary>
     public LegendItem? FindBySeries(SeriesBase s)
     {
-        return Items.FirstOrDefault(it => ReferenceEquals(it.SeriesReference, s));
+        for (var i = 0; i < Items.Count; i++)
+        {
+            if (ReferenceEquals(Items[i].SeriesReference, s))
+            {
+                return Items[i];
+            }
+        }
+
+        return null;
     }
 }

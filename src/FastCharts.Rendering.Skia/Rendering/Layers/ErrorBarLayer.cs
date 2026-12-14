@@ -1,44 +1,83 @@
+using System;
 using FastCharts.Core.Series;
 using FastCharts.Rendering.Skia.Helpers;
-
 using SkiaSharp;
 
-namespace FastCharts.Rendering.Skia.Rendering.Layers
+namespace FastCharts.Rendering.Skia.Rendering.Layers;
+
+internal sealed class ErrorBarLayer : ISeriesSubLayer
 {
-    internal sealed class ErrorBarLayer : ISeriesSubLayer
+    public void Render(RenderContext ctx)
     {
-        public void Render(RenderContext ctx)
+        for (var i = 0; i < ctx.Model.Series.Count; i++)
         {
-            var model = ctx.Model; var pr = ctx.PlotRect; var palette = model.Theme.SeriesPalette;
-            foreach (var s in model.Series)
+            if (ctx.Model.Series[i] is ErrorBarSeries es)
             {
-                if (s is not ErrorBarSeries es || es.IsEmpty || !es.IsVisible)
+                RenderSingle(ctx, es);
+            }
+        }
+    }
+
+    public static void RenderSingle(RenderContext ctx, ErrorBarSeries es)
+    {
+        if (es.IsEmpty || !es.IsVisible)
+        {
+            return;
+        }
+
+        var model = ctx.Model;
+        var pr = ctx.PlotRect;
+        var useSecondary = es.YAxisIndex == 1 && model.YAxisSecondary != null && ctx.SecondaryYRange.HasValue;
+        var yAxis = useSecondary ? model.YAxisSecondary! : model.YAxis;
+        var xr = ctx.XRange;
+        var yr = useSecondary ? ctx.SecondaryYRange!.Value : ctx.YRange;
+
+        lock (es.SyncRoot)
+        {
+            if (es.IsEmpty)
+            {
+                return;
+            }
+
+            var c = SeriesColorResolver.ResolveSeriesColor(model, es, model.Theme.SeriesPalette);
+            using var pen = new SKPaint
+            {
+                IsAntialias = true,
+                Style = SKPaintStyle.Stroke,
+                StrokeWidth = (float)Math.Max(1.0, es.StrokeThickness),
+                Color = new SKColor(c.R, c.G, c.B, c.A)
+            };
+            var cap = es.GetCapWidth() * 0.5;
+
+            ctx.Canvas.Save();
+            ctx.Canvas.ClipRect(pr);
+
+            for (var i = 0; i < es.Data.Count; i++)
+            {
+                var p = es.Data[i];
+                if (double.IsNaN(p.X) || double.IsInfinity(p.X) || p.X + cap < xr.Min || p.X - cap > xr.Max)
                 {
                     continue;
                 }
-                // The series may be fed from another thread: read it under its lock
-                lock (es.SyncRoot)
+
+                var neg = p.NegativeError ?? p.PositiveError;
+                var xC = PixelMapper.X(p.X, model.XAxis, xr, pr);
+                var yTop = PixelMapper.Y(p.Y + p.PositiveError, yAxis, yr, pr);
+                var yBot = PixelMapper.Y(p.Y - neg, yAxis, yr, pr);
+                var xL = PixelMapper.X(p.X - cap, model.XAxis, xr, pr);
+                var xR = PixelMapper.X(p.X + cap, model.XAxis, xr, pr);
+
+                if (!PixelMapper.IsFinite(xC) || !PixelMapper.IsFinite(yTop) || !PixelMapper.IsFinite(yBot))
                 {
-                    var c = SeriesColorResolver.ResolveSeriesColor(model, es, palette);
-                    using var pen = new SKPaint { IsAntialias = true, Style = SKPaintStyle.Stroke, StrokeWidth = (float)System.Math.Max(1.0, es.StrokeThickness), Color = new SKColor(c.R, c.G, c.B, c.A) };
-                    double cap = es.GetCapWidth() * 0.5;
-                    ctx.Canvas.Save(); ctx.Canvas.ClipRect(pr);
-                    foreach (var p in es.Data)
-                    {
-                        double neg = p.NegativeError ?? p.PositiveError;
-                        float xC = PixelMapper.X(p.X, model.XAxis, pr);
-                        var yAxis = (es.YAxisIndex == 1 && model.YAxisSecondary != null) ? model.YAxisSecondary : model.YAxis;
-                        float yTop = PixelMapper.Y(p.Y + p.PositiveError, yAxis, pr);
-                        float yBot = PixelMapper.Y(p.Y - neg, yAxis, pr);
-                        float xL = PixelMapper.X(p.X - cap, model.XAxis, pr);
-                        float xR = PixelMapper.X(p.X + cap, model.XAxis, pr);
-                        ctx.Canvas.DrawLine(xC, yTop, xC, yBot, pen);
-                        ctx.Canvas.DrawLine(xL, yTop, xR, yTop, pen);
-                        ctx.Canvas.DrawLine(xL, yBot, xR, yBot, pen);
-                    }
-                    ctx.Canvas.Restore();
+                    continue;
                 }
+
+                ctx.Canvas.DrawLine(xC, yTop, xC, yBot, pen);
+                ctx.Canvas.DrawLine(xL, yTop, xR, yTop, pen);
+                ctx.Canvas.DrawLine(xL, yBot, xR, yBot, pen);
             }
+
+            ctx.Canvas.Restore();
         }
     }
 }

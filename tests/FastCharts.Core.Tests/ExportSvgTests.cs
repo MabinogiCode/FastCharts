@@ -5,7 +5,6 @@ using FastCharts.Core;
 using FastCharts.Core.Series;
 using FastCharts.Core.Services;
 using FastCharts.Rendering.Skia;
-using FluentAssertions;
 using Xunit;
 
 namespace FastCharts.Core.Tests
@@ -31,10 +30,10 @@ namespace FastCharts.Core.Tests
 
             renderer.ExportSvg(model, stream, 640, 480);
 
-            stream.Length.Should().BeGreaterThan(0);
+            Assert.True(stream.Length > 0);
             var svg = System.Text.Encoding.UTF8.GetString(stream.ToArray());
-            svg.Should().Contain("<svg");
-            svg.Should().Contain("640");
+            Assert.Contains("<svg", svg);
+            Assert.Contains("640", svg);
         }
 
         [Fact]
@@ -47,7 +46,7 @@ namespace FastCharts.Core.Tests
             renderer.ExportSvg(model, stream, 400, 300);
 
             var svg = System.Text.Encoding.UTF8.GetString(stream.ToArray());
-            svg.Should().Contain("path", "series must be exported as vector paths");
+            Assert.Contains("path", svg);
         }
 
         [Fact]
@@ -57,9 +56,9 @@ namespace FastCharts.Core.Tests
             var renderer = new SkiaChartRenderer();
             using var stream = new MemoryStream();
 
-            FluentActions.Invoking(() => renderer.ExportSvg(null!, stream, 100, 100)).Should().Throw<ArgumentNullException>();
-            FluentActions.Invoking(() => renderer.ExportSvg(model, null!, 100, 100)).Should().Throw<ArgumentNullException>();
-            FluentActions.Invoking(() => renderer.ExportSvg(model, stream, 0, 100)).Should().Throw<ArgumentOutOfRangeException>();
+            Assert.Throws<ArgumentNullException>(() => renderer.ExportSvg(null!, stream, 100, 100));
+            Assert.Throws<ArgumentNullException>(() => renderer.ExportSvg(model, null!, 100, 100));
+            Assert.Throws<ArgumentOutOfRangeException>(() => renderer.ExportSvg(model, stream, 0, 100));
         }
 
         [Fact]
@@ -69,14 +68,14 @@ namespace FastCharts.Core.Tests
             var service = new ChartExportService(new SkiaChartRenderer());
 
             var svg = service.ExportToSvgString(model, 320, 240);
-            svg.Should().Contain("<svg");
+            Assert.Contains("<svg", svg);
 
             var path = Path.Combine(Path.GetTempPath(), $"fastcharts-test-{Guid.NewGuid():N}.svg");
             try
             {
                 service.ExportToSvgFile(model, path, 320, 240);
-                File.Exists(path).Should().BeTrue();
-                new FileInfo(path).Length.Should().BeGreaterThan(0);
+                Assert.True(File.Exists(path));
+                Assert.True(new FileInfo(path).Length > 0);
             }
             finally
             {
@@ -101,7 +100,7 @@ namespace FastCharts.Core.Tests
 
             renderer.ExportSvg(model, stream, 500, 300);
 
-            stream.Length.Should().BeGreaterThan(0);
+            Assert.True(stream.Length > 0);
         }
     }
 }
