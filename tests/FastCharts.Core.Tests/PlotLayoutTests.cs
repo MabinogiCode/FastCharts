@@ -1,3 +1,5 @@
+using FastCharts.Core.Axes;
+using FastCharts.Core.Formatting;
 using FastCharts.Core.Helpers;
 using FastCharts.Core.Interaction;
 using FastCharts.Core.Interaction.Behaviors;
@@ -59,5 +61,32 @@ public class PlotLayoutTests
         // Assert
         Assert.True(model.InteractionState!.ShowNearest);
         Assert.Equal(10, model.InteractionState.NearestDataX);
+    }
+
+    [Fact]
+    public void ComputeAutomaticallyWidensLeftAndRightMarginsForLongYLabels()
+    {
+        using var shortModel = new ChartModel();
+        shortModel.YAxis.VisibleRange = new FRange(0, 100);
+        var shortArea = PlotLayout.Compute(shortModel, 600, 400);
+
+        using var longModel = new ChartModel();
+        ((NumericAxis)longModel.YAxis).NumberFormatter = new ScientificNumberFormatter(4);
+        longModel.YAxis.VisibleRange = new FRange(-1.25e8, -1.20e8);
+        var longArea = PlotLayout.Compute(longModel, 600, 400);
+
+        Assert.Equal(shortModel.PlotMargins.Left, shortArea.Left);
+        Assert.True(longArea.Left > shortArea.Left, $"Expected widened left margin for long Y labels, got {longArea.Left} vs {shortArea.Left}");
+
+        longModel.AddSeries(new LineSeries(new[] { new PointD(0, -1.25e8), new PointD(1, -1.20e8) }) { YAxisIndex = 1 });
+        var secondary = (NumericAxis)longModel.YAxisSecondary!;
+        secondary.NumberFormatter = new ScientificNumberFormatter(4);
+        secondary.VisibleRange = new FRange(-1.25e8, -1.20e8);
+        var withSecondaryArea = PlotLayout.Compute(longModel, 600, 400);
+
+        Assert.True(
+            PlotLayout.SecondaryAxisLabelWidth(longModel, 600) > PlotLayout.SecondaryAxisMinRightMargin,
+            "Expected secondary Y axis margin to widen for long labels");
+        Assert.True(withSecondaryArea.Right < longArea.Right);
     }
 }

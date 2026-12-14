@@ -119,37 +119,38 @@ jobs:
           path: ./nupkg/*.nupkg
 
       - name: Create GitHub Pre-release
-        uses: actions/create-release@v1
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        with:
-          tag_name: ${{ github.ref }}
-          release_name: FastCharts ${{ steps.get-version.outputs.VERSION }} (Pre-release)
-          draft: false
-          prerelease: true
-          body: |
-            ?? **FastCharts ${{ steps.get-version.outputs.VERSION }} Pre-release**
-            
-            ?? **This is a pre-release version** - use with caution in production!
-            
-            ## ?? NuGet Packages Available
-            - `FastCharts.Core` v${{ steps.get-version.outputs.VERSION }}
-            - `FastCharts.Rendering.Skia` v${{ steps.get-version.outputs.VERSION }}
-            - `FastCharts.Wpf` v${{ steps.get-version.outputs.VERSION }}
-            
-            ## ?? Installation
-            ```bash
-            # For WPF applications
-            dotnet add package FastCharts.Wpf --version ${{ steps.get-version.outputs.VERSION }}
-            
-            # For cross-platform applications  
-            dotnet add package FastCharts.Core --version ${{ steps.get-version.outputs.VERSION }}
-            dotnet add package FastCharts.Rendering.Skia --version ${{ steps.get-version.outputs.VERSION }}
-            ```
-            
-            ## ?? Changes
-            This pre-release includes experimental features and bug fixes. Please test thoroughly before using in production.
-            
-            ## ?? Feedback
-            - ?? [Report Issues](https://github.com/MabinogiCode/FastCharts/issues)
-            - ?? [Discussions](https://github.com/MabinogiCode/FastCharts/discussions)
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          VERSION: ${{ steps.get-version.outputs.VERSION }}
+        run: |
+          $tag = "v$env:VERSION"
+          $notes = @"
+          🧪 **FastCharts $env:VERSION Pre-release**
+
+          ⚠️ **This is a pre-release version** — use with caution in production!
+
+          ## 📦 NuGet Packages Available
+          - ``FastCharts.Core`` v$env:VERSION
+          - ``FastCharts.Rendering.Skia`` v$env:VERSION
+          - ``FastCharts.Wpf`` v$env:VERSION
+
+          ## 💻 Installation
+          ``````bash
+          # For WPF applications
+          dotnet add package FastCharts.Wpf --version $env:VERSION
+
+          # For cross-platform applications
+          dotnet add package FastCharts.Core --version $env:VERSION
+          dotnet add package FastCharts.Rendering.Skia --version $env:VERSION
+          ``````
+
+          ## 📝 Changes
+          See the [CHANGELOG](https://github.com/MabinogiCode/FastCharts/blob/main/CHANGELOG.md) for detailed changes.
+
+          ## 💬 Feedback
+          - 🐛 [Report Issues](https://github.com/MabinogiCode/FastCharts/issues)
+          - 💡 [Discussions](https://github.com/MabinogiCode/FastCharts/discussions)
+          "@
+          $notesFile = Join-Path $env:RUNNER_TEMP "prerelease-notes.md"
+          Set-Content -Path $notesFile -Value $notes -Encoding utf8
+          gh release create $tag --title "FastCharts $env:VERSION (Pre-release)" --notes-file $notesFile --prerelease

@@ -1,4 +1,6 @@
 using System;
+using System.Globalization;
+using FastCharts.Core.Abstractions;
 using FastCharts.Core.Axes;
 using FastCharts.Core.Primitives;
 using FastCharts.Core.Series;
@@ -11,6 +13,10 @@ namespace FastCharts.Core.Helpers;
 /// </summary>
 public static class PlotLayout
 {
+    private const double MaxAutoLabelMargin = 140.0;
+    private const double ApproxCharWidthFactor = 0.58;
+    private const double LabelHorizontalPadding = 8.0;
+
     /// <summary>
     /// Minimum right margin reserved for secondary Y axis labels.
     /// </summary>
@@ -40,6 +46,30 @@ public static class PlotLayout
     }
 
     /// <summary>
+    /// Label band width reserved for the secondary Y axis (at least <see cref="SecondaryAxisMinRightMargin"/>
+    /// when present, widening automatically for long tick labels).
+    /// </summary>
+    public static double SecondaryAxisLabelWidth(ChartModel model, double surfaceWidth = double.PositiveInfinity)
+    {
+        if (model == null)
+        {
+            throw new ArgumentNullException(nameof(model));
+        }
+
+        if (model.YAxisSecondary == null)
+        {
+            return 0.0;
+        }
+
+        var baseMin = Math.Max(model.PlotMargins.Right, SecondaryAxisMinRightMargin);
+        var estimated = EstimateAxisLabelMargin(model.YAxisSecondary, model.Theme);
+        var cap = ValidationHelper.IsFinite(surfaceWidth) && surfaceWidth > 0
+            ? Math.Max(baseMin, Math.Min(MaxAutoLabelMargin, surfaceWidth * 0.35))
+            : MaxAutoLabelMargin;
+        return Math.Max(baseMin, Math.Min(cap, estimated));
+    }
+
+    /// <summary>
     /// Horizontal offset from <c>PlotArea.Right</c> to the left edge of the color bar,
     /// leaving room for secondary Y axis labels when both are shown.
     /// </summary>
@@ -51,7 +81,7 @@ public static class PlotLayout
         }
 
         var secondaryTitleExtra = HasAxisTitle(model.YAxisSecondary) ? AxisTitleReservedSpace : 0.0;
-        return model.YAxisSecondary != null ? SecondaryAxisMinRightMargin + secondaryTitleExtra + 8.0 : 14.0;
+        return model.YAxisSecondary != null ? SecondaryAxisLabelWidth(model) + secondaryTitleExtra + 8.0 : 14.0;
     }
 
     /// <summary>
@@ -69,6 +99,7 @@ public static class PlotLayout
 
     /// <summary>
     /// Plot rectangle of <paramref name="model"/> on a surface of the given size.
+    /// Automatically widens left/right margins when Y-axis tick labels exceed the base margin.
     /// </summary>
     public static PlotArea Compute(ChartModel model, double surfaceWidth, double surfaceHeight)
     {
@@ -82,9 +113,17 @@ public static class PlotLayout
         var extraLeft = HasAxisTitle(model.YAxis) ? AxisTitleReservedSpace : 0.0;
         var extraBottom = HasAxisTitle(model.XAxis) ? AxisTitleReservedSpace : 0.0;
         var extraRight = HasAxisTitle(model.YAxisSecondary) ? AxisTitleReservedSpace : 0.0;
-        var baseRight = EffectiveRightMargin(margins.Right, model.YAxisSecondary != null) + extraRight;
+
+        var leftCap = Math.Max(margins.Left, Math.Min(MaxAutoLabelMargin, surfaceWidth * 0.35));
+        var estimatedLeft = EstimateAxisLabelMargin(model.YAxis, model.Theme);
+        var baseLeft = Math.Max(margins.Left, Math.Min(leftCap, estimatedLeft));
+
+        var baseRight = model.YAxisSecondary != null
+            ? SecondaryAxisLabelWidth(model, surfaceWidth) + extraRight
+            : margins.Right + extraRight;
+
         var effectiveMargins = new Margins(
-            margins.Left + extraLeft,
+            baseLeft + extraLeft,
             margins.Top + extraTop,
             baseRight,
             margins.Bottom + extraBottom);
@@ -96,6 +135,93 @@ public static class PlotLayout
         }
 
         return new PlotArea(area.Left, area.Top, area.Width - ColorBarReservedWidth, area.Height);
+    }
+
+    private static double EstimateAxisLabelMargin(IAxis<double>? axis, ITheme? theme)
+    {
+        if (axis == null)
+        {
+            return 0.0;
+        }
+
+        var range = axis.VisibleRange;
+        if (!ValidationHelper.IsValidRange(range))
+        {
+            return 0.0;
+        }
+
+        var maxChars = 0;
+        maxChars = Math.Max(maxChars, MaxLineLength(FormatSample(axis, range, range.Min)));
+        maxChars = Math.Max(maxChars, MaxLineLength(FormatSample(axis, range, range.Max)));
+        var mid = AxisCoordinates.FromNormalized(axis, range, 0.5);
+        if (ValidationHelper.IsFinite(mid))
+        {
+            maxChars = Math.Max(maxChars, MaxLineLength(FormatSample(axis, range, mid)));
+        }
+
+        if (axis.Ticker != null)
+        {
+            var span = range.Max - range.Min;
+            var approxStep = ValidationHelper.IsFinite(span) && span > 0 ? span / 5.0 : 1.0;
+            var ticks = axis.Ticker.GetTicks(range, approxStep);
+            var limit = Math.Min(ticks.Count, 12);
+            for (var i = 0; i < limit; i++)
+            {
+                var tick = ticks[i];
+                if (tick >= range.Min && tick <= range.Max)
+                {
+                    maxChars = Math.Max(maxChars, MaxLineLength(FormatSample(axis, range, tick)));
+                }
+            }
+        }
+
+        if (maxChars == 0)
+        {
+            return 0.0;
+        }
+
+        var fontSize = theme != null && theme.LabelTextSize > 0 ? theme.LabelTextSize : 11.0;
+        var tickLen = theme != null && theme.TickLength > 0 ? theme.TickLength : 5.0;
+        return Math.Ceiling((maxChars * fontSize * ApproxCharWidthFactor) + tickLen + LabelHorizontalPadding);
+    }
+
+    private static string? FormatSample(IAxis<double> axis, FRange visibleRange, double value)
+    {
+        if (axis is AxisBase axisBase)
+        {
+            return axisBase.FormatValue(value, visibleRange);
+        }
+
+        return value.ToString(axis.LabelFormat ?? "G", CultureInfo.InvariantCulture);
+    }
+
+    private static int MaxLineLength(string? text)
+    {
+        if (string.IsNullOrEmpty(text))
+        {
+            return 0;
+        }
+
+        var max = 0;
+        var current = 0;
+        for (var i = 0; i < text!.Length; i++)
+        {
+            if (text[i] == '\n')
+            {
+                if (current > max)
+                {
+                    max = current;
+                }
+
+                current = 0;
+            }
+            else if (text[i] != '\r')
+            {
+                current++;
+            }
+        }
+
+        return current > max ? current : max;
     }
 
     /// <summary>

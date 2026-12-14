@@ -16,19 +16,19 @@ FastCharts is a **high-performance .NET charting library** designed for real-tim
 
 ### ⚡ **Key Features**
 
-- 🚀 **Real-time Performance**: 60 FPS rendering with LTTB decimation + per-series geometry cache
+- 🚀 **Real-time Performance**: 60 FPS rendering with LTTB decimation, 1M-point LOD (Scatter/Bar/OHLC), and per-series geometry cache
 - ⚡ **Opt-in GPU backend**: `FastChart.UseGpu` renders through OpenGL (`SKGLElement`); default stays CPU raster
-- 📊 **Rich Chart Types**: Line, Scatter, Bar, Stacked Bar, Area, Band, OHLC (candlesticks + volume), ErrorBar, Step
+- 🧩 **Zero dependencies in `FastCharts.Core`**: lightweight `INotifyPropertyChanged` (`ObservableObject`) with no ReactiveUI lock-in (works seamlessly with ReactiveUI, CommunityToolkit.Mvvm, Prism, or plain MVVM)
+- 📊 **Rich Chart Types**: Line, Scatter, Bar, Stacked Bar, Area, Band, OHLC (candlesticks + volume), ErrorBar, Step, Heatmap (+ `ColorAxis`), Histogram
 - 📉 **Financial toolkit**: SMA / EMA / Bollinger Bands indicators, bull/bear candlesticks, linked-axis charts
-- 🎯 **Multi-Axis Support**: Independent left/right Y axes, cross-chart X sync (`ChartLinkGroup`)
-- 📈 **Advanced Axes**: Linear, Logarithmic, Category with custom bases  
-- 🔄 **Streaming Data**: Rolling windows with efficient append operations
-- 〰️ **Spline smoothing**: Catmull-Rom curves via `LineSeries.Smoothing`
+- 🎯 **Multi-Axis Support**: Independent left/right Y axes, cross-chart X sync (`ChartLinkGroup`), axis titles (`AxisBase.Title`), inverted axes (`IsInverted`)
+- 📈 **Advanced Axes**: Linear, Logarithmic (custom bases), DateTime, Category, ColorAxis
+- 🔄 **Streaming Data**: `StreamingLineSeries` backed by an O(1) ring buffer with rolling windows and thread-safe appends
+- 〰️ **Styling & Smoothing**: Explicit `SeriesBase.Color`, `LineSeries.LineStyle` (`Solid`/`Dashed`/`Dotted`/`DashDot`), Catmull-Rom spline smoothing (`LineSeries.Smoothing`), markers
 - 🎨 **Interactive & Themed**: Pan, zoom, crosshair, pinned tooltips; Light / Dark / High-Contrast / custom themes
-- 📍 **Annotations**: Lines, ranges, labels with full styling
-- 💾 **Export Ready**: PNG + SVG (vector) export, clipboard integration
-- 🌐 **Cross-Platform**: Windows, macOS, Linux support
-- 🏗️ **MVVM Ready**: Full WPF integration with ReactiveUI, one-liner `model.AddSeries(dictionary)`
+- 📍 **Annotations**: Lines, ranges, labels with full styling + `SkiaChartRenderer.RegisterSeriesRenderer` / `RegisterAnnotationRenderer` extensibility
+- 💾 **Export Ready**: Cross-platform PNG + SVG (vector) export (`FastCharts.Rendering.Skia.Extensions`), clipboard integration (WPF)
+- 🌐 **Cross-Platform**: Windows, macOS, Linux (`FastCharts.Core` + `FastCharts.Rendering.Skia` tested on Windows & Linux CI)
 
 ### 🎯 **Perfect For**
 
@@ -107,12 +107,10 @@ model.AddSeries(streamingSeries);
 streamingSeries.AppendRealTimePoint(sensorValue);
 ```
 
-The `FastChart` control redraws by itself when the model changes: theme, axes, zoom/pan,
-series added or removed, and series data mutated through the series API (`AppendPoint`,
-`AddPoints`, `ReplacePoints`...). After editing a `LineSeries.Data` list directly
-(e.g. `series.Data[i] = point`), call `series.InvalidateCache()`: it bumps `DataVersion` (the geometry
-cache key) and notifies the chart. `NotifyChanged()` / `model.Invalidate()` only request a redraw and
-can leave a stale curve when the point count and axes are unchanged.
+The `FastChart` control redraws automatically when the model changes: theme, axes, titles, zoom/pan,
+series added or removed, and series data mutated either through the series API (`AppendPoint`,
+`AddPoints`, `ReplacePoints`...) or directly via `LineSeries.Data[i] = point` (tracked automatically
+to invalidate the geometry cache). `model.Invalidate()` is also available for custom series.
 
 ### Multi-Axis Example
 ```csharp
@@ -273,8 +271,9 @@ model.AddAnnotation(new AnnotationRange(90, 110, AnnotationOrientation.Horizonta
 ## 📖 **Documentation**
 
 - 🚀 [**Getting Started**](docs/getting-started.md) | [**Démarrage Rapide**](docs/getting-started-fr.md) — chart types, styling, axes, interactions, performance tips
-- 🧪 [**Examples & Demos**](demos/) | [**Exemples & Démos**](demos/)
-- 📝 [**Changelog**](CHANGELOG.md)
+- 🧪 [**Examples & Demos**](demos/)
+- 📝 [**Changelog & v1 → v2 Migration**](CHANGELOG.md)
+- 🗺️ [**Roadmap**](RoadMap.md)
 
 ## 🤝 **Contributing**
 

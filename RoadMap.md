@@ -48,25 +48,25 @@ Deliverables for phase closure: feature flags, tests, basic docs updates.
 | ID | Feature | Description | Priority |
 |----|---------|-------------|----------|
 | P2-SERIES-PIE | Pie/Donut charts | Non-cartesian with labels, explosion | High |
-| P2-SERIES-CANDLESTICK | Enhanced OHLC | Volume bars, custom colors | High |
-| P2-SERIES-SPLINE | Spline interpolation | Cubic/Bezier smooth curves | Medium |
+| P2-SERIES-CANDLESTICK | Enhanced OHLC ✅ | Volume bars, custom colors | High |
+| P2-SERIES-SPLINE | Spline interpolation ✅ | Cubic/Catmull-Rom smooth curves (`LineSeries.Smoothing`) | Medium |
 | P2-SERIES-BUBBLE | Bubble charts | X/Y/Size mapping with scaling | Medium |
 | P2-HEATMAP | HeatMap series ✅ | Uniform grid + continuous color scale | `HeatmapSeries`, `model.AddHeatmap(...)` |
-| P2-HISTOGRAM | Histogram / density | Auto bin or user supplied | High |
+| P2-HISTOGRAM | Histogram / density ✅ | Auto bin (Sturges) or user supplied (`model.AddHistogram`) | High |
 | P2-BOXPLOT | Box & whisker | From statistical summary (Q1,Q2,Q3,outliers) | Medium |
-| P2-AX-LINK | Linked axes across charts | Sync zoom/pan between models | High |
+| P2-AX-LINK | Linked axes across charts ✅ | Sync zoom/pan between models (`ChartLinkGroup`) | High |
 | P2-AX-BREAKS | Axis breaks | Skip large empty ranges with zigzag | Low |
 | P2-AX-POLAR | Polar/Radar axes | Angle + radius for radar charts | Medium |
 | P2-ANNOT-TEXT | Text & callout annotations | Anchored to data/pixel coords with arrows | High |
 | P2-ANNOT-SHAPE | Shape annotations | Rectangle, ellipse, arrow overlays | Medium |
 | P2-LEGEND-DOCK | Dockable/scroll legend | Layout improvements, pagination | High |
 | P2-LEGEND-TREE | Hierarchical legend | Group series, expandable nodes | Medium |
-| P2-EXPORT-SVG | SVG / vector export | Path serialization, scalable output | High |
-| P2-EXPORT-PDF | PDF export | Via SkiaSharp.Extended or PdfSharp | Medium |
+| P2-EXPORT-SVG | SVG / vector export ✅ | Path serialization, scalable output (`ExportToSvg`) | High |
+| P2-EXPORT-PDF | PDF export | Via SkiaSharp PDF document | Medium |
 | P2-RESAMPLE-AGG | Aggregation (min/max/avg) | Precomputation pipeline for large datasets | High |
-| P2-DATA-BIND | Observable binding | INotifyCollectionChanged bridge for MVVM | High |
+| P2-DATA-BIND | Observable binding ✅ | `INotifyCollectionChanged` bridge for MVVM (`Observable*Series`) | High |
 | P2-DATA-PROVIDER | Data provider interface | Abstract data source (DB, file, stream) | Medium |
-| P2-THEME-DYNAMIC | Dynamic themes | Runtime theme switching, custom palettes | High |
+| P2-THEME-DYNAMIC | Dynamic themes ✅ | Runtime theme switching, custom palettes (`ChartThemes`) | High |
 | P2-THEME-BUILTIN | Additional themes | Material, Office, Metro, High-contrast | Medium |
 
 ---
@@ -197,71 +197,26 @@ Long-term target: feature parity with premium WPF charting (SciChart).
 - [x] Opt-in Skia GPU backend (T-PERF-GPU) — `FastChart.UseGpu` swaps SKElement→SKGLElement (default false, CPU path untouched); validated pixel-identical on net8 + net48 demos
 - [x] Geometry caching (T-PERF-CACHE) — per-series SKPath/pixel cache keyed on DataVersion + ranges + plot rect; dirty rectangles remain open
 
-### v1.5 — "Analytics" (in progress)
-- [x] Pre-v1.5 hygiene (2026-12-09): software harness, warnings-as-errors everywhere, CA1707 (no underscores), central NuGet versions, braces enforced in Core
-- [x] Heatmap + color axis (P2-HEATMAP, P1-AX-COLOR) — `model.AddHeatmap(values, columns, rows, xMin, xMax, yMin, yMax)`, `ColorAxis` with 4 preset gradients and a color bar
-- [x] Histogram with auto-binning (P2-HISTOGRAM): `model.AddHistogram(values)` — Sturges auto-bins, contiguous bars, `HistogramBuilder` unit-tested
-- Draggable text/shape annotations (P2-ANNOT-TEXT/SHAPE)
+### v2.0 — "Zero-dep Core, Analytics & Architecture Cleanup" ✅ SHIPPED
+- [x] Zero external dependencies in `FastCharts.Core` (removed ReactiveUI coupling; lightweight `ObservableObject`)
+- [x] Heatmap + color axis (`P2-HEATMAP`, `P1-AX-COLOR`) — `model.AddHeatmap(...)`, `ColorAxis` with 4 preset gradients and color bar
+- [x] Histogram with auto-binning (`P2-HISTOGRAM`) — `model.AddHistogram(values)`
+- [x] 1M-point LOD across Scatter, Bar, and OHLC + O(1) ring buffer streaming + O(N) Bollinger Bands
+- [x] Custom renderer extensibility (`SkiaChartRenderer.RegisterSeriesRenderer<T>` / `RegisterAnnotationRenderer<T>`)
+- [x] Explicit `SeriesBase.Color`, `LineSeries.LineStyle`, `AxisBase.Title`, `ChartModel.ShowTitle`, `AxisBase.IsInverted`, `AxisBase.ShowMinorTicks`
+- [x] Cross-platform API cleanup (`LogarithmicAxisExtensions` in `Core`, `ChartExportExtensions` in `Rendering.Skia`, unified `ZoomAt` / `I*Series` / `IObservableSeries`)
+- [x] Dynamic Y/Y2 margins in `PlotLayout`, Windows + Linux CI matrix (`T-CI-MATRIX`), NuGet OIDC Trusted Publishing
 
-### Continuous (from 1.2)
-- Visual regression tests via image hashing (T-QA-VISUAL) — prerequisite for GPU work
+### v2.1+ — Planned
+- [ ] Cross-platform UI hosts: `FastCharts.Avalonia`, `FastCharts.WinUI`, `FastCharts.Maui`
+- [ ] Draggable text/callout & shape annotations (`P2-ANNOT-TEXT`, `P2-ANNOT-SHAPE`)
+- [ ] Visual regression tests via image hashing / pixel diff (`T-QA-VISUAL`)
+- [ ] Additional chart types & indicators as needed: Pie/Donut (`P2-SERIES-PIE`), Bubble (`P2-SERIES-BUBBLE`), BoxPlot (`P2-BOXPLOT`), RSI/MACD (`P3-FIN-INDICATORS`)
 - Out of scope until further notice: 3D, Sankey, TreeMap
 
 ---
-## 11. Next Immediate Steps
-🎊🎊 **MAJOR MILESTONE ACHIEVED: Phase 1 is 100% COMPLETE!** 🎊🎊
+## 11. Current Status Summary
 
-**ALL Phase 1 features completed**: 
-- ✅ P1-AX-CAT (CategoryAxis with discrete string labels)
-- ✅ P1-EXPORT-PNG (Complete PNG export functionality with UI integration)
-- ✅ P1-ANN-LINE (Annotation lines with horizontal/vertical lines and labels)
-- ✅ P1-AX-MULTI (Multiple Y axes with series attachment via YAxisIndex)
-- ✅ T-ARCH-AXREF (Complete architecture refactor with service pattern)
-- ✅ T-ARCH-SERVICES (Clean service separation and MVVM support)
-- ✅ P1-ANN-RANGE (Range highlight annotations with horizontal/vertical filled bands)
-- ✅ T-CI-LINT (One type‑per‑file CI guard)
-- ✅ P1-RESAMPLE-LTTB (LTTB decimation algorithm with IResampler interface, comprehensive tests, and performance metrics)
-- ✅ P1-AX-LOG (Logarithmic axis with base-10/custom bases, LogScale, LogTicker, and ScientificNumberFormatter)
-- ✅ P1-STREAM-APPEND (StreamingLineSeries with rolling windows, real-time append API, and batch operations)
-- ✅ P1-TOOLTIP-PIN (PinnedTooltipBehavior with multi-tooltip support, right-click interactions, and data export)
-- ✅ P1-METRICS (Complete metrics system: RenderMetrics, MetricsOverlayBehavior, FPS tracking, memory monitoring, keyboard shortcuts)
-
-**🎉 PHASE 1 ACHIEVEMENT UNLOCKED**: FastCharts now has a **complete foundational framework** with:
-
-### **📊 Complete Axis System**: 
-- Numeric, Category, Logarithmic axes
-- Multi-axis support (left/right Y axes)
-- Automatic scaling and smart ticks
-
-### **🎨 Full Annotation System**: 
-- Line annotations (horizontal/vertical with labels)
-- Range annotations (filled bands)
-- Styling and positioning options
-
-### **⚡ High-Performance Rendering**: 
-- PNG export with clipboard integration
-- LTTB decimation for massive datasets (100K+ points)
-- Real-time streaming with rolling windows
-- Performance metrics and monitoring
-
-### **🖱️ Advanced Interactions**: 
-- Pinned tooltips (multi-tooltip support)
-- Right-click interactions
-- Comprehensive crosshair and pan behaviors
-
-### **🏗️ Clean Architecture**: 
-- Service pattern with MVVM support
-- Extensible interfaces (IResampler, IBehavior, IAnnotation)
-- Reactive UI integration
-- CI/CD quality guards
-
-**FastCharts is now PRODUCTION-READY** for real-time, financial, and analytical applications!
-
-**Ready for Phase 2**: Advanced charting features await:
-- **P2-SERIES-PIE** (Pie/Donut charts) 
-- **P2-HEATMAP** (HeatMap series with color scale)
-- **P2-EXPORT-SVG** (Vector export)
-- **P2-SERIES-CANDLESTICK** (Enhanced financial OHLC)
-- **P2-DATA-BIND** (Observable data binding for MVVM)
-
-**🚀 Phase 1 Complete - Ready to conquer Phase 2!** 🚀
+**FastCharts v2.0.0 is shipped** with:
+- Zero-dependency `FastCharts.Core` (`netstandard2.0;net8.0`), cross-platform `FastCharts.Rendering.Skia` (`netstandard2.0;net8.0`), and `FastCharts.Wpf` (`net48;net8.0-windows10.0.19041.0`)
+- 848+ unit tests running on Windows and Linux CI, `TreatWarningsAsErrors` enforced across all projects, full XML API docs, and OIDC Trusted Publishing to NuGet.org.

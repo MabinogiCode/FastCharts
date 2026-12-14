@@ -14,7 +14,8 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  build-test:
+  build-test-windows:
+    name: Build & Test (Windows)
     runs-on: windows-latest
     steps:
       - name: Checkout
@@ -34,7 +35,7 @@ jobs:
         run: dotnet build FastChartsSolution.sln --configuration Release --no-restore /p:EnableWindowsTargeting=true
 
       - name: Test
-        run: dotnet test FastChartsSolution.sln --configuration Release /p:EnableWindowsTargeting=true --collect:"XPlat Code Coverage" --logger "trx;LogFileName=test-results.trx"
+        run: dotnet test FastChartsSolution.sln --configuration Release --no-build /p:EnableWindowsTargeting=true --collect:"XPlat Code Coverage" --logger "trx;LogFileName=test-results.trx"
 
       - name: Upload test results
         if: always()
@@ -54,3 +55,25 @@ jobs:
           flags: unittests
           fail_ci_if_error: false
           verbose: true
+
+  build-test-linux:
+    name: Build & Test Core + Skia (Linux)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: |
+            8.0.x
+
+      - name: Restore Core + Skia + Tests
+        run: dotnet restore tests/FastCharts.Core.Tests/FastCharts.Core.Tests.csproj
+
+      - name: Build Core + Skia + Tests
+        run: dotnet build tests/FastCharts.Core.Tests/FastCharts.Core.Tests.csproj --configuration Release --no-restore
+
+      - name: Test Core + Skia
+        run: dotnet test tests/FastCharts.Core.Tests/FastCharts.Core.Tests.csproj --configuration Release --no-build --verbosity minimal
