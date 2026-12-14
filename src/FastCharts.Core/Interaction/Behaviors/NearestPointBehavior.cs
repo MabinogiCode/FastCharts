@@ -83,11 +83,7 @@ public sealed class NearestPointBehavior : IBehavior
                         ProcessLineSeries(ls, model.XAxis, yAxis, plot, axisIndex, windowMinX, windowMaxX, ref best);
                         break;
                     case ScatterSeries ss:
-                        foreach (var p in ss.Data)
-                        {
-                            best.Consider(plot.DistanceSquared(model.XAxis, yAxis, p.X, p.Y), p.X, p.Y, axisIndex);
-                        }
-
+                        ProcessScatterSeries(ss, model.XAxis, yAxis, plot, axisIndex, windowMinX, windowMaxX, MaxPixelDistance, ref best);
                         break;
                     case BandSeries bs:
                         ProcessBandSeries(bs, model.XAxis, yAxis, plot, axisIndex, ref best);
@@ -130,6 +126,30 @@ public sealed class NearestPointBehavior : IBehavior
         for (var i = start; i < end; i++)
         {
             var p = data[i];
+            best.Consider(plot.DistanceSquared(xAxis, yAxis, p.X, p.Y), p.X, p.Y, axisIndex);
+        }
+    }
+
+    private static void ProcessScatterSeries(ScatterSeries ss, IAxis<double> xAxis, IAxis<double> yAxis, PlotProjection plot, int axisIndex, double windowMinX, double windowMaxX, double maxPixelDistance, ref NearestCandidate best)
+    {
+        var loX = Math.Min(windowMinX, windowMaxX);
+        var hiX = Math.Max(windowMinX, windowMaxX);
+        var yTop = AxisCoordinates.FromNormalized(yAxis, 1.0 - ((plot.CursorY - maxPixelDistance - plot.Top) / plot.Height));
+        var yBot = AxisCoordinates.FromNormalized(yAxis, 1.0 - ((plot.CursorY + maxPixelDistance - plot.Top) / plot.Height));
+        var loY = Math.Min(yTop, yBot);
+        var hiY = Math.Max(yTop, yBot);
+        var canPreFilter = ValidationHelper.IsFinite(loX) && ValidationHelper.IsFinite(hiX) &&
+                           ValidationHelper.IsFinite(loY) && ValidationHelper.IsFinite(hiY);
+
+        var data = ss.Data;
+        for (var i = 0; i < data.Count; i++)
+        {
+            var p = data[i];
+            if (canPreFilter && (p.X < loX || p.X > hiX || p.Y < loY || p.Y > hiY))
+            {
+                continue;
+            }
+
             best.Consider(plot.DistanceSquared(xAxis, yAxis, p.X, p.Y), p.X, p.Y, axisIndex);
         }
     }

@@ -41,6 +41,11 @@ internal static class SeriesColorResolver
             return primary;
         }
 
+        if (series.Color.HasValue)
+        {
+            return series.Color.Value;
+        }
+
         var idx = series.PaletteIndex ?? IndexAmongKind(model, series);
         return idx >= 0 ? palette[idx % palette.Count] : primary;
     }

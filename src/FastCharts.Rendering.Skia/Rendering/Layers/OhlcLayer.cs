@@ -161,6 +161,11 @@ internal sealed class OhlcLayer : ISeriesSubLayer
                 col = (int)(xC - pr.Left);
             }
 
+            if (col == plotW)
+            {
+                col = plotW - 1;
+            }
+
             if ((uint)col >= (uint)plotW)
             {
                 continue;

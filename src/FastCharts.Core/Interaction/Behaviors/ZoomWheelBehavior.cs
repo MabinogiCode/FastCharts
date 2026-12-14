@@ -37,6 +37,11 @@ public sealed class ZoomWheelBehavior : IBehavior
         var ry = py / plotH;
         var anchorX = AxisCoordinates.FromNormalized(model.XAxis, rx);
         var anchorY = AxisCoordinates.FromNormalized(model.YAxis, 1 - ry);
+        if (!ValidationHelper.IsValidZoomFactor(scale) || !ValidationHelper.AreValidCoordinates(anchorX, anchorY))
+        {
+            return false;
+        }
+
         model.Viewport.Zoom(scale, scale, new PointD(anchorX, anchorY));
         return true;
     }

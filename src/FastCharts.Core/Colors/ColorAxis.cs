@@ -12,6 +12,15 @@ public sealed class ColorAxis
 {
     private FRange _range = new FRange(0, 1);
     private ColorGradient _gradient = ColorGradients.Viridis;
+    private bool _autoRange = true;
+    private bool _isVisible = true;
+    private string? _title;
+    private ColorRgba _noDataColor = new ColorRgba(0, 0, 0, 0);
+
+    /// <summary>
+    /// Raised when a visual or range configuration property of this color axis changes.
+    /// </summary>
+    public event EventHandler? Changed;
 
     /// <summary>
     /// Gets or sets the gradient used to color values. Defaults to <see cref="ColorGradients.Viridis"/>.
@@ -19,7 +28,17 @@ public sealed class ColorAxis
     public ColorGradient Gradient
     {
         get => _gradient;
-        set => _gradient = value ?? throw new ArgumentNullException(nameof(value));
+        set
+        {
+            var next = value ?? throw new ArgumentNullException(nameof(value));
+            if (ReferenceEquals(_gradient, next))
+            {
+                return;
+            }
+
+            _gradient = next;
+            Changed?.Invoke(this, EventArgs.Empty);
+        }
     }
 
     /// <summary>
@@ -31,29 +50,82 @@ public sealed class ColorAxis
         set
         {
             _range = value;
-            AutoRange = false;
+            _autoRange = false;
+            Changed?.Invoke(this, EventArgs.Empty);
         }
     }
 
     /// <summary>
     /// Gets or sets whether the range follows the heatmap data (true by default).
     /// </summary>
-    public bool AutoRange { get; set; } = true;
+    public bool AutoRange
+    {
+        get => _autoRange;
+        set
+        {
+            if (_autoRange == value)
+            {
+                return;
+            }
+
+            _autoRange = value;
+            Changed?.Invoke(this, EventArgs.Empty);
+        }
+    }
 
     /// <summary>
     /// Gets or sets whether the color bar is drawn next to the plot when a heatmap is shown.
     /// </summary>
-    public bool IsVisible { get; set; } = true;
+    public bool IsVisible
+    {
+        get => _isVisible;
+        set
+        {
+            if (_isVisible == value)
+            {
+                return;
+            }
+
+            _isVisible = value;
+            Changed?.Invoke(this, EventArgs.Empty);
+        }
+    }
 
     /// <summary>
     /// Gets or sets the optional title drawn above the color bar.
     /// </summary>
-    public string? Title { get; set; }
+    public string? Title
+    {
+        get => _title;
+        set
+        {
+            if (_title == value)
+            {
+                return;
+            }
+
+            _title = value;
+            Changed?.Invoke(this, EventArgs.Empty);
+        }
+    }
 
     /// <summary>
     /// Gets or sets the color of cells without a value (NaN). Defaults to transparent.
     /// </summary>
-    public ColorRgba NoDataColor { get; set; } = new ColorRgba(0, 0, 0, 0);
+    public ColorRgba NoDataColor
+    {
+        get => _noDataColor;
+        set
+        {
+            if (_noDataColor == value)
+            {
+                return;
+            }
+
+            _noDataColor = value;
+            Changed?.Invoke(this, EventArgs.Empty);
+        }
+    }
 
     /// <summary>
     /// Sets the range from data without turning <see cref="AutoRange"/> off. Ignored when AutoRange is off.

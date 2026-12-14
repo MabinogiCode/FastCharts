@@ -165,6 +165,11 @@ internal sealed class BarLayer : ISeriesSubLayer
                 col = (int)(px - pr.Left);
             }
 
+            if (col == plotW)
+            {
+                col = plotW - 1;
+            }
+
             if ((uint)col >= (uint)plotW)
             {
                 continue;

@@ -1,4 +1,5 @@
 using System;
+using FastCharts.Core.Axes;
 using FastCharts.Core.Primitives;
 using FastCharts.Core.Series;
 
@@ -26,6 +27,11 @@ public static class PlotLayout
     public const double TitleReservedHeight = 26.0;
 
     /// <summary>
+    /// Extra margin reserved on an axis edge when <see cref="AxisBase.Title"/> is non-empty.
+    /// </summary>
+    public const double AxisTitleReservedSpace = 18.0;
+
+    /// <summary>
     /// Right margin actually used, widened when a secondary Y axis needs room for its labels.
     /// </summary>
     public static double EffectiveRightMargin(double baseMargin, bool hasSecondaryYAxis)
@@ -44,7 +50,8 @@ public static class PlotLayout
             throw new ArgumentNullException(nameof(model));
         }
 
-        return model.YAxisSecondary != null ? SecondaryAxisMinRightMargin + 8.0 : 14.0;
+        var secondaryTitleExtra = HasAxisTitle(model.YAxisSecondary) ? AxisTitleReservedSpace : 0.0;
+        return model.YAxisSecondary != null ? SecondaryAxisMinRightMargin + secondaryTitleExtra + 8.0 : 14.0;
     }
 
     /// <summary>
@@ -72,17 +79,31 @@ public static class PlotLayout
 
         var margins = model.PlotMargins;
         var extraTop = HasVisibleTitle(model) ? TitleReservedHeight : 0.0;
-        var effectiveMargins = extraTop > 0
-            ? new Margins(margins.Left, margins.Top + extraTop, margins.Right, margins.Bottom)
-            : margins;
+        var extraLeft = HasAxisTitle(model.YAxis) ? AxisTitleReservedSpace : 0.0;
+        var extraBottom = HasAxisTitle(model.XAxis) ? AxisTitleReservedSpace : 0.0;
+        var extraRight = HasAxisTitle(model.YAxisSecondary) ? AxisTitleReservedSpace : 0.0;
+        var baseRight = EffectiveRightMargin(margins.Right, model.YAxisSecondary != null) + extraRight;
+        var effectiveMargins = new Margins(
+            margins.Left + extraLeft,
+            margins.Top + extraTop,
+            baseRight,
+            margins.Bottom + extraBottom);
 
-        var area = Compute(effectiveMargins, model.YAxisSecondary != null, surfaceWidth, surfaceHeight);
+        var area = Compute(effectiveMargins, hasSecondaryYAxis: false, surfaceWidth, surfaceHeight);
         if (!HasColorBar(model))
         {
             return area;
         }
 
         return new PlotArea(area.Left, area.Top, area.Width - ColorBarReservedWidth, area.Height);
+    }
+
+    /// <summary>
+    /// True when the given axis has a non-empty <see cref="AxisBase.Title"/>.
+    /// </summary>
+    public static bool HasAxisTitle(Abstractions.IAxis<double>? axis)
+    {
+        return axis is AxisBase axisBase && !string.IsNullOrWhiteSpace(axisBase.Title);
     }
 
     /// <summary>

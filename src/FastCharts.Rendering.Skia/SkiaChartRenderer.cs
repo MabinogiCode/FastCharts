@@ -5,6 +5,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using FastCharts.Core;
 using FastCharts.Core.Abstractions;
+using FastCharts.Core.Axes;
 using FastCharts.Core.Helpers;
 using FastCharts.Core.Interaction;
 using FastCharts.Core.Interaction.Behaviors;
@@ -35,6 +36,13 @@ public sealed class SkiaChartRenderer : IAsyncChartRenderer<SKCanvas>, IChartExp
 
     private int _rendering;
     private bool _disposed;
+    private SkiaPaintPack? _cachedPaints;
+    private ColorRgba _cachedAxisColor;
+    private ColorRgba _cachedGridColor;
+    private ColorRgba _cachedLabelColor;
+    private double _cachedAxisThickness;
+    private double _cachedGridThickness;
+    private double _cachedLabelTextSize;
 
     /// <summary>
     /// Registers a custom rendering callback for a user-defined <see cref="SeriesBase"/> subtype.
@@ -60,6 +68,8 @@ public sealed class SkiaChartRenderer : IAsyncChartRenderer<SKCanvas>, IChartExp
     public void ClearCaches()
     {
         _series.ClearCaches();
+        _cachedPaints?.Dispose();
+        _cachedPaints = null;
     }
 
     /// <summary>
@@ -74,6 +84,11 @@ public sealed class SkiaChartRenderer : IAsyncChartRenderer<SKCanvas>, IChartExp
     /// Renders the chart, optionally leaving the surface and plot backgrounds unpainted.
     /// </summary>
     public void Render(ChartModel model, SKCanvas canvas, int pixelWidth, int pixelHeight, bool transparentBackground)
+    {
+        RenderInternal(model, canvas, pixelWidth, pixelHeight, transparentBackground, isExport: false);
+    }
+
+    private void RenderInternal(ChartModel model, SKCanvas canvas, int pixelWidth, int pixelHeight, bool transparentBackground, bool isExport)
     {
         if (_disposed)
         {
@@ -107,7 +122,7 @@ public sealed class SkiaChartRenderer : IAsyncChartRenderer<SKCanvas>, IChartExp
 
         try
         {
-            RenderCore(model, canvas, pixelWidth, pixelHeight, transparentBackground);
+            RenderCore(model, canvas, pixelWidth, pixelHeight, transparentBackground, isExport);
         }
         finally
         {
@@ -115,7 +130,7 @@ public sealed class SkiaChartRenderer : IAsyncChartRenderer<SKCanvas>, IChartExp
         }
     }
 
-    private void RenderCore(ChartModel model, SKCanvas canvas, int pixelWidth, int pixelHeight, bool transparentBackground)
+    private void RenderCore(ChartModel model, SKCanvas canvas, int pixelWidth, int pixelHeight, bool transparentBackground, bool isExport)
     {
         var xRange = NormalizeRangeOrThrow(model.XAxis.VisibleRange, "X-axis");
         var yRange = NormalizeRangeOrThrow(model.YAxis.VisibleRange, "Y-axis");
@@ -147,6 +162,13 @@ public sealed class SkiaChartRenderer : IAsyncChartRenderer<SKCanvas>, IChartExp
         var plotH = (float)area.Height;
         var plotRect = new SKRect(left, top, left + plotW, top + plotH);
 
+        if (!isExport)
+        {
+            (model.XAxis as AxisBase)?.UpdateScale(plotRect.Left, plotRect.Right);
+            (model.YAxis as AxisBase)?.UpdateScale(plotRect.Bottom, plotRect.Top);
+            (model.YAxisSecondary as AxisBase)?.UpdateScale(plotRect.Bottom, plotRect.Top);
+        }
+
         if (!transparentBackground)
         {
             using var bg = new SKPaint
@@ -157,8 +179,8 @@ public sealed class SkiaChartRenderer : IAsyncChartRenderer<SKCanvas>, IChartExp
             canvas.DrawRect(plotRect, bg);
         }
 
-        using var paints = SkiaPaintPack.Create(theme);
-        var ctx = new RenderContext(model, canvas, plotRect, paints, pixelWidth, pixelHeight, xRange, yRange, secondaryYRange);
+        var paints = GetOrCreatePaintPack(theme);
+        var ctx = new RenderContext(model, canvas, plotRect, paints, pixelWidth, pixelHeight, xRange, yRange, secondaryYRange, isExport);
 
         RenderTitle(ctx);
         _grid.Render(ctx);
@@ -263,7 +285,7 @@ public sealed class SkiaChartRenderer : IAsyncChartRenderer<SKCanvas>, IChartExp
                     canvas.Clear(SKColors.Transparent);
                 }
 
-                Render(model, canvas, pixelWidth, pixelHeight, transparentBackground);
+                RenderInternal(model, canvas, pixelWidth, pixelHeight, transparentBackground, isExport: true);
                 canvas.Flush();
             }
 
@@ -304,7 +326,7 @@ public sealed class SkiaChartRenderer : IAsyncChartRenderer<SKCanvas>, IChartExp
         var bounds = SKRect.Create(pixelWidth, pixelHeight);
         using (var canvas = SKSvgCanvas.Create(bounds, destination))
         {
-            Render(model, canvas, pixelWidth, pixelHeight);
+            RenderInternal(model, canvas, pixelWidth, pixelHeight, transparentBackground: false, isExport: true);
         }
 
         destination.Flush();
@@ -355,14 +377,21 @@ public sealed class SkiaChartRenderer : IAsyncChartRenderer<SKCanvas>, IChartExp
         }
 
         cancellationToken.ThrowIfCancellationRequested();
-        var imageData = await Task.Run(() =>
+
+        // Render on the calling thread so ChartModel (not thread-safe) is never read concurrently
+        // with UI mutations, then offload PNG encoding and stream I/O to the thread pool.
+        SKData imageData;
+        using (var bmp = RenderToBitmap(model, pixelWidth, pixelHeight, transparentBackground))
         {
             cancellationToken.ThrowIfCancellationRequested();
-            using var bmp = RenderToBitmap(model, pixelWidth, pixelHeight, transparentBackground);
-            using var img = SKImage.FromBitmap(bmp);
-            return img.Encode(SKEncodedImageFormat.Png, quality)
-                ?? throw new InvalidOperationException("Failed to encode chart image as PNG.");
-        }, cancellationToken).ConfigureAwait(false);
+            imageData = await Task.Run(() =>
+            {
+                cancellationToken.ThrowIfCancellationRequested();
+                using var img = SKImage.FromBitmap(bmp);
+                return img.Encode(SKEncodedImageFormat.Png, quality)
+                    ?? throw new InvalidOperationException("Failed to encode chart image as PNG.");
+            }, cancellationToken).ConfigureAwait(false);
+        }
 
         cancellationToken.ThrowIfCancellationRequested();
         using (imageData)
@@ -428,6 +457,32 @@ public sealed class SkiaChartRenderer : IAsyncChartRenderer<SKCanvas>, IChartExp
 
         _disposed = true;
         _series.Dispose();
+        _cachedPaints?.Dispose();
+        _cachedPaints = null;
+    }
+
+    private SkiaPaintPack GetOrCreatePaintPack(ITheme theme)
+    {
+        if (_cachedPaints != null &&
+            _cachedAxisColor == theme.AxisColor &&
+            _cachedGridColor == theme.GridColor &&
+            _cachedLabelColor == theme.LabelColor &&
+            DoubleUtils.AreExact(_cachedAxisThickness, theme.AxisThickness) &&
+            DoubleUtils.AreExact(_cachedGridThickness, theme.GridThickness) &&
+            DoubleUtils.AreExact(_cachedLabelTextSize, theme.LabelTextSize))
+        {
+            return _cachedPaints;
+        }
+
+        _cachedPaints?.Dispose();
+        _cachedPaints = SkiaPaintPack.Create(theme);
+        _cachedAxisColor = theme.AxisColor;
+        _cachedGridColor = theme.GridColor;
+        _cachedLabelColor = theme.LabelColor;
+        _cachedAxisThickness = theme.AxisThickness;
+        _cachedGridThickness = theme.GridThickness;
+        _cachedLabelTextSize = theme.LabelTextSize;
+        return _cachedPaints;
     }
 
     private static MetricsOverlayBehavior? FindMetricsOverlay(ChartModel model)

@@ -147,21 +147,23 @@ public sealed class AxisManagementService : IAxisManagementService
         IAxis<double>? yAxisSecondary,
         IViewport viewport)
     {
-        var defaultRange = new FRange(0, 1);
+        var defaultX = (xAxis as AxisBase)?.DefaultRange ?? new FRange(0, 1);
+        var defaultY = (yAxis as AxisBase)?.DefaultRange ?? new FRange(0, 1);
 
-        xAxis.DataRange = defaultRange;
-        yAxis.DataRange = defaultRange;
+        xAxis.DataRange = defaultX;
+        yAxis.DataRange = defaultY;
 
         if (yAxisSecondary != null)
         {
-            yAxisSecondary.DataRange = defaultRange;
+            var defaultY2 = (yAxisSecondary as AxisBase)?.DefaultRange ?? new FRange(0, 1);
+            yAxisSecondary.DataRange = defaultY2;
         }
 
         viewport.SetVisible(xAxis.DataRange, yAxis.DataRange);
 
         if (yAxisSecondary != null)
         {
-            yAxisSecondary.VisibleRange = defaultRange;
+            yAxisSecondary.VisibleRange = yAxisSecondary.DataRange;
         }
     }
 }

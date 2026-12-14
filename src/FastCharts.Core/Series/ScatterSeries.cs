@@ -9,12 +9,15 @@ namespace FastCharts.Core.Series;
 /// <summary>
 /// Scatter series: one marker per point, no connecting line.
 /// </summary>
-public class ScatterSeries : SeriesBase, ISeriesRangeProvider
+public class ScatterSeries : SeriesBase, IScatterSeries, ISeriesRangeProvider
 {
     /// <summary>
     /// Gets the points.
     /// </summary>
     public IList<PointD> Data { get; }
+
+    /// <inheritdoc />
+    IReadOnlyList<PointD> IScatterSeries.Data => (IReadOnlyList<PointD>)Data;
     /// <summary>
     /// Gets or sets the marker size.
     /// </summary>
@@ -51,12 +54,16 @@ public class ScatterSeries : SeriesBase, ISeriesRangeProvider
     /// </summary>
     public FRange GetXRange()
     {
-        if (IsEmpty)
+        lock (SyncRoot)
         {
-            return new FRange(0, 0);
+            if (IsEmpty)
+            {
+                return new FRange(0, 0);
+            }
+
+            var (min, max) = DataHelper.GetMinMax(Data, p => p.X);
+            return new FRange(min, max);
         }
-        var (min, max) = DataHelper.GetMinMax(Data, p => p.X);
-        return new FRange(min, max);
     }
 
     /// <summary>
@@ -64,24 +71,32 @@ public class ScatterSeries : SeriesBase, ISeriesRangeProvider
     /// </summary>
     public FRange GetYRange()
     {
-        if (IsEmpty)
+        lock (SyncRoot)
         {
-            return new FRange(0, 0);
+            if (IsEmpty)
+            {
+                return new FRange(0, 0);
+            }
+
+            var (min, max) = DataHelper.GetMinMax(Data, p => p.Y);
+            return new FRange(min, max);
         }
-        var (min, max) = DataHelper.GetMinMax(Data, p => p.Y);
-        return new FRange(min, max);
     }
 
     bool ISeriesRangeProvider.TryGetRanges(out FRange xRange, out FRange yRange)
     {
-        if (IsEmpty)
+        lock (SyncRoot)
         {
-            xRange = default;
-            yRange = default;
-            return false;
+            if (IsEmpty)
+            {
+                xRange = default;
+                yRange = default;
+                return false;
+            }
+
+            xRange = GetXRange();
+            yRange = GetYRange();
+            return true;
         }
-        xRange = GetXRange();
-        yRange = GetYRange();
-        return true;
     }
 }

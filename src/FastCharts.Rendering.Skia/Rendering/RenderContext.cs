@@ -25,6 +25,8 @@ internal sealed class RenderContext
 
     public FRange? SecondaryYRange { get; }
 
+    public bool IsExport { get; }
+
     public IReadOnlyList<double> XMajorTicks { get; set; } = System.Array.Empty<double>();
 
     public IReadOnlyList<double> YMajorTicks { get; set; } = System.Array.Empty<double>();
@@ -46,7 +48,8 @@ internal sealed class RenderContext
         int h,
         FRange xRange,
         FRange yRange,
-        FRange? secondaryYRange)
+        FRange? secondaryYRange,
+        bool isExport = false)
     {
         Model = model;
         Canvas = canvas;
@@ -57,5 +60,6 @@ internal sealed class RenderContext
         XRange = xRange;
         YRange = yRange;
         SecondaryYRange = secondaryYRange;
+        IsExport = isExport;
     }
 }

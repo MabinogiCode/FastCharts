@@ -1,17 +1,15 @@
 using System.Collections.Generic;
 
-namespace FastCharts.Core.DataBinding
+namespace FastCharts.Core.DataBinding;
+
+/// <summary>
+/// Strongly typed interface for series that support observable data binding.
+/// </summary>
+public interface IObservableSeries<T> : IObservableSeries
 {
     /// <summary>
-    /// Interface for series that support observable data binding
-    /// Enables automatic synchronization with source collections and property paths
+    /// Gets or sets the strongly typed source collection for data binding.
+    /// Supports <see cref="System.Collections.Specialized.INotifyCollectionChanged"/> for automatic updates.
     /// </summary>
-    public interface IObservableSeries<T> : IObservableSeries
-    {
-        /// <summary>
-        /// Gets or sets the source collection for data binding
-        /// Supports INotifyCollectionChanged for automatic updates
-        /// </summary>
-        IEnumerable<T> ItemsSource { get; set; }
-    }
+    new IEnumerable<T>? ItemsSource { get; set; }
 }

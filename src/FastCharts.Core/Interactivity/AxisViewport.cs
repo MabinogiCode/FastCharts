@@ -28,22 +28,31 @@ internal sealed class AxisViewport : IViewport
 
     public void SetVisible(FRange x, FRange y)
     {
+        var xAxis = _xAxis();
         var yAxis = _yAxis();
         var oldY = yAxis.VisibleRange;
 
-        _xAxis().VisibleRange = x;
-        yAxis.VisibleRange = y;
-
-        var secondary = _yAxisSecondary();
-        if (secondary != null)
+        if (IsAcceptableVisibleRange(xAxis, x))
         {
-            AxisCoordinates.FollowRelative(yAxis, oldY, y, secondary);
+            xAxis.VisibleRange = x;
+        }
+
+        if (IsAcceptableVisibleRange(yAxis, y))
+        {
+            yAxis.VisibleRange = y;
+
+            var secondary = _yAxisSecondary();
+            if (secondary != null)
+            {
+                AxisCoordinates.FollowRelative(yAxis, oldY, y, secondary);
+            }
         }
     }
 
     /// <summary>
     /// Zooms around a data-space pivot. <paramref name="scaleX"/>/<paramref name="scaleY"/> greater than 1
     /// zoom in. Computed in normalized axis space so logarithmic and custom axes zoom uniformly.
+    /// Rejects extreme zoom steps that would overflow or collapse the range to zero width.
     /// </summary>
     public void Zoom(double scaleX, double scaleY, PointD pivotData)
     {
@@ -64,7 +73,9 @@ internal sealed class AxisViewport : IViewport
 
         var xAxis = _xAxis();
         var yAxis = _yAxis();
-        SetVisible(ZoomRange(xAxis, scaleX, pivotData.X), ZoomRange(yAxis, scaleY, pivotData.Y));
+        var newX = TryZoomRange(xAxis, scaleX, pivotData.X, out var zoomedX) ? zoomedX : xAxis.VisibleRange;
+        var newY = TryZoomRange(yAxis, scaleY, pivotData.Y, out var zoomedY) ? zoomedY : yAxis.VisibleRange;
+        SetVisible(newX, newY);
     }
 
     /// <summary>
@@ -77,17 +88,90 @@ internal sealed class AxisViewport : IViewport
             throw new ArgumentOutOfRangeException(nameof(dxData), "Pan deltas must be finite.");
         }
 
-        var x = X;
-        var y = Y;
+        var xAxis = _xAxis();
+        var yAxis = _yAxis();
+        var x = xAxis.VisibleRange;
+        var y = yAxis.VisibleRange;
+        var newX = new FRange(x.Min + dxData, x.Max + dxData);
+        var newY = new FRange(y.Min + dyData, y.Max + dyData);
         SetVisible(
-            new FRange(x.Min + dxData, x.Max + dxData),
-            new FRange(y.Min + dyData, y.Max + dyData));
+            IsValidZoomOrPanRange(xAxis, newX) ? newX : x,
+            IsValidZoomOrPanRange(yAxis, newY) ? newY : y);
     }
 
-    private static FRange ZoomRange(IAxis<double> axis, double scale, double pivot)
+    private static bool TryZoomRange(IAxis<double> axis, double scale, double pivot, out FRange result)
     {
         var range = axis.VisibleRange;
+        if (!IsValidZoomOrPanRange(axis, range))
+        {
+            result = range;
+            return false;
+        }
+
         var p = AxisCoordinates.ToNormalized(axis, range, pivot);
-        return AxisCoordinates.SubRange(axis, range, p - (p / scale), p + ((1 - p) / scale));
+        if (!ValidationHelper.IsFinite(p))
+        {
+            p = 0.5;
+        }
+
+        var candidate = AxisCoordinates.SubRange(axis, range, p - (p / scale), p + ((1.0 - p) / scale));
+        if (!IsValidZoomOrPanRange(axis, candidate))
+        {
+            result = range;
+            return false;
+        }
+
+        result = candidate;
+        return true;
+    }
+
+    private static bool IsAcceptableVisibleRange(IAxis<double> axis, FRange range)
+    {
+        if (!ValidationHelper.IsFinite(range.Min) || !ValidationHelper.IsFinite(range.Max) || range.Min > range.Max)
+        {
+            return false;
+        }
+
+        if (axis is LogarithmicAxis)
+        {
+            return range.Min >= LogarithmicAxis.MinPositiveValue && range.Max > range.Min;
+        }
+
+        return true;
+    }
+
+    private static bool IsValidZoomOrPanRange(IAxis<double> axis, FRange range)
+    {
+        if (!ValidationHelper.IsValidRange(range))
+        {
+            return false;
+        }
+
+        if (axis is LogarithmicAxis)
+        {
+            if (range.Min < LogarithmicAxis.MinPositiveValue || range.Max <= range.Min)
+            {
+                return false;
+            }
+
+            // Guard against collapsing to sub-precision log span where further zoom gets stuck
+            var logSpan = Math.Log(range.Max) - Math.Log(range.Min);
+            if (!ValidationHelper.IsFinite(logSpan) || logSpan <= 1e-12)
+            {
+                return false;
+            }
+        }
+        else
+        {
+            // Guard against collapsing to machine-epsilon span where zoom-out can no longer recover
+            var maxMag = Math.Max(Math.Abs(range.Min), Math.Abs(range.Max));
+            var minAllowedSpan = Math.Max(1e-300, maxMag * 1e-12);
+            if (range.Max - range.Min <= minAllowedSpan)
+            {
+                return false;
+            }
+        }
+
+        return true;
     }
 }

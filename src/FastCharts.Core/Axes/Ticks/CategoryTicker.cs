@@ -49,13 +49,33 @@ public sealed class CategoryTicker : ITicker<double>
             return Array.Empty<double>();
         }
 
-        var ticks = new List<double>(endIndex - startIndex + 1);
-        for (var i = startIndex; i <= endIndex; i++)
+        var step = 1;
+        var rangeSize = range.Max - range.Min;
+        if (ValidationHelper.IsFinite(approxStep) && approxStep > _spacing && approxStep < rangeSize)
+        {
+            var rawStep = Math.Ceiling(approxStep / _spacing);
+            step = rawStep >= int.MaxValue ? int.MaxValue : Math.Max(1, (int)rawStep);
+        }
+
+        var firstAligned = startIndex;
+        if (step > 1 && firstAligned % step != 0)
+        {
+            firstAligned += step - (firstAligned % step);
+        }
+
+        var estimated = firstAligned <= endIndex ? ((endIndex - firstAligned) / step) + 1 : 0;
+        var ticks = new List<double>(estimated);
+        for (var i = firstAligned; i <= endIndex; i += step)
         {
             var position = i * _spacing;
             if (position >= range.Min && position <= range.Max)
             {
                 ticks.Add(position);
+            }
+
+            if (i > endIndex - step)
+            {
+                break;
             }
         }
 

@@ -74,13 +74,17 @@ public sealed class ErrorBarSeries : SeriesBase, ISeriesRangeProvider
     /// </summary>
     public FRange GetXRange()
     {
-        if (IsEmpty)
+        lock (SyncRoot)
         {
-            return new FRange(0, 0);
+            if (IsEmpty)
+            {
+                return new FRange(0, 0);
+            }
+
+            var (minX, maxX) = DataHelper.GetMinMax(Data, p => p.X);
+            var half = GetCapWidth() * 0.5;
+            return new FRange(minX - half, maxX + half);
         }
-        var (minX, maxX) = DataHelper.GetMinMax(Data, p => p.X);
-        var half = GetCapWidth() * 0.5;
-        return new FRange(minX - half, maxX + half);
     }
 
     /// <summary>
@@ -88,27 +92,35 @@ public sealed class ErrorBarSeries : SeriesBase, ISeriesRangeProvider
     /// </summary>
     public FRange GetYRange()
     {
-        if (IsEmpty)
+        lock (SyncRoot)
         {
-            return new FRange(0, 0);
+            if (IsEmpty)
+            {
+                return new FRange(0, 0);
+            }
+
+            var (minY, maxY) = DataHelper.GetMinMax(
+                Data,
+                p => p.Y - (p.NegativeError ?? p.PositiveError),
+                p => p.Y + p.PositiveError);
+            return new FRange(minY, maxY);
         }
-        var (minY, maxY) = DataHelper.GetMinMax(
-            Data,
-            p => p.Y - (p.NegativeError ?? p.PositiveError),
-            p => p.Y + p.PositiveError);
-        return new FRange(minY, maxY);
     }
 
     bool ISeriesRangeProvider.TryGetRanges(out FRange xRange, out FRange yRange)
     {
-        if (IsEmpty)
+        lock (SyncRoot)
         {
-            xRange = default;
-            yRange = default;
-            return false;
+            if (IsEmpty)
+            {
+                xRange = default;
+                yRange = default;
+                return false;
+            }
+
+            xRange = GetXRange();
+            yRange = GetYRange();
+            return true;
         }
-        xRange = GetXRange();
-        yRange = GetYRange();
-        return true;
     }
 }

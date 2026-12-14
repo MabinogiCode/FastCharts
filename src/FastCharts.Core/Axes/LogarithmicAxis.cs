@@ -22,6 +22,7 @@ public sealed class LogarithmicAxis : AxisBase, IAxis<double>
     public const double MinPositiveValue = 1e-300;
 
     private double _logBase;
+    private INumberFormatter? _numberFormatter;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="LogarithmicAxis"/> class.
@@ -39,7 +40,7 @@ public sealed class LogarithmicAxis : AxisBase, IAxis<double>
         Ticker = new LogarithmicTicker(_logBase);
         DataRange = new FRange(1.0, 100.0);
         VisibleRange = new FRange(1.0, 100.0);
-        NumberFormatter = new ScientificNumberFormatter();
+        _numberFormatter = new ScientificNumberFormatter();
         LabelFormat = "G3";
     }
 
@@ -68,11 +69,47 @@ public sealed class LogarithmicAxis : AxisBase, IAxis<double>
                     logScale.PixelMax,
                     _logBase);
             }
+
+            NotifyChanged();
         }
     }
 
     /// <inheritdoc />
     public override bool IsLinear => false;
+
+    /// <inheritdoc />
+    public override FRange DefaultRange => new FRange(1.0, 100.0);
+
+    /// <inheritdoc />
+    public override FRange CoerceRange(FRange range)
+    {
+        if (!ValidationHelper.IsFinite(range.Min) || !ValidationHelper.IsFinite(range.Max))
+        {
+            return DefaultRange;
+        }
+
+        var lo = Math.Min(range.Min, range.Max);
+        var hi = Math.Max(range.Min, range.Max);
+        if (hi <= MinPositiveValue)
+        {
+            return DefaultRange;
+        }
+
+        if (lo < MinPositiveValue)
+        {
+            // Keep a sensible positive floor instead of collapsing 300 decades down to 1e-300
+            var decadeFloor = hi / (_logBase * _logBase);
+            lo = Math.Max(MinPositiveValue, Math.Min(1.0, decadeFloor));
+        }
+
+        if (hi <= lo)
+        {
+            var expanded = lo * _logBase;
+            hi = ValidationHelper.IsFinite(expanded) && expanded > lo ? expanded : double.MaxValue;
+        }
+
+        return new FRange(lo, hi);
+    }
 
     /// <inheritdoc />
     public IScale<double> Scale { get; private set; }
@@ -83,7 +120,20 @@ public sealed class LogarithmicAxis : AxisBase, IAxis<double>
     /// <summary>
     /// Gets or sets the formatter of tick labels (scientific notation by default).
     /// </summary>
-    public INumberFormatter? NumberFormatter { get; set; }
+    public INumberFormatter? NumberFormatter
+    {
+        get => _numberFormatter;
+        set
+        {
+            if (ReferenceEquals(_numberFormatter, value))
+            {
+                return;
+            }
+
+            _numberFormatter = value;
+            NotifyChanged();
+        }
+    }
 
     /// <inheritdoc />
     public override void UpdateScale(double pixelMin, double pixelMax)

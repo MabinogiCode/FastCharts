@@ -15,7 +15,6 @@ internal sealed class ScatterLayer : ISeriesSubLayer, IDisposable
     private const long MaxRasterPixels = 16_000_000L;
 
     private int[]? _rasterPixels;
-    private GCHandle _rasterHandle;
     private SKBitmap? _rasterBitmap;
     private int _rasterWidth;
     private int _rasterHeight;
@@ -63,6 +62,11 @@ internal sealed class ScatterLayer : ISeriesSubLayer, IDisposable
             }
 
             var c = SeriesColorResolver.ResolveSeriesColor(model, ss, model.Theme.SeriesPalette);
+            if (ss is FastCharts.Core.DataBinding.Series.ObservableScatterSeries obsScatter)
+            {
+                var alpha = (byte)(RenderMath.Clamp01(obsScatter.MarkerOpacity) * c.A);
+                c = new ColorRgba(c.R, c.G, c.B, alpha);
+            }
             var size = (float)ss.MarkerSize;
             if (size < 1f)
             {
@@ -149,6 +153,15 @@ internal sealed class ScatterLayer : ISeriesSubLayer, IDisposable
                 var yOff = (p.Y - yr.Min) * invYSpan;
                 cellX = xInverted ? (int)(prWidth - xOff) : (int)xOff;
                 cellY = yInverted ? (int)yOff : (int)(prHeight - yOff);
+                if (cellX == plotW)
+                {
+                    cellX = plotW - 1;
+                }
+
+                if (cellY == plotH)
+                {
+                    cellY = plotH - 1;
+                }
             }
             else
             {
@@ -161,6 +174,15 @@ internal sealed class ScatterLayer : ISeriesSubLayer, IDisposable
 
                 cellX = (int)(px - prLeft);
                 cellY = (int)(py - prTop);
+                if (cellX == plotW)
+                {
+                    cellX = plotW - 1;
+                }
+
+                if (cellY == plotH)
+                {
+                    cellY = plotH - 1;
+                }
             }
 
             if ((uint)cellX >= (uint)plotW || (uint)cellY >= (uint)plotH)
@@ -182,7 +204,8 @@ internal sealed class ScatterLayer : ISeriesSubLayer, IDisposable
             }
         }
 
-        ctx.Canvas.DrawBitmap(_rasterBitmap!, pr.Left, pr.Top);
+        Marshal.Copy(pixels, 0, _rasterBitmap!.GetPixels(), plotW * plotH);
+        ctx.Canvas.DrawBitmap(_rasterBitmap, pr.Left, pr.Top);
     }
 
     private static void StampRadius1(int[] pixels, int w, int h, int cx, int cy, int bgra, bool isCircle)
@@ -318,10 +341,8 @@ internal sealed class ScatterLayer : ISeriesSubLayer, IDisposable
         ReleaseRasterBuffer();
 
         _rasterPixels = new int[width * height];
-        _rasterHandle = GCHandle.Alloc(_rasterPixels, GCHandleType.Pinned);
-        _rasterBitmap = new SKBitmap();
         var info = new SKImageInfo(width, height, SKColorType.Bgra8888, SKAlphaType.Premul);
-        _rasterBitmap.InstallPixels(info, _rasterHandle.AddrOfPinnedObject(), width * 4);
+        _rasterBitmap = new SKBitmap(info);
         _rasterWidth = width;
         _rasterHeight = height;
     }
@@ -330,11 +351,6 @@ internal sealed class ScatterLayer : ISeriesSubLayer, IDisposable
     {
         _rasterBitmap?.Dispose();
         _rasterBitmap = null;
-        if (_rasterHandle.IsAllocated)
-        {
-            _rasterHandle.Free();
-        }
-
         _rasterPixels = null;
         _rasterWidth = 0;
         _rasterHeight = 0;

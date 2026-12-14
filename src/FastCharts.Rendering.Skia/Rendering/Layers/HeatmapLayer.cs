@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Runtime.InteropServices;
 using FastCharts.Core;
 using FastCharts.Core.Abstractions;
 using FastCharts.Core.Axes;
@@ -234,24 +235,42 @@ internal sealed class HeatmapLayer : ISeriesSubLayer, IDisposable
 
     private static SKBitmap BuildBitmap(HeatmapSeries hs, ColorAxis colorAxis, out int capturedVersion)
     {
-        var bitmap = new SKBitmap(hs.Columns, hs.Rows, SKColorType.Rgba8888, SKAlphaType.Premul);
-        var pixels = new SKColor[hs.Columns * hs.Rows];
+        var info = new SKImageInfo(hs.Columns, hs.Rows, SKColorType.Bgra8888, SKAlphaType.Premul);
+        var bitmap = new SKBitmap(info);
+        var rowPixels = new int[hs.Columns];
+        var basePtr = bitmap.GetPixels();
+        var rowBytes = bitmap.RowBytes;
         lock (hs.SyncRoot)
         {
             capturedVersion = hs.DataVersion;
             for (var r = 0; r < hs.Rows; r++)
             {
                 var bitmapRow = hs.Rows - 1 - r;
-                var rowOffset = bitmapRow * hs.Columns;
                 for (var c = 0; c < hs.Columns; c++)
                 {
                     var col = colorAxis.GetColor(hs.GetValue(r, c));
-                    pixels[rowOffset + c] = new SKColor(col.R, col.G, col.B, col.A);
+                    if (col.A == 255)
+                    {
+                        rowPixels[c] = (255 << 24) | (col.R << 16) | (col.G << 8) | col.B;
+                    }
+                    else if (col.A == 0)
+                    {
+                        rowPixels[c] = 0;
+                    }
+                    else
+                    {
+                        var a = col.A;
+                        var pr = ((col.R * a) + 127) / 255;
+                        var pg = ((col.G * a) + 127) / 255;
+                        var pb = ((col.B * a) + 127) / 255;
+                        rowPixels[c] = (a << 24) | (pr << 16) | (pg << 8) | pb;
+                    }
                 }
+
+                Marshal.Copy(rowPixels, 0, IntPtr.Add(basePtr, bitmapRow * rowBytes), hs.Columns);
             }
         }
 
-        bitmap.Pixels = pixels;
         return bitmap;
     }
 }

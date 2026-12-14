@@ -66,18 +66,28 @@ public static class HistogramBuilder
         }
 
         var bins = (binCount.HasValue && binCount.Value > 0) ? binCount.Value : SturgesBinCount(samples.Count);
-        var binWidth = range / bins;
+        var halfRange = (max / 2.0) - (min / 2.0);
+        var useHalfScale = double.IsInfinity(range);
+        var binWidth = useHalfScale ? (halfRange / bins) * 2.0 : range / bins;
+        var halfBinWidth = halfRange / bins;
         var counts = new int[bins];
         for (var i = 0; i < samples.Count; i++)
         {
-            var idx = (int)((samples[i] - min) / binWidth);
-            if (idx < 0)
+            var ratio = useHalfScale
+                ? ((samples[i] / 2.0) - (min / 2.0)) / halfBinWidth
+                : (samples[i] - min) / binWidth;
+            int idx;
+            if (double.IsNaN(ratio) || ratio < 0)
             {
                 idx = 0;
             }
-            else if (idx >= bins)
+            else if (ratio >= bins)
             {
-                idx = bins - 1; // the maximum value falls into the last bin
+                idx = bins - 1;
+            }
+            else
+            {
+                idx = (int)ratio;
             }
 
             counts[idx]++;
@@ -86,7 +96,9 @@ public static class HistogramBuilder
         series.Width = binWidth;
         for (var b = 0; b < bins; b++)
         {
-            var center = min + ((b + 0.5) * binWidth);
+            var center = useHalfScale
+                ? 2.0 * ((min / 2.0) + ((b + 0.5) * halfBinWidth))
+                : min + ((b + 0.5) * binWidth);
             series.Data.Add(new BarPoint(center, counts[b]));
         }
 

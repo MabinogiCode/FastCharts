@@ -41,7 +41,18 @@ namespace FastCharts.Wpf.ViewModels
         public ChartModel Model
         {
             get => _model;
-            set => SetProperty(ref _model, value);
+            set
+            {
+                if (value == null)
+                {
+                    throw new ArgumentNullException(nameof(value));
+                }
+
+                if (SetProperty(ref _model, value))
+                {
+                    IsInitialized = false;
+                }
+            }
         }
 
         /// <summary>

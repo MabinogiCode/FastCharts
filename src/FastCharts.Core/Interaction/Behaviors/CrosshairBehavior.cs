@@ -1,4 +1,5 @@
 using System.Globalization;
+using FastCharts.Core.Axes;
 
 namespace FastCharts.Core.Interaction.Behaviors;
 
@@ -24,7 +25,7 @@ public sealed class CrosshairBehavior : IBehavior
 
         return ev.Type switch
         {
-            PointerEventType.Move => HandleMove(st, ev),
+            PointerEventType.Move => HandleMove(model, st, ev),
             PointerEventType.Leave => HandleLeave(st),
             PointerEventType.Down or
             PointerEventType.Up or
@@ -35,18 +36,20 @@ public sealed class CrosshairBehavior : IBehavior
         };
     }
 
-    private bool HandleMove(InteractionState st, InteractionEvent ev)
+    private bool HandleMove(ChartModel model, InteractionState st, InteractionEvent ev)
     {
         st.ShowCrosshair = true;
         st.PixelX = ev.PixelX;
         st.PixelY = ev.PixelY;
 
-        if (st.DataX.HasValue && st.DataY.HasValue)
+        if (!st.TooltipLocked && st.DataX.HasValue && st.DataY.HasValue)
         {
             var ci = CultureInfo.InvariantCulture;
+            var xText = FormatAxisCoordinate(model.XAxis, st.DataX.Value, ci);
+            var yText = FormatAxisCoordinate(model.YAxis, st.DataY.Value, ci);
             st.TooltipText = string.Format(ci, "{0}\n{1}",
-                string.Format(ci, TooltipFormatX, st.DataX.Value),
-                string.Format(ci, TooltipFormatY, st.DataY.Value));
+                string.Format(ci, TooltipFormatX, xText),
+                string.Format(ci, TooltipFormatY, yText));
         }
 
         return true;
@@ -54,8 +57,23 @@ public sealed class CrosshairBehavior : IBehavior
 
     private static bool HandleLeave(InteractionState st)
     {
+        if (st.TooltipLocked)
+        {
+            return false;
+        }
+
         st.ShowCrosshair = false;
         st.TooltipText = null;
         return true;
+    }
+
+    private static string FormatAxisCoordinate(Abstractions.IAxis<double> axis, double value, CultureInfo ci)
+    {
+        if (axis is DateTimeAxis or CategoryAxis)
+        {
+            return ((AxisBase)axis).FormatValue(value) ?? value.ToString("G", ci);
+        }
+
+        return value.ToString("G", ci);
     }
 }
