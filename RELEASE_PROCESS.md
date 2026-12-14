@@ -62,16 +62,30 @@ dotnet nuget push "./nupkg/*.nupkg" --api-key YOUR_API_KEY --source https://api.
 
 ## ?? Setup Requirements
 
-### For Repository Maintainers
+### For Repository Maintainers (NuGet Trusted Publishing / OIDC)
 
-1. **Add NuGet API Key to GitHub Secrets:**
-   - Go to repository Settings ? Secrets and variables ? Actions
-   - Add secret: `NUGET_API_KEY` = your NuGet.org API key
-   - Get API key from: https://www.nuget.org/account/apikeys
+FastCharts publishes packages using **NuGet.org Trusted Publishing** (`NuGet/login@v1`), with no long-lived `NUGET_API_KEY` secret required:
 
-2. **Optional: Setup GitHub Environments:**
-   - Create environments: `nuget-production`, `nuget-prerelease`
-   - Add protection rules if desired
+1. **Configure Trusted Publishing on NuGet.org:**
+   - Sign in to [NuGet.org](https://www.nuget.org) → Account Settings → **Trusted Publishing** → **Add a new policy**
+   - Create one policy for stable releases:
+     - **Repository Owner**: `MabinogiCode`
+     - **Repository**: `FastCharts`
+     - **Workflow File**: `nuget-publish.yml`
+     - **Environment**: `nuget-production`
+   - *(Optional)* Create a second policy for pre-releases:
+     - **Repository Owner**: `MabinogiCode`
+     - **Repository**: `FastCharts`
+     - **Workflow File**: `nuget-prerelease.yml`
+     - **Environment**: `nuget-prerelease`
+
+2. **Configure GitHub Repository Variable:**
+   - Go to repository **Settings → Secrets and variables → Actions → Variables**
+   - Add repository variable: `NUGET_USER` = your exact NuGet.org profile username (not your email)
+   - Remove the deprecated `NUGET_API_KEY` secret if still present
+
+3. **Verify GitHub Environments:**
+   - Ensure environments `nuget-production` and `nuget-prerelease` exist under **Settings → Environments** (must match the `Environment` field in your NuGet.org policies)
 
 ## ?? Current Release Status
 
