@@ -4,7 +4,6 @@ using FastCharts.Core.Axes;
 using FastCharts.Core.Primitives;
 using FastCharts.Core.Series;
 using FastCharts.Rendering.Skia;
-using FluentAssertions;
 using SkiaSharp;
 using Xunit;
 
@@ -22,10 +21,10 @@ namespace FastCharts.Core.Tests
             using var transparent = renderer.RenderToBitmap(model, 400, 300, transparentBackground: true);
             using var opaque = renderer.RenderToBitmap(model, 400, 300, transparentBackground: false);
 
-            transparent.GetPixel(1, 1).Alpha.Should().Be(0);
-            opaque.GetPixel(1, 1).Alpha.Should().Be(255);
-            CountTransparent(transparent, 150, 30, 250, 80).Should().BeGreaterThan(5000 / 2);
-            CountTransparent(opaque, 150, 30, 250, 80).Should().Be(0);
+            Assert.Equal(0, transparent.GetPixel(1, 1).Alpha);
+            Assert.Equal(255, opaque.GetPixel(1, 1).Alpha);
+            Assert.True(CountTransparent(transparent, 150, 30, 250, 80) > 5000 / 2);
+            Assert.Equal(0, CountTransparent(opaque, 150, 30, 250, 80));
         }
 
         [Fact]
@@ -53,8 +52,8 @@ namespace FastCharts.Core.Tests
             using var canvas = new SKCanvas(bitmap);
             renderer.Render(model, canvas, 400, 300);
 
-            reentrant.Should().NotBeNull();
-            renderer.Invoking(r => r.Render(model, canvas, 400, 300)).Should().NotThrow<InvalidOperationException>("the guard is released after each render");
+            Assert.NotNull(reentrant);
+            Assert.Null(Record.Exception(() => renderer.Render(model, canvas, 400, 300)));
         }
 
         private static int CountTransparent(SKBitmap bitmap, int left, int top, int right, int bottom)

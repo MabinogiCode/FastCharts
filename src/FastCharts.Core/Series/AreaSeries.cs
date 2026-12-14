@@ -42,19 +42,22 @@ namespace FastCharts.Core.Series
 
         bool ISeriesRangeProvider.TryGetRanges(out FRange xRange, out FRange yRange)
         {
-            if (IsEmpty)
+            lock (SyncRoot)
             {
-                xRange = default;
-                yRange = default;
-                return false;
+                if (IsEmpty)
+                {
+                    xRange = default;
+                    yRange = default;
+                    return false;
+                }
+
+                xRange = GetXRange();
+                var yr = GetYRange();
+                var minY = yr.Min < Baseline ? yr.Min : Baseline;
+                var maxY = yr.Max > Baseline ? yr.Max : Baseline;
+                yRange = new FRange(minY, maxY);
+                return true;
             }
-            xRange = GetXRange();
-            var yr = GetYRange();
-            // Extend Y range to include baseline if outside existing bounds
-            var minY = yr.Min < Baseline ? yr.Min : Baseline;
-            var maxY = yr.Max > Baseline ? yr.Max : Baseline;
-            yRange = new FRange(minY, maxY);
-            return true;
         }
     }
 }

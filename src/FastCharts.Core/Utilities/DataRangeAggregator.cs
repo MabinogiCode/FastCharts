@@ -1,101 +1,136 @@
+using System;
 using System.Collections.Generic;
 using FastCharts.Core.Abstractions;
+using FastCharts.Core.Annotations;
+using FastCharts.Core.Helpers;
 using FastCharts.Core.Primitives;
 using FastCharts.Core.Series;
 
-namespace FastCharts.Core.Utilities
-{
-    /// <summary>
-    /// Aggregates data ranges across a collection of series implementing ISeriesRangeProvider.
-    /// </summary>
-    internal static class DataRangeAggregator
-    {
-        public static DataRangeAggregatorResult Aggregate(IEnumerable<SeriesBase> series)
-        {
-            var hasX = false; double xMin = 0, xMax = 0;
-            var hasPrimary = false; double pyMin = 0, pyMax = 0;
-            var hasSecondary = false; double syMin = 0, syMax = 0;
+namespace FastCharts.Core.Utilities;
 
-            foreach (var s in series)
+/// <summary>
+/// Aggregates finite data ranges across a collection of series implementing <see cref="ISeriesRangeProvider"/>
+/// and optional annotations marked with <see cref="IAnnotation.IncludeInAutoFit"/>.
+/// </summary>
+internal static class DataRangeAggregator
+{
+    public static DataRangeAggregatorResult Aggregate(IEnumerable<SeriesBase> series, IEnumerable<IAnnotation>? annotations = null)
+    {
+        if (series == null)
+        {
+            throw new ArgumentNullException(nameof(series));
+        }
+
+        var hasX = false;
+        double xMin = 0, xMax = 0;
+        var hasPrimary = false;
+        double pyMin = 0, pyMax = 0;
+        var hasSecondary = false;
+        double syMin = 0, syMax = 0;
+
+        foreach (var s in series)
+        {
+            if (s == null || !s.IsVisible)
             {
-                if (s == null || s.IsEmpty || !s.IsVisible)
+                continue;
+            }
+
+            FRange xr = default;
+            FRange yr = default;
+            bool hasRanges;
+            lock (s.SyncRoot)
+            {
+                if (s.IsEmpty)
                 {
                     continue;
                 }
-                FRange xr = default;
-                FRange yr = default;
-                bool hasRanges;
-                lock (s.SyncRoot) // series may be fed from another thread
+
+                hasRanges = s is ISeriesRangeProvider rp && rp.TryGetRanges(out xr, out yr);
+            }
+
+            if (!hasRanges)
+            {
+                continue;
+            }
+
+            if (ValidationHelper.IsFinite(xr.Min) && ValidationHelper.IsFinite(xr.Max))
+            {
+                Expand(ref hasX, ref xMin, ref xMax, xr.Min, xr.Max);
+            }
+
+            if (ValidationHelper.IsFinite(yr.Min) && ValidationHelper.IsFinite(yr.Max))
+            {
+                if (s.YAxisIndex == 1)
                 {
-                    hasRanges = s is ISeriesRangeProvider rp && rp.TryGetRanges(out xr, out yr);
+                    Expand(ref hasSecondary, ref syMin, ref syMax, yr.Min, yr.Max);
+                }
+                else
+                {
+                    Expand(ref hasPrimary, ref pyMin, ref pyMax, yr.Min, yr.Max);
+                }
+            }
+        }
+
+        if (annotations != null)
+        {
+            foreach (var annotation in annotations)
+            {
+                if (annotation == null || !annotation.IsVisible || !annotation.IncludeInAutoFit)
+                {
+                    continue;
                 }
 
-                if (hasRanges)
+                if (annotation is AnnotationLine line && ValidationHelper.IsFinite(line.Value))
                 {
-                    // X aggregate
-                    if (!hasX)
+                    if (line.Orientation == AnnotationOrientation.Horizontal)
                     {
-                        hasX = true;
-                        xMin = xr.Min;
-                        xMax = xr.Max;
+                        Expand(ref hasPrimary, ref pyMin, ref pyMax, line.Value, line.Value);
                     }
                     else
                     {
-                        if (xr.Min < xMin)
-                        {
-                            xMin = xr.Min;
-                        }
-                        if (xr.Max > xMax)
-                        {
-                            xMax = xr.Max;
-                        }
+                        Expand(ref hasX, ref xMin, ref xMax, line.Value, line.Value);
                     }
-
-                    // Y aggregate (primary vs secondary)
-                    if (s.YAxisIndex == 1)
+                }
+                else if (annotation is AnnotationRange range &&
+                         ValidationHelper.IsFinite(range.StartValue) &&
+                         ValidationHelper.IsFinite(range.EndValue))
+                {
+                    if (range.Orientation == AnnotationOrientation.Horizontal)
                     {
-                        if (!hasSecondary)
-                        {
-                            hasSecondary = true;
-                            syMin = yr.Min;
-                            syMax = yr.Max;
-                        }
-                        else
-                        {
-                            if (yr.Min < syMin)
-                            {
-                                syMin = yr.Min;
-                            }
-                            if (yr.Max > syMax)
-                            {
-                                syMax = yr.Max;
-                            }
-                        }
+                        Expand(ref hasPrimary, ref pyMin, ref pyMax, range.StartValue, range.EndValue);
                     }
                     else
                     {
-                        if (!hasPrimary)
-                        {
-                            hasPrimary = true;
-                            pyMin = yr.Min;
-                            pyMax = yr.Max;
-                        }
-                        else
-                        {
-                            if (yr.Min < pyMin)
-                            {
-                                pyMin = yr.Min;
-                            }
-                            if (yr.Max > pyMax)
-                            {
-                                pyMax = yr.Max;
-                            }
-                        }
+                        Expand(ref hasX, ref xMin, ref xMax, range.StartValue, range.EndValue);
                     }
                 }
             }
+        }
 
-            return new DataRangeAggregatorResult(hasX, hasPrimary, hasSecondary, xMin, xMax, pyMin, pyMax, syMin, syMax);
+        return new DataRangeAggregatorResult(hasX, hasPrimary, hasSecondary, xMin, xMax, pyMin, pyMax, syMin, syMax);
+    }
+
+    private static void Expand(ref bool has, ref double min, ref double max, double candMin, double candMax)
+    {
+        var lo = Math.Min(candMin, candMax);
+        var hi = Math.Max(candMin, candMax);
+        if (!has)
+        {
+            has = true;
+            min = lo;
+            max = hi;
+        }
+        else
+        {
+            if (lo < min)
+            {
+                min = lo;
+            }
+
+            if (hi > max)
+            {
+                max = hi;
+            }
         }
     }
 }

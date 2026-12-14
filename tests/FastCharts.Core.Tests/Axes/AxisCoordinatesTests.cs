@@ -1,7 +1,6 @@
 using FastCharts.Core.Axes;
 using FastCharts.Core.Primitives;
 
-using FluentAssertions;
 
 using Xunit;
 
@@ -19,21 +18,21 @@ public class AxisCoordinatesTests
         var t = AxisCoordinates.ToNormalized(axis, 50);
 
         // Assert
-        t.Should().BeApproximately(0.25, 1e-12);
+        Assert.InRange(t, (0.25) - (1e-12), (0.25) + (1e-12));
     }
 
     [Fact]
     public void ToNormalizedOnLogAxisIsLogarithmic()
     {
         // Arrange
-        var axis = new LogNumericAxis();
+        var axis = new LogarithmicAxis();
         axis.SetVisibleRange(1, 100);
 
         // Act
         var t = AxisCoordinates.ToNormalized(axis, 10);
 
         // Assert
-        t.Should().BeApproximately(0.5, 1e-12);
+        Assert.InRange(t, (0.5) - (1e-12), (0.5) + (1e-12));
     }
 
     [Fact]
@@ -47,23 +46,23 @@ public class AxisCoordinatesTests
         var value = AxisCoordinates.FromNormalized(axis, AxisCoordinates.ToNormalized(axis, 42));
 
         // Assert
-        value.Should().BeApproximately(42, 1e-9);
+        Assert.InRange(value, (42) - (1e-9), (42) + (1e-9));
     }
 
     [Fact]
     public void ToNormalizedOnLogAxisClampsNonPositiveValues()
     {
         // Arrange
-        var axis = new LogNumericAxis();
+        var axis = new LogarithmicAxis();
         axis.SetVisibleRange(1, 100);
 
         // Act
         var t = AxisCoordinates.ToNormalized(axis, -5);
 
         // Assert
-        double.IsNaN(t).Should().BeFalse();
-        double.IsInfinity(t).Should().BeFalse();
-        t.Should().BeLessThan(0);
+        Assert.False(double.IsNaN(t));
+        Assert.False(double.IsInfinity(t));
+        Assert.True(t < 0);
     }
 
     [Fact]
@@ -76,7 +75,7 @@ public class AxisCoordinatesTests
         var t = AxisCoordinates.ToNormalized(axis, 7);
 
         // Assert
-        t.Should().Be(0);
+        Assert.Equal(0, t);
     }
 
     [Fact]
@@ -90,8 +89,8 @@ public class AxisCoordinatesTests
         AxisCoordinates.FollowRelative(leader, new FRange(0, 10), new FRange(5, 10), follower);
 
         // Assert
-        follower.VisibleRange.Min.Should().BeApproximately(150, 1e-9);
-        follower.VisibleRange.Max.Should().BeApproximately(200, 1e-9);
+        Assert.InRange(follower.VisibleRange.Min, (150) - (1e-9), (150) + (1e-9));
+        Assert.InRange(follower.VisibleRange.Max, (200) - (1e-9), (200) + (1e-9));
     }
 
     [Fact]
@@ -105,8 +104,8 @@ public class AxisCoordinatesTests
         AxisCoordinates.FollowRelative(leader, new FRange(0, 10), new FRange(1, 11), follower);
 
         // Assert
-        follower.VisibleRange.Min.Should().BeApproximately(110, 1e-9);
-        follower.VisibleRange.Max.Should().BeApproximately(210, 1e-9);
+        Assert.InRange(follower.VisibleRange.Min, (110) - (1e-9), (110) + (1e-9));
+        Assert.InRange(follower.VisibleRange.Max, (210) - (1e-9), (210) + (1e-9));
     }
 
     [Fact]
@@ -120,6 +119,6 @@ public class AxisCoordinatesTests
         AxisCoordinates.FollowRelative(leader, new FRange(3, 3), new FRange(0, 10), follower);
 
         // Assert
-        follower.VisibleRange.Should().Be(new FRange(100, 200));
+        Assert.Equal(new FRange(100, 200), follower.VisibleRange);
     }
 }

@@ -1,9 +1,10 @@
+using System;
 using System.Collections.Generic;
+using System.ComponentModel;
 using FastCharts.Core;
 using FastCharts.Core.Abstractions;
 using FastCharts.Core.Interaction;
 using FastCharts.Core.Themes.BuiltIn;
-using FluentAssertions;
 using ReactiveUI;
 using Xunit;
 
@@ -15,13 +16,20 @@ namespace FastCharts.Core.Tests;
 public class ReactiveUIIntegrationTests
 {
     [Fact]
-    public void ChartModelShouldImplementReactiveObject()
+    public void ChartModelShouldImplementINotifyPropertyChangedAndWorkWithReactiveUI()
     {
-        // Arrange & Act
+        // Arrange
         var chartModel = new ChartModel();
+        var observed = new List<ITheme>();
+
+        // Act - ReactiveUI WhenAnyValue observes standard INotifyPropertyChanged without ReactiveObject inheritance
+        using var sub = chartModel.WhenAnyValue(x => x.Theme).Subscribe(t => observed.Add(t));
+        chartModel.Theme = new DarkTheme();
 
         // Assert
-        chartModel.Should().BeAssignableTo<ReactiveObject>();
+        Assert.IsAssignableFrom<INotifyPropertyChanged>(chartModel);
+        Assert.Equal(2, observed.Count);
+        Assert.IsType<DarkTheme>(observed[1]);
     }
 
     [Fact]
@@ -42,8 +50,8 @@ public class ReactiveUIIntegrationTests
         chartModel.Theme = new DarkTheme();
 
         // Assert
-        propertyChanged.Should().BeTrue();
-        propertyName.Should().Be(nameof(ChartModel.Theme));
+        Assert.True(propertyChanged);
+        Assert.Equal(nameof(ChartModel.Theme), propertyName);
     }
 
     [Fact]
@@ -59,7 +67,7 @@ public class ReactiveUIIntegrationTests
         chartModel.PlotMargins = new Primitives.Margins(10, 20, 30, 40);
 
         // Assert
-        propertyChanged.Should().BeTrue();
+        Assert.True(propertyChanged);
     }
 
     [Fact]
@@ -75,7 +83,7 @@ public class ReactiveUIIntegrationTests
         chartModel.InteractionState = new InteractionState();
 
         // Assert
-        propertyChanged.Should().BeTrue();
+        Assert.True(propertyChanged);
     }
 
     [Fact]
@@ -100,7 +108,7 @@ public class ReactiveUIIntegrationTests
         chartModel.Theme = theme; // Should not trigger change
 
         // Assert
-        changeCount.Should().Be(1); // Only first assignment should trigger
+        Assert.Equal(1, changeCount); // Only first assignment should trigger
     }
 
     [Fact]
@@ -116,7 +124,7 @@ public class ReactiveUIIntegrationTests
         interactionState.ShowCrosshair = true;
 
         // Assert
-        propertyChanged.Should().BeTrue();
+        Assert.True(propertyChanged);
     }
 
     [Fact]
@@ -133,39 +141,32 @@ public class ReactiveUIIntegrationTests
         interactionState.DataY = 20.7;
 
         // Assert
-        propertyChangedCount.Should().BeGreaterThan(0);
+        Assert.True(propertyChangedCount > 0);
     }
 
     [Fact]
-    public void LegendHitShouldSupportPropertyChanged()
+    public void LegendHitShouldStoreHitBoxProperties()
     {
-        // Arrange
-        var legendHit = new LegendHit();
-        var propertyChanged = false;
-
-        legendHit.PropertyChanged += (sender, e) => propertyChanged = true;
-
-        // Act
-        legendHit.X = 10.0;
+        // Arrange & Act
+        var legendHit = new LegendHit { X = 10.0, Y = 20.0, Width = 80.0, Height = 16.0 };
 
         // Assert
-        propertyChanged.Should().BeTrue();
+        Assert.Equal(10.0, legendHit.X);
+        Assert.Equal(20.0, legendHit.Y);
+        Assert.Equal(80.0, legendHit.Width);
+        Assert.Equal(16.0, legendHit.Height);
     }
 
     [Fact]
-    public void TooltipSeriesValueShouldSupportPropertyChanged()
+    public void TooltipSeriesValueShouldStoreSeriesProperties()
     {
-        // Arrange
-        var tooltipValue = new TooltipSeriesValue();
-        var propertyChanged = false;
-
-        tooltipValue.PropertyChanged += (sender, e) => propertyChanged = true;
-
-        // Act
-        tooltipValue.Title = "Series 1";
+        // Arrange & Act
+        var tooltipValue = new TooltipSeriesValue { Title = "Series 1", X = 1.5, Y = 2.5 };
 
         // Assert
-        propertyChanged.Should().BeTrue();
+        Assert.Equal("Series 1", tooltipValue.Title);
+        Assert.Equal(1.5, tooltipValue.X);
+        Assert.Equal(2.5, tooltipValue.Y);
     }
 
     [Fact]
@@ -175,17 +176,17 @@ public class ReactiveUIIntegrationTests
         var chartModel = new ChartModel();
 
         // Act & Assert - All existing functionality should still work
-        chartModel.Theme.Should().NotBeNull();
-        chartModel.Series.Should().NotBeNull();
-        chartModel.XAxis.Should().NotBeNull();
-        chartModel.YAxis.Should().NotBeNull();
-        chartModel.Legend.Should().NotBeNull();
-        chartModel.Behaviors.Should().NotBeNull();
+        Assert.NotNull(chartModel.Theme);
+        Assert.NotNull(chartModel.Series);
+        Assert.NotNull(chartModel.XAxis);
+        Assert.NotNull(chartModel.YAxis);
+        Assert.NotNull(chartModel.Legend);
+        Assert.NotNull(chartModel.Behaviors);
 
         // Methods should still work
-        chartModel.Invoking(x => x.AutoFitDataRange()).Should().NotThrow();
-        chartModel.Invoking(x => x.UpdateScales(800, 600)).Should().NotThrow();
-        chartModel.Invoking(x => x.EnsureSecondaryYAxis()).Should().NotThrow();
+        Assert.Null(Record.Exception(() => chartModel.AutoFitDataRange()));
+        Assert.Null(Record.Exception(() => chartModel.UpdateScales(800, 600)));
+        Assert.Null(Record.Exception(() => chartModel.EnsureSecondaryYAxis()));
     }
 
     [Fact]
@@ -199,8 +200,8 @@ public class ReactiveUIIntegrationTests
         chartModel.Theme = new DarkTheme();
 
         // Assert
-        chartModel.Theme.Should().NotBeSameAs(initialTheme);
-        chartModel.Theme.Should().BeOfType<DarkTheme>();
+        Assert.NotSame(initialTheme, chartModel.Theme);
+        Assert.IsType<DarkTheme>(chartModel.Theme);
     }
 
     [Fact]
@@ -228,7 +229,7 @@ public class ReactiveUIIntegrationTests
         state.DataX = 42.0;
 
         // Assert
-        showCrosshairChanged.Should().BeTrue();
-        dataXChanged.Should().BeTrue();
+        Assert.True(showCrosshairChanged);
+        Assert.True(dataXChanged);
     }
 }

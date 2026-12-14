@@ -1,16 +1,13 @@
 using System;
 using FastCharts.Core.Abstractions;
 using FastCharts.Core.Axes;
+using FastCharts.Core.Helpers;
 using FastCharts.Core.Primitives;
 
 namespace FastCharts.Core.Interactivity;
 
 /// <summary>
 /// Viewport backed by the chart axes: the axes' <c>VisibleRange</c> is the single source of truth.
-/// Reading returns the current axis ranges; zoom/pan/set write them directly, so a change made
-/// through the viewport, the axes, <see cref="ChartModel.ZoomAt"/> or a linked chart is never
-/// overwritten at the next render. The secondary Y axis (when present) follows primary Y changes
-/// proportionally, keeping its own scale.
 /// </summary>
 internal sealed class AxisViewport : IViewport
 {
@@ -46,10 +43,25 @@ internal sealed class AxisViewport : IViewport
 
     /// <summary>
     /// Zooms around a data-space pivot. <paramref name="scaleX"/>/<paramref name="scaleY"/> greater than 1
-    /// zoom in. The zoom is computed in normalized axis space, so logarithmic axes zoom uniformly.
+    /// zoom in. Computed in normalized axis space so logarithmic and custom axes zoom uniformly.
     /// </summary>
     public void Zoom(double scaleX, double scaleY, PointD pivotData)
     {
+        if (!ValidationHelper.IsValidZoomFactor(scaleX))
+        {
+            throw new ArgumentOutOfRangeException(nameof(scaleX), scaleX, "Zoom scale X must be finite and positive.");
+        }
+
+        if (!ValidationHelper.IsValidZoomFactor(scaleY))
+        {
+            throw new ArgumentOutOfRangeException(nameof(scaleY), scaleY, "Zoom scale Y must be finite and positive.");
+        }
+
+        if (!ValidationHelper.AreValidCoordinates(pivotData.X, pivotData.Y))
+        {
+            throw new ArgumentOutOfRangeException(nameof(pivotData), "Zoom pivot coordinates must be finite.");
+        }
+
         var xAxis = _xAxis();
         var yAxis = _yAxis();
         SetVisible(ZoomRange(xAxis, scaleX, pivotData.X), ZoomRange(yAxis, scaleY, pivotData.Y));
@@ -60,6 +72,11 @@ internal sealed class AxisViewport : IViewport
     /// </summary>
     public void Pan(double dxData, double dyData)
     {
+        if (!ValidationHelper.AreValidCoordinates(dxData, dyData))
+        {
+            throw new ArgumentOutOfRangeException(nameof(dxData), "Pan deltas must be finite.");
+        }
+
         var x = X;
         var y = Y;
         SetVisible(

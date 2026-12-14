@@ -1,5 +1,3 @@
-using System.Linq;
-
 namespace FastCharts.Core.Interaction.Behaviors;
 
 /// <summary>
@@ -14,10 +12,12 @@ public sealed class LegendToggleBehavior : IBehavior
         {
             return false;
         }
+
         if (model.InteractionState?.LegendHits == null)
         {
             return false;
         }
+
         var hits = model.InteractionState.LegendHits;
         for (var i = 0; i < hits.Count; i++)
         {
@@ -28,12 +28,22 @@ public sealed class LegendToggleBehavior : IBehavior
                 {
                     if (ReferenceEquals(model.Series[s], h.SeriesReference))
                     {
-                        model.Series[s].IsVisible = !model.Series[s].IsVisible;
+                        var series = model.Series[s];
+                        series.IsVisible = !series.IsVisible;
+                        var legendItem = model.Legend.FindBySeries(series);
+                        if (legendItem != null)
+                        {
+                            legendItem.IsVisible = series.IsVisible;
+                        }
+
+                        model.Invalidate();
+                        ev.Handled = true;
                         return true;
                     }
                 }
             }
         }
+
         return false;
     }
 }

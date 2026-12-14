@@ -11,8 +11,10 @@
     <ProjectReference Include="..\..\src\FastCharts.Wpf\FastCharts.Wpf.csproj" />
   </ItemGroup>
   <ItemGroup>
-    <!-- Updated to match FastCharts.Wpf dependency to avoid NU1605 downgrade warning -->
     <PackageReference Include="DynamicData" />
+    <PackageReference Include="ReactiveUI" />
+    <PackageReference Include="ReactiveUI.WPF" />
+    <PackageReference Include="System.Reactive" />
     <PackageReference Include="StyleCop.Analyzers" PrivateAssets="all" IncludeAssets="analyzers" />
     <!-- P1-EXPORT-PNG: Add System.Drawing for clipboard support -->
     <PackageReference Include="System.Drawing.Common" />

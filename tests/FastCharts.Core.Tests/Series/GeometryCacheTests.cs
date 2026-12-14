@@ -5,7 +5,6 @@ using FastCharts.Core;
 using FastCharts.Core.Primitives;
 using FastCharts.Core.Series;
 using FastCharts.Rendering.Skia;
-using FluentAssertions;
 using Xunit;
 
 namespace FastCharts.Core.Tests.Series
@@ -35,10 +34,10 @@ namespace FastCharts.Core.Tests.Series
             series.Clear();
             var v4 = series.DataVersion;
 
-            v1.Should().BeGreaterThan(v0);
-            v2.Should().BeGreaterThan(v1);
-            v3.Should().BeGreaterThan(v2);
-            v4.Should().BeGreaterThan(v3);
+            Assert.True(v1 > v0);
+            Assert.True(v2 > v1);
+            Assert.True(v3 > v2);
+            Assert.True(v4 > v3);
         }
 
         [Fact]
@@ -49,7 +48,7 @@ namespace FastCharts.Core.Tests.Series
 
             series.AppendPoint(new PointD(1, 1));
 
-            series.DataVersion.Should().BeGreaterThan(v0);
+            Assert.True(series.DataVersion > v0);
         }
 
         [Fact]
@@ -62,7 +61,7 @@ namespace FastCharts.Core.Tests.Series
             var first = ExportBytes(renderer, model);   // cold: builds geometry
             var second = ExportBytes(renderer, model);  // warm: cache hit
 
-            second.Should().Equal(first, "a cache hit must render exactly the same pixels as the initial build");
+            Assert.Equal(first, second);
         }
 
         [Fact]
@@ -77,7 +76,7 @@ namespace FastCharts.Core.Tests.Series
             var first = ExportBytes(renderer, model);
             var second = ExportBytes(renderer, model);
 
-            second.Should().Equal(first);
+            Assert.Equal(first, second);
         }
 
         [Fact]
@@ -95,7 +94,7 @@ namespace FastCharts.Core.Tests.Series
             model.AutoFitDataRange();
             var wavy = ExportBytes(renderer, model);
 
-            wavy.Should().NotEqual(flat, "mutated data must not render from stale cached geometry");
+            Assert.NotEqual(flat, wavy);
         }
 
         [Fact]
@@ -110,7 +109,7 @@ namespace FastCharts.Core.Tests.Series
             model.Viewport.SetVisible(new FRange(50, 100), model.YAxis.VisibleRange); // zoom in
             var after = ExportBytes(renderer, model);
 
-            after.Should().NotEqual(before);
+            Assert.NotEqual(before, after);
         }
 
         [Fact]
@@ -128,7 +127,7 @@ namespace FastCharts.Core.Tests.Series
             model.Series.Remove(b);
             var act = () => ExportBytes(renderer, model);
 
-            act.Should().NotThrow();
+            Assert.Null(Record.Exception(act));
         }
 
         private static byte[] ExportBytes(SkiaChartRenderer renderer, ChartModel model)

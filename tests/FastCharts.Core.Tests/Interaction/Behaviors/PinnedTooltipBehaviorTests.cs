@@ -2,7 +2,6 @@ using FastCharts.Core.Interaction;
 using FastCharts.Core.Interaction.Behaviors;
 using FastCharts.Core.Primitives;
 using FastCharts.Core.Series;
-using FluentAssertions;
 using System;
 using System.Linq;
 using Xunit;
@@ -45,10 +44,10 @@ namespace FastCharts.Core.Tests.Interaction.Behaviors
             var behavior = new PinnedTooltipBehavior();
 
             // Assert
-            behavior.MaxPinnedTooltips.Should().Be(10);
-            behavior.AutoRemoveOldest.Should().BeTrue();
-            behavior.ClickDetectionRadius.Should().Be(15.0);
-            behavior.AutoRepositionOnTransform.Should().BeTrue();
+            Assert.Equal(10, behavior.MaxPinnedTooltips);
+            Assert.True(behavior.AutoRemoveOldest);
+            Assert.Equal(15.0, behavior.ClickDetectionRadius);
+            Assert.True(behavior.AutoRepositionOnTransform);
         }
 
         [Fact]
@@ -78,18 +77,18 @@ namespace FastCharts.Core.Tests.Interaction.Behaviors
             var pinnedTooltip = state.PinCurrentTooltip("Test Pin");
 
             // Assert
-            pinnedTooltip.Should().NotBeNull();
-            pinnedTooltip!.DataPosition.X.Should().Be(1.0);
-            pinnedTooltip.DataPosition.Y.Should().Be(20.0);
-            pinnedTooltip.Text.Should().Be("Test Series: 20.0");
-            pinnedTooltip.Label.Should().Be("Test Pin");
-            pinnedTooltip.SeriesValues.Should().HaveCount(1);
-            pinnedTooltip.IsVisible.Should().BeTrue();
+            Assert.NotNull(pinnedTooltip);
+            Assert.Equal(1.0, pinnedTooltip!.DataPosition.X);
+            Assert.Equal(20.0, pinnedTooltip.DataPosition.Y);
+            Assert.Equal("Test Series: 20.0", pinnedTooltip.Text);
+            Assert.Equal("Test Pin", pinnedTooltip.Label);
+            Assert.Single(pinnedTooltip.SeriesValues);
+            Assert.True(pinnedTooltip.IsVisible);
 
-            state.PinnedTooltips.Should().HaveCount(1);
-            state.PinnedTooltips[0].Should().Be(pinnedTooltip);
+            Assert.Single(state.PinnedTooltips);
+            Assert.Equal(pinnedTooltip, state.PinnedTooltips[0]);
 
-            createdTooltip.Should().Be(pinnedTooltip);
+            Assert.Equal(pinnedTooltip, createdTooltip);
         }
 
         [Fact]
@@ -104,8 +103,8 @@ namespace FastCharts.Core.Tests.Interaction.Behaviors
             var pinnedTooltip = state.PinCurrentTooltip();
 
             // Assert
-            pinnedTooltip.Should().BeNull();
-            state.PinnedTooltips.Should().BeEmpty();
+            Assert.Null(pinnedTooltip);
+            Assert.Empty(state.PinnedTooltips);
         }
 
         [Fact]
@@ -119,7 +118,7 @@ namespace FastCharts.Core.Tests.Interaction.Behaviors
             state.TooltipSeries.Add(new TooltipSeriesValue { Title = "Test", X = 1.0, Y = 20.0 });
 
             var pinned = state.PinCurrentTooltip();
-            pinned.Should().NotBeNull();
+            Assert.NotNull(pinned);
 
             PinnedTooltipAction? lastAction = null;
             state.PinnedTooltipChanged += (s, e) => lastAction = e.Action;
@@ -128,9 +127,9 @@ namespace FastCharts.Core.Tests.Interaction.Behaviors
             var result = state.UnpinTooltip(pinned!.Id);
 
             // Assert
-            result.Should().BeTrue();
-            state.PinnedTooltips.Should().BeEmpty();
-            lastAction.Should().Be(PinnedTooltipAction.Unpinned);
+            Assert.True(result);
+            Assert.Empty(state.PinnedTooltips);
+            Assert.Equal(PinnedTooltipAction.Unpinned, lastAction);
         }
 
         [Fact]
@@ -144,7 +143,7 @@ namespace FastCharts.Core.Tests.Interaction.Behaviors
             var result = state.UnpinTooltip(randomId);
 
             // Assert
-            result.Should().BeFalse();
+            Assert.False(result);
         }
 
         [Fact]
@@ -158,21 +157,21 @@ namespace FastCharts.Core.Tests.Interaction.Behaviors
             state.TooltipSeries.Add(new TooltipSeriesValue());
 
             var pinned = state.PinCurrentTooltip();
-            pinned!.IsVisible.Should().BeTrue(); // Initial state
+            Assert.True(pinned!.IsVisible); // Initial state
 
             // Act - Toggle to invisible
             var result1 = state.ToggleTooltipVisibility(pinned.Id);
 
             // Assert
-            result1.Should().Be(false);
-            pinned.IsVisible.Should().BeFalse();
+            Assert.Equal(false, result1);
+            Assert.False(pinned.IsVisible);
 
             // Act - Toggle back to visible
             var result2 = state.ToggleTooltipVisibility(pinned.Id);
 
             // Assert
-            result2.Should().Be(true);
-            pinned.IsVisible.Should().BeTrue();
+            Assert.Equal(true, result2);
+            Assert.True(pinned.IsVisible);
         }
 
         [Fact]
@@ -192,7 +191,7 @@ namespace FastCharts.Core.Tests.Interaction.Behaviors
                 state.PinCurrentTooltip($"Pin {i}");
             }
 
-            state.PinnedTooltips.Should().HaveCount(3);
+            Assert.Equal(3, state.PinnedTooltips.Count);
 
             PinnedTooltipAction? lastAction = null;
             state.PinnedTooltipChanged += (s, e) => lastAction = e.Action;
@@ -201,8 +200,8 @@ namespace FastCharts.Core.Tests.Interaction.Behaviors
             state.ClearAllPinnedTooltips();
 
             // Assert
-            state.PinnedTooltips.Should().BeEmpty();
-            lastAction.Should().Be(PinnedTooltipAction.AllCleared);
+            Assert.Empty(state.PinnedTooltips);
+            Assert.Equal(PinnedTooltipAction.AllCleared, lastAction);
         }
 
         [Fact]
@@ -232,8 +231,8 @@ namespace FastCharts.Core.Tests.Interaction.Behaviors
             var visibleTooltips = state.GetVisiblePinnedTooltips().ToList();
 
             // Assert
-            visibleTooltips.Should().HaveCount(2); // Tooltips 0 and 2 should be visible
-            visibleTooltips.All(t => t.IsVisible).Should().BeTrue();
+            Assert.Equal(2, visibleTooltips.Count); // Tooltips 0 and 2 should be visible
+            Assert.True(visibleTooltips.All(t => t.IsVisible));
         }
 
         [Fact]
@@ -267,14 +266,14 @@ namespace FastCharts.Core.Tests.Interaction.Behaviors
             var nearest = state.FindNearestPinnedTooltip(205, 155, maxDistance: 20);
 
             // Assert
-            nearest.Should().NotBeNull();
-            nearest!.Label.Should().Be("Tooltip 2");
+            Assert.NotNull(nearest);
+            Assert.Equal("Tooltip 2", nearest!.Label);
 
             // Act - Search in empty area
             var notFound = state.FindNearestPinnedTooltip(50, 50, maxDistance: 20);
 
             // Assert
-            notFound.Should().BeNull();
+            Assert.Null(notFound);
         }
 
         [Fact]
@@ -300,10 +299,10 @@ namespace FastCharts.Core.Tests.Interaction.Behaviors
             var handled = behavior.OnEvent(model, rightClickEvent);
 
             // Assert
-            handled.Should().BeTrue();
-            state.PinnedTooltips.Should().HaveCount(1);
-            state.PinnedTooltips[0].DataPosition.X.Should().Be(1.5);
-            state.PinnedTooltips[0].DataPosition.Y.Should().Be(17.5);
+            Assert.True(handled);
+            Assert.Single(state.PinnedTooltips);
+            Assert.Equal(1.5, state.PinnedTooltips[0].DataPosition.X);
+            Assert.Equal(17.5, state.PinnedTooltips[0].DataPosition.Y);
         }
 
         [Fact]
@@ -332,15 +331,15 @@ namespace FastCharts.Core.Tests.Interaction.Behaviors
             }
 
             // Assert - Should have only 2 tooltips (limit), with oldest removed
-            state.PinnedTooltips.Should().HaveCount(2);
+            Assert.Equal(2, state.PinnedTooltips.Count);
 
             // Verify all remaining tooltips have the "Pin " prefix (showing they were created by the behavior)
             var allLabels = state.PinnedTooltips.Select(t => t.Label).ToList();
-            allLabels.Should().AllSatisfy(label => label.Should().StartWith("Pin "));
+            Assert.All(allLabels, label => Assert.StartsWith("Pin ", label));
 
             // Verify that the most recent tooltips are kept (should be the ones with highest data coordinates)
             var dataXValues = state.PinnedTooltips.Select(t => t.DataPosition.X).OrderBy(x => x).ToList();
-            dataXValues.Should().BeEquivalentTo(new[] { 1.0, 2.0 }); // Should keep tooltips from i=1 and i=2
+            Assert.Equal(new[] { 1.0, 2.0 }, dataXValues); // Should keep tooltips from i=1 and i=2
         }
 
         [Fact]
@@ -350,10 +349,10 @@ namespace FastCharts.Core.Tests.Interaction.Behaviors
             var instructions = PinnedTooltipBehavior.UsageInstructions;
 
             // Assert
-            instructions.Should().NotBeEmpty();
-            instructions.Should().Contain("Right-click");
-            instructions.Should().Contain("pin");
-            instructions.Should().Contain("remove");
+            Assert.NotEmpty(instructions);
+            Assert.Contains("Right-click", instructions);
+            Assert.Contains("pin", instructions);
+            Assert.Contains("remove", instructions);
         }
     }
 }

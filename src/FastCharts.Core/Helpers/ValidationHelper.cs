@@ -3,8 +3,7 @@ using FastCharts.Core.Primitives;
 namespace FastCharts.Core.Helpers
 {
     /// <summary>
-    /// ? SOLID PRINCIPLES: Helper class for validation operations
-    /// Extracted from static methods to enable proper unit testing and maintain SRP
+    /// Helper class for numeric and range validation operations.
     /// </summary>
     public static class ValidationHelper
     {

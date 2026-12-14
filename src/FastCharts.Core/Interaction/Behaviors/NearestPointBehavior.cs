@@ -25,7 +25,17 @@ public sealed class NearestPointBehavior : IBehavior
     /// <returns>True if the event was handled and requires a redraw</returns>
     public bool OnEvent(ChartModel model, InteractionEvent ev)
     {
-        // Only handle Move events, ignore all others
+        if (ev.Type == PointerEventType.Leave)
+        {
+            if (model.InteractionState != null && model.InteractionState.ShowNearest)
+            {
+                model.InteractionState.ShowNearest = false;
+                return true;
+            }
+
+            return false;
+        }
+
         if (ev.Type != PointerEventType.Move)
         {
             return false;
@@ -154,8 +164,11 @@ public sealed class NearestPointBehavior : IBehavior
             }
             else
             {
-                best.Consider(plot.DistanceSquared(xAxis, yAxis, p.X, p.YHigh), p.X, p.YHigh, axisIndex);
-                best.Consider(plot.DistanceSquared(xAxis, yAxis, p.X, p.YLow), p.X, p.YLow, axisIndex);
+                var dx = px - plot.CursorX;
+                var dyh = pyh - plot.CursorY;
+                var dyl = pyl - plot.CursorY;
+                best.Consider((dx * dx) + (dyh * dyh), p.X, p.YHigh, axisIndex);
+                best.Consider((dx * dx) + (dyl * dyl), p.X, p.YLow, axisIndex);
             }
         }
     }

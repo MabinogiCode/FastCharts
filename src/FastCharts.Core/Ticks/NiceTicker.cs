@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using FastCharts.Core.Abstractions;
+using FastCharts.Core.Helpers;
 using FastCharts.Core.Primitives;
 
 namespace FastCharts.Core.Axes.Ticks;
@@ -10,48 +11,74 @@ namespace FastCharts.Core.Axes.Ticks;
 /// </summary>
 public sealed class NiceTicker : ITicker<double>
 {
-    // Hard cap on loop iterations: when the step falls below the floating-point resolution
-    // of the range (huge magnitudes, deep zoom), the loop must still terminate.
     private const int MaxIterations = 10000;
 
     /// <inheritdoc />
     public IReadOnlyList<double> GetTicks(FRange range, double approxStep)
     {
-        var span = range.Max - range.Min;
         var list = new List<double>(8);
-        if (span <= 0)
+        if (!ValidationHelper.IsFinite(range.Min) || !ValidationHelper.IsFinite(range.Max) || range.Max <= range.Min)
         {
             return list;
         }
+
+        var span = range.Max - range.Min;
         var req = approxStep;
-        if (req <= 0 || double.IsNaN(req) || double.IsInfinity(req))
+        if (req <= 0 || !ValidationHelper.IsFinite(req))
         {
-            req = span / 5.0;
+            req = double.IsInfinity(span)
+                ? ((range.Max / 2.0) - (range.Min / 2.0)) / 2.5
+                : span / 5.0;
         }
+
         var step = NiceTickerHelper.CalculateNiceStep(req);
+        if (step <= 0 || !ValidationHelper.IsFinite(step))
+        {
+            return list;
+        }
+
         var start = Math.Floor(range.Min / step) * step;
+        if (!ValidationHelper.IsFinite(start))
+        {
+            start = range.Min;
+        }
+
         var end = range.Max + (step * 0.5);
         var est = ((end - start) / step) + 2;
         if (est > 0 && est < 10000 && est > list.Capacity)
         {
             list.Capacity = (int)est;
         }
+
+        var minBound = range.Min - (step * 0.25);
+        var maxBound = range.Max + (step * 0.25);
+        var prev = double.NegativeInfinity;
+
         for (var i = 0; i < MaxIterations; i++)
         {
             var v = start + (i * step);
-            if (v > end || (i > 0 && v <= start))
+            if (!ValidationHelper.IsFinite(v) || v > end)
             {
                 break;
             }
-            if (v >= (range.Min - (step * 0.25)) && v <= (range.Max + (step * 0.25)))
+
+            if (i > 0 && v <= prev)
+            {
+                break;
+            }
+
+            prev = v;
+            if (v >= minBound && v <= maxBound)
             {
                 list.Add(v);
             }
+
             if (list.Count > 1000)
             {
                 break;
             }
         }
+
         return list;
     }
 
@@ -63,13 +90,21 @@ public sealed class NiceTicker : ITicker<double>
         {
             return minors;
         }
+
         var step = majorTicks[1] - majorTicks[0];
-        if (step <= 0)
+        if (step <= 0 || !ValidationHelper.IsFinite(step))
         {
             return minors;
         }
+
         var exp = Math.Floor(Math.Log10(step));
-        var m = step / Math.Pow(10, exp);
+        var pow10 = Math.Pow(10, exp);
+        if (pow10 <= 0 || !ValidationHelper.IsFinite(pow10))
+        {
+            return minors;
+        }
+
+        var m = step / pow10;
         int subdiv;
         if (m < 1.5)
         {
@@ -87,30 +122,63 @@ public sealed class NiceTicker : ITicker<double>
         {
             subdiv = 2;
         }
+
         var minorStep = step / subdiv;
-        var set = new HashSet<double>(majorTicks);
+        if (minorStep <= 0 || !ValidationHelper.IsFinite(minorStep))
+        {
+            return minors;
+        }
+
         var start = Math.Floor((range.Min - step) / minorStep) * minorStep;
         var end = range.Max + step;
+        var tol = minorStep * 1e-4;
+        var minBound = range.Min - (minorStep * 0.25);
+        var maxBound = range.Max + (minorStep * 0.25);
+        var prev = double.NegativeInfinity;
+
         for (var i = 0; i < MaxIterations; i++)
         {
             var v = start + (i * minorStep);
-            if (v > end || (i > 0 && v <= start))
+            if (!ValidationHelper.IsFinite(v) || v > end)
             {
                 break;
             }
-            if (set.Contains(v))
+
+            if (i > 0 && v <= prev)
+            {
+                break;
+            }
+
+            prev = v;
+            if (IsNearAny(v, majorTicks, tol))
             {
                 continue;
             }
-            if (v >= (range.Min - (minorStep * 0.25)) && v <= (range.Max + (minorStep * 0.25)))
+
+            if (v >= minBound && v <= maxBound)
             {
                 minors.Add(v);
             }
+
             if (minors.Count > 8000)
             {
                 break;
             }
         }
+
         return minors;
+    }
+
+    private static bool IsNearAny(double value, IReadOnlyList<double> majors, double tolerance)
+    {
+        for (var i = 0; i < majors.Count; i++)
+        {
+            if (Math.Abs(majors[i] - value) <= tolerance)
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 }

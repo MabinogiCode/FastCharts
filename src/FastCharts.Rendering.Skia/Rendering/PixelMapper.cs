@@ -1,63 +1,108 @@
 using FastCharts.Core.Abstractions;
 using FastCharts.Core.Axes;
-
+using FastCharts.Core.Primitives;
 using SkiaSharp;
 
-namespace FastCharts.Rendering.Skia.Rendering
+namespace FastCharts.Rendering.Skia.Rendering;
+
+/// <summary>
+/// Centralized mapping between data space and pixel space honoring axis transforms and Skia float limits.
+/// </summary>
+internal static class PixelMapper
 {
-    /// <summary>
-    /// Centralized mapping between data space and pixel space based on axis VisibleRange and plotRect.
-    /// Honors logarithmic axes through <see cref="AxisCoordinates"/>, and works on doubles directly
-    /// (no per-point boxing on the hot rendering path).
-    /// </summary>
-    internal static class PixelMapper
+    private const double MaxSafePixel = 1e6;
+
+    public static float X(double value, IAxis<double> axis, SKRect plotRect)
     {
-        // Data -> Pixel (X) no clamp (caller clips to plot)
-        public static float X(double value, IAxis<double> axis, SKRect plotRect)
+        return X(value, axis, axis.VisibleRange, plotRect);
+    }
+
+    public static float X(double value, IAxis<double> axis, FRange range, SKRect plotRect)
+    {
+        var t = AxisCoordinates.ToNormalized(axis, range, value);
+        if (double.IsNaN(t))
         {
-            var t = AxisCoordinates.ToNormalized(axis, value);
-            return (float)(plotRect.Left + (t * plotRect.Width));
+            return float.NaN;
         }
 
-        // Data -> Pixel (Y, inverted in pixels) no clamp
-        public static float Y(double value, IAxis<double> axis, SKRect plotRect)
+        return ClampToSafeFloat(plotRect.Left + (t * plotRect.Width));
+    }
+
+    public static float Y(double value, IAxis<double> axis, SKRect plotRect)
+    {
+        return Y(value, axis, axis.VisibleRange, plotRect);
+    }
+
+    public static float Y(double value, IAxis<double> axis, FRange range, SKRect plotRect)
+    {
+        var t = AxisCoordinates.ToNormalized(axis, range, value);
+        if (double.IsNaN(t))
         {
-            var t = AxisCoordinates.ToNormalized(axis, value);
-            return (float)(plotRect.Bottom - (t * plotRect.Height));
+            return float.NaN;
         }
 
-        // Pixel -> Data (X) clamp to visible
-        public static double ToDataX(float px, IAxis<double> axis, SKRect plotRect)
-        {
-            if (plotRect.Width <= 0)
-            {
-                return axis.VisibleRange.Min;
-            }
+        return ClampToSafeFloat(plotRect.Bottom - (t * plotRect.Height));
+    }
 
-            var t = Clamp01((px - plotRect.Left) / plotRect.Width);
-            return AxisCoordinates.FromNormalized(axis, t);
+    public static double ToDataX(float px, IAxis<double> axis, SKRect plotRect)
+    {
+        return ToDataX(px, axis, axis.VisibleRange, plotRect);
+    }
+
+    public static double ToDataX(float px, IAxis<double> axis, FRange range, SKRect plotRect)
+    {
+        if (plotRect.Width <= 0f)
+        {
+            return range.Min;
         }
 
-        // Pixel -> Data (Y) clamp to visible
-        public static double ToDataY(float py, IAxis<double> axis, SKRect plotRect)
-        {
-            if (plotRect.Height <= 0)
-            {
-                return axis.VisibleRange.Max;
-            }
+        var t = (px - plotRect.Left) / (double)plotRect.Width;
+        return AxisCoordinates.FromNormalized(axis, range, t);
+    }
 
-            var t = 1.0 - Clamp01((py - plotRect.Top) / plotRect.Height); // invert pixels
-            return AxisCoordinates.FromNormalized(axis, t);
+    public static double ToDataY(float py, IAxis<double> axis, SKRect plotRect)
+    {
+        return ToDataY(py, axis, axis.VisibleRange, plotRect);
+    }
+
+    public static double ToDataY(float py, IAxis<double> axis, FRange range, SKRect plotRect)
+    {
+        if (plotRect.Height <= 0f)
+        {
+            return range.Min;
         }
 
-        private static double Clamp01(double t)
-        {
-            if (t < 0)
-            {
-                return 0;
-            }
+        var t = (plotRect.Bottom - py) / (double)plotRect.Height;
+        return AxisCoordinates.FromNormalized(axis, range, t);
+    }
 
-            return t > 1 ? 1 : t;
+    public static bool IsFinite(float v)
+    {
+        return !float.IsNaN(v) && !float.IsInfinity(v);
+    }
+
+    public static bool IsFinite(SKPoint p)
+    {
+        return IsFinite(p.X) && IsFinite(p.Y);
+    }
+
+    private static float ClampToSafeFloat(double px)
+    {
+        if (double.IsNaN(px))
+        {
+            return float.NaN;
         }
+
+        if (px > MaxSafePixel)
+        {
+            return (float)MaxSafePixel;
+        }
+
+        if (px < -MaxSafePixel)
+        {
+            return (float)-MaxSafePixel;
+        }
+
+        return (float)px;
     }
 }

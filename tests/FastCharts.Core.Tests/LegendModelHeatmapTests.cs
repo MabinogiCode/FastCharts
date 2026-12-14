@@ -1,7 +1,6 @@
 using System.Collections.Generic;
 using FastCharts.Core.Legend;
 using FastCharts.Core.Series;
-using FluentAssertions;
 using Xunit;
 
 namespace FastCharts.Core.Tests
@@ -17,7 +16,8 @@ namespace FastCharts.Core.Tests
 
             legend.SyncFromSeries(new List<SeriesBase> { heatmap, line });
 
-            legend.Items.Should().ContainSingle().Which.Title.Should().Be("Line");
+            var item = Assert.Single(legend.Items);
+            Assert.Equal("Line", item.Title);
         }
     }
 }

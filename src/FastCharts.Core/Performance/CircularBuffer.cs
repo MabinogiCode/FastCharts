@@ -1,84 +1,89 @@
 using System;
 
-namespace FastCharts.Core.Performance
+namespace FastCharts.Core.Performance;
+
+/// <summary>
+/// Circular buffer for efficient fixed-capacity storage of recent values without allocations.
+/// </summary>
+internal sealed class CircularBuffer<T>
 {
-    /// <summary>
-    /// Circular buffer for efficient storage of recent values
-    /// </summary>
-    internal class CircularBuffer<T>
+    private readonly T[] _buffer;
+    private int _start;
+    private int _size;
+    private readonly int _capacity;
+
+    public CircularBuffer(int capacity)
     {
-        private readonly T[] _buffer;
-        private int _start;
-        private int _size;
-        private readonly int _capacity;
-
-        public CircularBuffer(int capacity)
+        if (capacity <= 0)
         {
-            _capacity = capacity;
-            _buffer = new T[capacity];
+            throw new ArgumentOutOfRangeException(nameof(capacity), "Capacity must be positive.");
         }
 
-        public void Add(T item)
-        {
-            var end = (_start + _size) % _capacity;
-            _buffer[end] = item;
+        _capacity = capacity;
+        _buffer = new T[capacity];
+    }
 
-            if (_size == _capacity)
+    public void Add(T item)
+    {
+        var end = (_start + _size) % _capacity;
+        _buffer[end] = item;
+
+        if (_size == _capacity)
+        {
+            _start = (_start + 1) % _capacity;
+        }
+        else
+        {
+            _size++;
+        }
+    }
+
+    public void Clear()
+    {
+        Array.Clear(_buffer, 0, _buffer.Length);
+        _start = 0;
+        _size = 0;
+    }
+
+    public int Count => _size;
+
+    public T Latest => _size > 0 ? _buffer[(_start + _size - 1) % _capacity] : default!;
+
+    public double Average()
+    {
+        if (_size == 0 || _buffer is not double[] doubles)
+        {
+            return 0.0;
+        }
+
+        double sum = 0;
+        for (var i = 0; i < _size; i++)
+        {
+            var index = (_start + i) % _capacity;
+            sum += doubles[index];
+        }
+
+        return sum / _size;
+    }
+
+    public double Maximum()
+    {
+        if (_size == 0 || _buffer is not double[] doubles)
+        {
+            return 0.0;
+        }
+
+        var max = double.NegativeInfinity;
+        for (var i = 0; i < _size; i++)
+        {
+            var index = (_start + i) % _capacity;
+            var value = doubles[index];
+            if (value > max)
             {
-                _start = (_start + 1) % _capacity;
-            }
-            else
-            {
-                _size++;
+                max = value;
             }
         }
 
-        public void Clear()
-        {
-            _start = 0;
-            _size = 0;
-        }
-
-        public int Count => _size;
-
-        public T Latest => _size > 0 ? _buffer[(_start + _size - 1) % _capacity] : default(T)!;
-
-        public double Average()
-        {
-            if (_size == 0 || typeof(T) != typeof(double))
-            {
-                return 0.0;
-            }
-
-            double sum = 0;
-            for (var i = 0; i < _size; i++)
-            {
-                var index = (_start + i) % _capacity;
-                sum += Convert.ToDouble(_buffer[index]);
-            }
-
-            return sum / _size;
-        }
-
-        public double Maximum()
-        {
-            if (_size == 0 || typeof(T) != typeof(double))
-            {
-                return 0.0;
-            }
-
-            var max = double.MinValue;
-            for (var i = 0; i < _size; i++)
-            {
-                var index = (_start + i) % _capacity;
-                var value = Convert.ToDouble(_buffer[index]);
-                if (value > max)
-                {
-                    max = value;
-                }
-            }
-
-            return max;
-        }
+        return max;
     }
 }

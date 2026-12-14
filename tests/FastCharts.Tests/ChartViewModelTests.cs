@@ -4,7 +4,6 @@ using FastCharts.Core;
 using FastCharts.Core.Series;
 using FastCharts.Core.Primitives;
 using FastCharts.Wpf.ViewModels;
-using FluentAssertions;
 using Xunit;
 
 namespace FastCharts.Tests
@@ -19,7 +18,7 @@ namespace FastCharts.Tests
         {
             // Act & Assert
             Action act = () => new ChartViewModel(null!);
-            act.Should().Throw<ArgumentNullException>();
+            Assert.Throws<ArgumentNullException>(act);
         }
 
         [Fact]
@@ -32,10 +31,10 @@ namespace FastCharts.Tests
             var viewModel = new ChartViewModel(model);
 
             // Assert
-            viewModel.Model.Should().Be(model);
-            viewModel.IsInitialized.Should().BeFalse();
-            viewModel.InitializeCommand.Should().NotBeNull();
-            viewModel.AutoFitCommand.Should().NotBeNull();
+            Assert.Equal(model, viewModel.Model);
+            Assert.False(viewModel.IsInitialized);
+            Assert.NotNull(viewModel.InitializeCommand);
+            Assert.NotNull(viewModel.AutoFitCommand);
         }
 
         [Fact]
@@ -49,8 +48,8 @@ namespace FastCharts.Tests
             viewModel.InitializeCommand.Execute(null);
 
             // Assert
-            viewModel.IsInitialized.Should().BeTrue();
-            model.Behaviors.Should().HaveCount(7); // All default behaviors
+            Assert.True(viewModel.IsInitialized);
+            Assert.Equal(7, model.Behaviors.Count); // All default behaviors
         }
 
         [Fact]
@@ -66,7 +65,7 @@ namespace FastCharts.Tests
             viewModel.InitializeCommand.Execute(null);
 
             // Assert
-            model.Behaviors.Should().HaveCount(behaviorCountAfterFirst); // Should not change
+            Assert.Equal(behaviorCountAfterFirst, model.Behaviors.Count); // Should not change
         }
 
         [Fact]
@@ -87,9 +86,9 @@ namespace FastCharts.Tests
             viewModel.AutoFitCommand.Execute(null);
 
             // Assert
-            model.XAxis.DataRange.Should().NotBe(originalXRange); // Range should change from initial default
-            model.XAxis.DataRange.Min.Should().Be(0);
-            model.XAxis.DataRange.Max.Should().Be(10);
+            Assert.NotEqual(originalXRange, model.XAxis.DataRange); // Range should change from initial default
+            Assert.Equal(0, model.XAxis.DataRange.Min);
+            Assert.Equal(10, model.XAxis.DataRange.Max);
         }
 
         [Fact]
@@ -113,8 +112,8 @@ namespace FastCharts.Tests
             viewModel.Model = newModel;
 
             // Assert
-            propertyChanged.Should().BeTrue();
-            viewModel.Model.Should().Be(newModel);
+            Assert.True(propertyChanged);
+            Assert.Equal(newModel, viewModel.Model);
         }
     }
 }

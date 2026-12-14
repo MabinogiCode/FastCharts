@@ -14,6 +14,11 @@ public sealed class ZoomRectBehavior : IBehavior
     /// <inheritdoc />
     public bool OnEvent(ChartModel model, InteractionEvent ev)
     {
+        if (ev.Handled)
+        {
+            return false;
+        }
+
         model.InteractionState ??= new InteractionState();
         var st = model.InteractionState;
 
@@ -28,6 +33,7 @@ public sealed class ZoomRectBehavior : IBehavior
             st.ShowSelectionRect = true;
             st.SelX1 = st.SelX2 = ev.PixelX;
             st.SelY1 = st.SelY2 = ev.PixelY;
+            ev.Handled = true;
             return true;
         }
         else if (ev.Type == PointerEventType.Move)
@@ -67,6 +73,10 @@ public sealed class ZoomRectBehavior : IBehavior
                 var px2 = x2 - left; if (px2 < 0) { px2 = 0; } else if (px2 > plotW) { px2 = plotW; }
                 var py1 = y1 - top; if (py1 < 0) { py1 = 0; } else if (py1 > plotH) { py1 = plotH; }
                 var py2 = y2 - top; if (py2 < 0) { py2 = 0; } else if (py2 > plotH) { py2 = plotH; }
+                if (px2 <= px1 || py2 <= py1)
+                {
+                    return true;
+                }
                 // Go through the viewport so the secondary Y axis follows; normalized
                 // coordinates keep the selection exact on logarithmic axes too.
                 var newX = AxisCoordinates.SubRange(model.XAxis, model.XAxis.VisibleRange, px1 / plotW, px2 / plotW);

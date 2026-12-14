@@ -2,7 +2,6 @@ using System;
 using System.Globalization;
 using System.Threading;
 using FastCharts.Core.DataBinding;
-using FluentAssertions;
 using Xunit;
 
 namespace FastCharts.Core.Tests.DataBinding
@@ -14,7 +13,7 @@ namespace FastCharts.Core.Tests.DataBinding
         {
             var value = new DateTime(2024, 6, 15, 12, 0, 0);
 
-            DataBindingConverter.ToDouble(value).Should().Be(value.ToOADate());
+            Assert.Equal(value.ToOADate(), DataBindingConverter.ToDouble(value));
         }
 
         [Fact]
@@ -25,7 +24,7 @@ namespace FastCharts.Core.Tests.DataBinding
             {
                 Thread.CurrentThread.CurrentCulture = new CultureInfo("fr-FR");
 
-                DataBindingConverter.ToDouble("1.5").Should().Be(1.5);
+                Assert.Equal(1.5, DataBindingConverter.ToDouble("1.5"));
             }
             finally
             {

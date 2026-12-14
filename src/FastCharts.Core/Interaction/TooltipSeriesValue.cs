@@ -1,50 +1,35 @@
-using ReactiveUI;
+using FastCharts.Core.Series;
 
 namespace FastCharts.Core.Interaction;
 
 /// <summary>
 /// Value of one series at the tooltip position.
+/// Lightweight DTO without observable overhead (recreated on pointer movement).
 /// </summary>
-public sealed class TooltipSeriesValue : ReactiveObject
+public sealed class TooltipSeriesValue
 {
-    private string? _title;
-    private double _x;
-    private double _y;
-    private int? _paletteIndex;
-
     /// <summary>
     /// Gets or sets the series title.
     /// </summary>
-    public string? Title
-    {
-        get => _title;
-        set => this.RaiseAndSetIfChanged(ref _title, value);
-    }
+    public string? Title { get; set; }
 
     /// <summary>
     /// Gets or sets the X value.
     /// </summary>
-    public double X
-    {
-        get => _x;
-        set => this.RaiseAndSetIfChanged(ref _x, value);
-    }
+    public double X { get; set; }
 
     /// <summary>
     /// Gets or sets the Y value.
     /// </summary>
-    public double Y
-    {
-        get => _y;
-        set => this.RaiseAndSetIfChanged(ref _y, value);
-    }
+    public double Y { get; set; }
 
     /// <summary>
-    /// Gets or sets the palette index of the series color, or <c>null</c> when it has an explicit color.
+    /// Gets or sets the palette index of the series color, or <c>null</c> when resolved automatically.
     /// </summary>
-    public int? PaletteIndex
-    {
-        get => _paletteIndex;
-        set => this.RaiseAndSetIfChanged(ref _paletteIndex, value);
-    }
+    public int? PaletteIndex { get; set; }
+
+    /// <summary>
+    /// Gets or sets the originating series reference so renderers can resolve the exact swatch color.
+    /// </summary>
+    public SeriesBase? SeriesReference { get; set; }
 }

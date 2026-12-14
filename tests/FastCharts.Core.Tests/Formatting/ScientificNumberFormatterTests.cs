@@ -1,5 +1,4 @@
 using FastCharts.Core.Formatting;
-using FluentAssertions;
 using System;
 using Xunit;
 
@@ -17,12 +16,12 @@ namespace FastCharts.Core.Tests.Formatting
             var formatter = new ScientificNumberFormatter();
 
             // Act & Assert
-            formatter.Format(1).Should().Be("1");
-            formatter.Format(10).Should().Be("10^1");
-            formatter.Format(100).Should().Be("10^2");
-            formatter.Format(1000).Should().Be("10^3");
-            formatter.Format(0.1).Should().Be("10^-1");
-            formatter.Format(0.01).Should().Be("10^-2");
+            Assert.Equal("1", formatter.Format(1));
+            Assert.Equal("10^1", formatter.Format(10));
+            Assert.Equal("10^2", formatter.Format(100));
+            Assert.Equal("10^3", formatter.Format(1000));
+            Assert.Equal("10^-1", formatter.Format(0.1));
+            Assert.Equal("10^-2", formatter.Format(0.01));
         }
 
         [Fact]
@@ -33,9 +32,9 @@ namespace FastCharts.Core.Tests.Formatting
 
             // Act & Assert
             // With significantDigits=2, we expect 2 significant digits total in mantissa: X.Y format
-            formatter.Format(2.5).Should().Be("2.5E+00");
-            formatter.Format(123.456).Should().Be("1.2E+02");  // Rounded to 2 significant digits
-            formatter.Format(0.00123).Should().Be("1.2E-03");  // Rounded to 2 significant digits
+            Assert.Equal("2.5E+00", formatter.Format(2.5));
+            Assert.Equal("1.2E+02", formatter.Format(123.456));  // Rounded to 2 significant digits
+            Assert.Equal("1.2E-03", formatter.Format(0.00123));  // Rounded to 2 significant digits
         }
 
         [Fact]
@@ -45,9 +44,10 @@ namespace FastCharts.Core.Tests.Formatting
             var formatter = new ScientificNumberFormatter();
 
             // Act & Assert
-            formatter.Format(0).Should().Be("0");
-            formatter.Format(double.NaN).Should().Be("NaN");
-            formatter.Format(double.PositiveInfinity).Should().Be("?");
+            Assert.Equal("0", formatter.Format(0));
+            Assert.Equal("NaN", formatter.Format(double.NaN));
+            Assert.Equal("∞", formatter.Format(double.PositiveInfinity));
+            Assert.Equal("-∞", formatter.Format(double.NegativeInfinity));
         }
 
         [Fact]
@@ -57,9 +57,9 @@ namespace FastCharts.Core.Tests.Formatting
             var formatter = new ScientificNumberFormatter();
 
             // Act & Assert
-            formatter.Format(2000).Should().Be("2×10^3");
-            formatter.Format(5000000).Should().Be("5×10^6");
-            formatter.Format(0.003).Should().Be("3×10^-3");
+            Assert.Equal("2×10^3", formatter.Format(2000));
+            Assert.Equal("5×10^6", formatter.Format(5000000));
+            Assert.Equal("3×10^-3", formatter.Format(0.003));
         }
     }
 }

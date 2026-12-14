@@ -3,7 +3,7 @@ namespace FastCharts.Core.Interaction;
 /// <summary>
 /// Pointer or keyboard event, in surface pixels, passed to the behaviors of a chart.
 /// </summary>
-public struct InteractionEvent
+public sealed class InteractionEvent
 {
     /// <summary>
     /// Gets or sets the kind of event.
@@ -39,12 +39,24 @@ public struct InteractionEvent
     public double WheelDelta { get; set; }
 
     /// <summary>
-    /// Key pressed for keyboard events (P1-METRICS support)
+    /// Key pressed for keyboard events.
     /// </summary>
     public string? Key { get; set; }
 
     /// <summary>
-    /// Initializes a new instance of the <see cref="InteractionEvent"/> struct.
+    /// Gets or sets whether a higher-priority behavior has already consumed this event.
+    /// </summary>
+    public bool Handled { get; set; }
+
+    /// <summary>
+    /// Initializes a new empty instance of the <see cref="InteractionEvent"/> class.
+    /// </summary>
+    public InteractionEvent()
+    {
+    }
+
+    /// <summary>
+    /// Initializes a new instance of the <see cref="InteractionEvent"/> class.
     /// </summary>
     public InteractionEvent(PointerEventType type, PointerButton button, PointerModifiers modifiers, double pixelX, double pixelY, double wheelDelta = 0, double surfaceWidth = 0, double surfaceHeight = 0, string? key = null)
     {
@@ -57,5 +69,6 @@ public struct InteractionEvent
         SurfaceWidth = surfaceWidth;
         SurfaceHeight = surfaceHeight;
         Key = key;
+        Handled = false;
     }
 }

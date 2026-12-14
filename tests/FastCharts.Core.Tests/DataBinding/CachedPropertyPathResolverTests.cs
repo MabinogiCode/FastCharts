@@ -1,5 +1,4 @@
 using FastCharts.Core.DataBinding;
-using FluentAssertions;
 using Xunit;
 
 namespace FastCharts.Core.Tests.DataBinding
@@ -15,7 +14,7 @@ namespace FastCharts.Core.Tests.DataBinding
             var resolver = CachedPropertyPathResolver.Instance;
             var node = new ResolverNode { Name = "abc" };
 
-            resolver.GetValue(node, "Name").Should().Be("abc");
+            Assert.Equal("abc", resolver.GetValue(node, "Name"));
         }
 
         [Fact]
@@ -24,7 +23,7 @@ namespace FastCharts.Core.Tests.DataBinding
             var resolver = CachedPropertyPathResolver.Instance;
             var node = new ResolverNode { Child = new ResolverLeaf { Value = 3.5 } };
 
-            resolver.GetValue(node, "Child.Value").Should().Be(3.5);
+            Assert.Equal(3.5, resolver.GetValue(node, "Child.Value"));
         }
 
         [Fact]
@@ -33,7 +32,7 @@ namespace FastCharts.Core.Tests.DataBinding
             var resolver = CachedPropertyPathResolver.Instance;
             var node = new ResolverNode { Child = null };
 
-            resolver.GetValue(node, "Child.Value").Should().BeNull();
+            Assert.Null(resolver.GetValue(node, "Child.Value"));
         }
 
         [Fact]
@@ -41,8 +40,8 @@ namespace FastCharts.Core.Tests.DataBinding
         {
             var resolver = CachedPropertyPathResolver.Instance;
 
-            resolver.GetValue(new ResolverNode(), "DoesNotExist").Should().BeNull();
-            resolver.GetValue(new ResolverNode(), "Name.Missing.Deep").Should().BeNull();
+            Assert.Null(resolver.GetValue(new ResolverNode(), "DoesNotExist"));
+            Assert.Null(resolver.GetValue(new ResolverNode(), "Name.Missing.Deep"));
         }
 
         [Fact]
@@ -50,9 +49,9 @@ namespace FastCharts.Core.Tests.DataBinding
         {
             var resolver = CachedPropertyPathResolver.Instance;
 
-            resolver.GetValue(null, "Name").Should().BeNull();
-            resolver.GetValue(new ResolverNode(), null).Should().BeNull();
-            resolver.GetValue(new ResolverNode(), string.Empty).Should().BeNull();
+            Assert.Null(resolver.GetValue(null, "Name"));
+            Assert.Null(resolver.GetValue(new ResolverNode(), null));
+            Assert.Null(resolver.GetValue(new ResolverNode(), string.Empty));
         }
 
         [Fact]
@@ -63,7 +62,7 @@ namespace FastCharts.Core.Tests.DataBinding
 
             for (var i = 0; i < 1000; i++)
             {
-                resolver.GetValue(node, "Child.Value").Should().Be(1.0);
+                Assert.Equal(1.0, resolver.GetValue(node, "Child.Value"));
             }
         }
 
@@ -73,9 +72,9 @@ namespace FastCharts.Core.Tests.DataBinding
             var resolver = CachedPropertyPathResolver.Instance;
             var derived = new ResolverDerivedNode { Name = "derived", Child = new ResolverLeaf { Value = 7 } };
 
-            resolver.GetValue(derived, "Name").Should().Be("derived");
-            resolver.GetValue(derived, "Child.Value").Should().Be(7.0);
-            resolver.GetValue(derived, "Extra").Should().Be(0);
+            Assert.Equal("derived", resolver.GetValue(derived, "Name"));
+            Assert.Equal(7.0, resolver.GetValue(derived, "Child.Value"));
+            Assert.Equal(0, resolver.GetValue(derived, "Extra"));
         }
 
         [Fact]
@@ -83,9 +82,9 @@ namespace FastCharts.Core.Tests.DataBinding
         {
             var resolver = CachedPropertyPathResolver.Instance;
 
-            resolver.IsValidPath(typeof(ResolverNode), "Child.Value").Should().BeTrue();
-            resolver.IsValidPath(typeof(ResolverNode), "Nope").Should().BeFalse();
-            resolver.GetPropertyType(typeof(ResolverNode), "Child.Value").Should().Be(typeof(double));
+            Assert.True(resolver.IsValidPath(typeof(ResolverNode), "Child.Value"));
+            Assert.False(resolver.IsValidPath(typeof(ResolverNode), "Nope"));
+            Assert.Equal(typeof(double), resolver.GetPropertyType(typeof(ResolverNode), "Child.Value"));
         }
 
         [Fact]
@@ -96,7 +95,7 @@ namespace FastCharts.Core.Tests.DataBinding
 
             resolver.SetValue(node, "Child.Value", 12.0);
 
-            node.Child!.Value.Should().Be(12.0);
+            Assert.Equal(12.0, node.Child!.Value);
         }
     }
 }

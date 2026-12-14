@@ -1,6 +1,5 @@
 using FastCharts.Core.Colors;
 using FastCharts.Core.Primitives;
-using FluentAssertions;
 using Xunit;
 
 namespace FastCharts.Core.Tests.Colors
@@ -14,8 +13,8 @@ namespace FastCharts.Core.Tests.Colors
 
             axis.FitTo(10, 20);
 
-            axis.Range.Min.Should().Be(10);
-            axis.Range.Max.Should().Be(20);
+            Assert.Equal(10, axis.Range.Min);
+            Assert.Equal(20, axis.Range.Max);
         }
 
         [Fact]
@@ -25,8 +24,8 @@ namespace FastCharts.Core.Tests.Colors
 
             axis.FitTo(10, 20);
 
-            axis.AutoRange.Should().BeFalse();
-            axis.Range.Max.Should().Be(5);
+            Assert.False(axis.AutoRange);
+            Assert.Equal(5, axis.Range.Max);
         }
 
         [Fact]
@@ -36,8 +35,8 @@ namespace FastCharts.Core.Tests.Colors
 
             axis.FitTo(double.NaN, double.PositiveInfinity);
 
-            axis.Range.Min.Should().Be(0);
-            axis.Range.Max.Should().Be(1);
+            Assert.Equal(0, axis.Range.Min);
+            Assert.Equal(1, axis.Range.Max);
         }
 
         [Fact]
@@ -47,8 +46,8 @@ namespace FastCharts.Core.Tests.Colors
 
             axis.FitTo(3, 3);
 
-            axis.Range.Size.Should().BeGreaterThan(0);
-            axis.Normalize(3).Should().BeApproximately(0.5, 1e-9);
+            Assert.True(axis.Range.Size > 0);
+            Assert.InRange(axis.Normalize(3), (0.5) - (1e-9), (0.5) + (1e-9));
         }
 
         [Fact]
@@ -56,10 +55,10 @@ namespace FastCharts.Core.Tests.Colors
         {
             var axis = new ColorAxis { Range = new FRange(0, 10) };
 
-            axis.Normalize(-5).Should().Be(0);
-            axis.Normalize(5).Should().BeApproximately(0.5, 1e-9);
-            axis.Normalize(50).Should().Be(1);
-            double.IsNaN(axis.Normalize(double.NaN)).Should().BeTrue();
+            Assert.Equal(0, axis.Normalize(-5));
+            Assert.InRange(axis.Normalize(5), (0.5) - (1e-9), (0.5) + (1e-9));
+            Assert.Equal(1, axis.Normalize(50));
+            Assert.True(double.IsNaN(axis.Normalize(double.NaN)));
         }
 
         [Fact]
@@ -69,8 +68,8 @@ namespace FastCharts.Core.Tests.Colors
 
             var color = axis.GetColor(double.NaN);
 
-            color.R.Should().Be(1);
-            color.A.Should().Be(4);
+            Assert.Equal(1, color.R);
+            Assert.Equal(4, color.A);
         }
     }
 }

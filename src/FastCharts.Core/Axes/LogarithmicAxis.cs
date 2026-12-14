@@ -1,112 +1,227 @@
 using System;
+using System.Globalization;
 using FastCharts.Core.Abstractions;
 using FastCharts.Core.Axes.Ticks;
 using FastCharts.Core.Formatting;
+using FastCharts.Core.Helpers;
 using FastCharts.Core.Primitives;
 using FastCharts.Core.Scales;
-using FastCharts.Core.Utilities;
 
-namespace FastCharts.Core.Axes
+namespace FastCharts.Core.Axes;
+
+/// <summary>
+/// Logarithmic axis supporting exponential data scaling, proper logarithmic tick generation and formatting.
+/// Values must be positive (&gt; 0) for logarithmic transformation; non-positive values are clamped to
+/// <see cref="MinPositiveValue"/> while <see cref="double.NaN"/> is preserved.
+/// </summary>
+public sealed class LogarithmicAxis : AxisBase, IAxis<double>
 {
     /// <summary>
-    /// Logarithmic axis implementation supporting base-10 logarithmic scaling.
-    /// Values must be positive (> 0) for proper logarithmic transformation.
+    /// Smallest value accepted by logarithmic transforms; zero and negative values are clamped to it.
     /// </summary>
-    public sealed class LogarithmicAxis : AxisBase, IAxis<double>
+    public const double MinPositiveValue = 1e-300;
+
+    private double _logBase;
+
+    /// <summary>
+    /// Initializes a new instance of the <see cref="LogarithmicAxis"/> class.
+    /// </summary>
+    /// <param name="logBase">Logarithm base (default 10; must be finite and greater than 1).</param>
+    public LogarithmicAxis(double logBase = 10.0)
     {
-        private double _logBase = 10.0;
-
-        /// <summary>
-        /// Initializes a new instance of the <see cref="LogarithmicAxis"/> class: base 10, range 1 to 10.
-        /// </summary>
-        public LogarithmicAxis()
+        if (!ValidationHelper.IsFinite(logBase) || logBase <= 1.0)
         {
-            Scale = new LogarithmicScale(1, 10, 0, 1, _logBase);
+            throw new ArgumentException("Logarithm base must be finite and greater than 1.", nameof(logBase));
+        }
+
+        _logBase = logBase;
+        Scale = new LogarithmicScale(1.0, 100.0, 0, 1, _logBase);
+        Ticker = new LogarithmicTicker(_logBase);
+        DataRange = new FRange(1.0, 100.0);
+        VisibleRange = new FRange(1.0, 100.0);
+        NumberFormatter = new ScientificNumberFormatter();
+        LabelFormat = "G3";
+    }
+
+    /// <summary>
+    /// Gets or sets the logarithm base (must be finite and greater than 1).
+    /// </summary>
+    public double LogBase
+    {
+        get => _logBase;
+        set
+        {
+            if (!ValidationHelper.IsFinite(value) || value <= 1.0)
+            {
+                throw new ArgumentException("Logarithm base must be finite and greater than 1.", nameof(value));
+            }
+
+            _logBase = value;
             Ticker = new LogarithmicTicker(_logBase);
-            DataRange = new FRange(1, 10);
-            VisibleRange = new FRange(1, 10);
-            NumberFormatter = new CompactNumberFormatter();
-            LabelFormat = "G3"; // Default to 3 significant digits for log scales
-        }
 
-        /// <summary>
-        /// Gets or sets the logarithm base. Default is 10.
-        /// </summary>
-        public double LogBase
+            if (Scale is LogarithmicScale logScale)
+            {
+                Scale = new LogarithmicScale(
+                    logScale.DataMin,
+                    logScale.DataMax,
+                    logScale.PixelMin,
+                    logScale.PixelMax,
+                    _logBase);
+            }
+        }
+    }
+
+    /// <inheritdoc />
+    public override bool IsLinear => false;
+
+    /// <inheritdoc />
+    public IScale<double> Scale { get; private set; }
+
+    /// <inheritdoc />
+    public ITicker<double> Ticker { get; private set; }
+
+    /// <summary>
+    /// Gets or sets the formatter of tick labels (scientific notation by default).
+    /// </summary>
+    public INumberFormatter? NumberFormatter { get; set; }
+
+    /// <inheritdoc />
+    public override void UpdateScale(double pixelMin, double pixelMax)
+    {
+        var minVal = ClampValue(VisibleRange.Min);
+        var maxVal = ClampValue(VisibleRange.Max);
+        if (maxVal <= minVal)
         {
-            get => _logBase;
-            set
-            {
-                if (value <= 0 || double.IsNaN(value) || double.IsInfinity(value))
-                {
-                    throw new ArgumentException("Log base must be positive and finite", nameof(value));
-                }
-
-                _logBase = value;
-                Ticker = new LogarithmicTicker(_logBase);
-
-                // Update scale if it exists
-                if (Scale is LogarithmicScale logScale)
-                {
-                    Scale = new LogarithmicScale(
-                        logScale.DataMin, logScale.DataMax,
-                        logScale.PixelMin, logScale.PixelMax,
-                        _logBase);
-                }
-            }
+            maxVal = Math.Min(double.MaxValue, minVal * _logBase);
         }
 
-        /// <inheritdoc />
-        public IScale<double> Scale { get; private set; }
-        /// <inheritdoc />
-        public ITicker<double> Ticker { get; private set; }
-        /// <summary>
-        /// Gets or sets the formatter of tick labels (compact by default).
-        /// </summary>
-        public INumberFormatter? NumberFormatter { get; set; }
-
-        /// <inheritdoc />
-        public override void UpdateScale(double pixelMin, double pixelMax)
+        if (IsInverted)
         {
-            // Ensure visible range has positive values
-            var minVal = Math.Max(VisibleRange.Min, double.Epsilon);
-            var maxVal = Math.Max(VisibleRange.Max, double.Epsilon);
-
-            if (minVal >= maxVal)
-            {
-                maxVal = minVal * 10; // Default 1 decade span
-            }
-
-            Scale = new LogarithmicScale(minVal, maxVal, pixelMin, pixelMax, _logBase);
+            (pixelMin, pixelMax) = (pixelMax, pixelMin);
         }
 
-        /// <summary>
-        /// Updates the visible range for logarithmic axis.
-        /// Ensures values are positive and handles invalid ranges gracefully.
-        /// </summary>
-        public void SetVisibleRange(double min, double max)
+        Scale = new LogarithmicScale(minVal, maxVal, pixelMin, pixelMax, _logBase);
+    }
+
+    /// <inheritdoc />
+    public override double ToNormalized(FRange range, double value)
+    {
+        if (double.IsNaN(value))
         {
-            if (double.IsNaN(min) || double.IsNaN(max))
-            {
-                return;
-            }
-
-            // Ensure positive values for logarithmic scale
-            min = Math.Max(min, double.Epsilon);
-            max = Math.Max(max, double.Epsilon);
-
-            if (min > max)
-            {
-                (min, max) = (max, min);
-            }
-
-            // Avoid zero-length range in log space
-            if (Math.Abs(Math.Log(max / min, _logBase)) < 1e-10)
-            {
-                max = min * _logBase; // Default to one base unit span
-            }
-
-            VisibleRange = new FRange(min, max);
+            return double.NaN;
         }
+
+        if (double.IsPositiveInfinity(value))
+        {
+            return double.PositiveInfinity;
+        }
+
+        if (double.IsNegativeInfinity(value))
+        {
+            return double.NegativeInfinity;
+        }
+
+        var logMin = Math.Log(ClampValue(range.Min));
+        var logMax = Math.Log(ClampValue(Math.Max(range.Max, range.Min)));
+        var logSpan = logMax - logMin;
+        if (logSpan <= 0 || double.IsNaN(logSpan))
+        {
+            return IsInverted ? 1.0 : 0.0;
+        }
+
+        var t = (Math.Log(ClampValue(value)) - logMin) / logSpan;
+        return IsInverted ? 1.0 - t : t;
+    }
+
+    /// <inheritdoc />
+    public override double FromNormalized(FRange range, double t)
+    {
+        if (double.IsNaN(t))
+        {
+            return double.NaN;
+        }
+
+        if (IsInverted)
+        {
+            t = 1.0 - t;
+        }
+
+        var logMin = Math.Log(ClampValue(range.Min));
+        var logMax = Math.Log(ClampValue(Math.Max(range.Max, range.Min)));
+        return Math.Exp(logMin + (t * (logMax - logMin)));
+    }
+
+    /// <inheritdoc />
+    public override string? FormatValue(double value, FRange visibleRange)
+    {
+        return NumberFormatter != null
+            ? NumberFormatter.Format(value)
+            : value.ToString(LabelFormat ?? "G3", CultureInfo.InvariantCulture);
+    }
+
+    /// <inheritdoc />
+    public override void SetVisibleRange(double min, double max)
+    {
+        if (!ValidationHelper.IsFinite(min) || !ValidationHelper.IsFinite(max))
+        {
+            return;
+        }
+
+        min = Math.Max(min, MinPositiveValue);
+        max = Math.Max(max, MinPositiveValue);
+
+        if (min > max)
+        {
+            (min, max) = (max, min);
+        }
+
+        if (Math.Abs(Math.Log(max / min, _logBase)) < 1e-12)
+        {
+            var expanded = min * _logBase;
+            max = ValidationHelper.IsFinite(expanded) && expanded > min ? expanded : double.MaxValue;
+        }
+
+        VisibleRange = new FRange(min, max);
+    }
+
+    /// <summary>
+    /// Sets the visible range using powers of the logarithm base (e.g., 0 to 3 gives 1 to 1000 for base 10).
+    /// </summary>
+    public void SetVisibleRangeByPowers(double minPower, double maxPower)
+    {
+        var min = Math.Pow(_logBase, minPower);
+        var max = Math.Pow(_logBase, maxPower);
+        SetVisibleRange(min, max);
+    }
+
+    /// <summary>
+    /// Gets the visible range expressed as powers of the logarithm base.
+    /// </summary>
+    public (double MinPower, double MaxPower) GetVisibleRangePowers()
+    {
+        var minPower = Math.Log(ClampValue(VisibleRange.Min), _logBase);
+        var maxPower = Math.Log(ClampValue(VisibleRange.Max), _logBase);
+        return (minPower, maxPower);
+    }
+
+    /// <summary>
+    /// Checks whether a value is finite and strictly positive.
+    /// </summary>
+    public static bool IsValidValue(double value)
+    {
+        return value > 0 && ValidationHelper.IsFinite(value);
+    }
+
+    /// <summary>
+    /// Clamps a value to at least <see cref="MinPositiveValue"/> for logarithmic operations.
+    /// </summary>
+    public static double ClampValue(double value)
+    {
+        if (!IsValidValue(value))
+        {
+            return MinPositiveValue;
+        }
+
+        return Math.Max(value, MinPositiveValue);
     }
 }

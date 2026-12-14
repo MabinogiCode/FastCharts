@@ -1,6 +1,5 @@
 using FastCharts.Core.Utilities;
 
-using FluentAssertions;
 
 using Xunit;
 
@@ -14,7 +13,7 @@ public class DoubleUtilsTests
         var a = 1.0;
         var b = 1.0;
 
-        DoubleUtils.AreEqual(a, b).Should().BeTrue();
+        Assert.True(DoubleUtils.AreEqual(a, b));
     }
 
     [Fact]
@@ -23,7 +22,7 @@ public class DoubleUtilsTests
         var a = 0.1 + 0.2;
         var b = 0.3;
 
-        DoubleUtils.AreEqual(a, b).Should().BeTrue();
+        Assert.True(DoubleUtils.AreEqual(a, b));
     }
 
     [Fact]
@@ -32,7 +31,7 @@ public class DoubleUtilsTests
         var a = 1.0;
         var b = 2.0;
 
-        DoubleUtils.AreEqual(a, b).Should().BeFalse();
+        Assert.False(DoubleUtils.AreEqual(a, b));
     }
 
     [Fact]
@@ -40,7 +39,7 @@ public class DoubleUtilsTests
     {
         var value = 0.0;
 
-        DoubleUtils.IsZero(value).Should().BeTrue();
+        Assert.True(DoubleUtils.IsZero(value));
     }
 
     [Fact]
@@ -48,7 +47,7 @@ public class DoubleUtilsTests
     {
         var value = 1e-16;
 
-        DoubleUtils.IsZero(value).Should().BeTrue();
+        Assert.True(DoubleUtils.IsZero(value));
     }
 
     [Fact]
@@ -56,7 +55,7 @@ public class DoubleUtilsTests
     {
         var value = 1.0;
 
-        DoubleUtils.IsZero(value).Should().BeFalse();
+        Assert.False(DoubleUtils.IsZero(value));
     }
 
     [Fact]
@@ -65,8 +64,8 @@ public class DoubleUtilsTests
         var a = double.NaN;
         var b = double.NaN;
 
-        DoubleUtils.AreEqual(a, b).Should().BeTrue();
-        DoubleUtils.AreEqual(a, 1.0).Should().BeFalse();
+        Assert.True(DoubleUtils.AreEqual(a, b));
+        Assert.False(DoubleUtils.AreEqual(a, 1.0));
     }
 
     [Fact]
@@ -76,8 +75,8 @@ public class DoubleUtilsTests
         var b = double.PositiveInfinity;
         var c = double.NegativeInfinity;
 
-        DoubleUtils.AreEqual(a, b).Should().BeTrue();
-        DoubleUtils.AreEqual(a, c).Should().BeFalse();
+        Assert.True(DoubleUtils.AreEqual(a, b));
+        Assert.False(DoubleUtils.AreEqual(a, c));
     }
 
     [Fact]
@@ -87,8 +86,8 @@ public class DoubleUtilsTests
         var b = 1.0;
         var c = 2.0;
 
-        DoubleUtils.AreNotEqual(a, b).Should().BeFalse();
-        DoubleUtils.AreNotEqual(a, c).Should().BeTrue();
+        Assert.False(DoubleUtils.AreNotEqual(a, b));
+        Assert.True(DoubleUtils.AreNotEqual(a, c));
     }
 
     [Fact]
@@ -97,8 +96,8 @@ public class DoubleUtilsTests
         var zero = 0.0;
         var nonZero = 1.0;
 
-        DoubleUtils.IsNotZero(zero).Should().BeFalse();
-        DoubleUtils.IsNotZero(nonZero).Should().BeTrue();
+        Assert.False(DoubleUtils.IsNotZero(zero));
+        Assert.True(DoubleUtils.IsNotZero(nonZero));
     }
 
     [Fact]
@@ -109,7 +108,7 @@ public class DoubleUtilsTests
         var largeEpsilon = 0.2;
         var smallEpsilon = 0.05;
 
-        DoubleUtils.AreEqual(a, b, largeEpsilon).Should().BeTrue();
-        DoubleUtils.AreEqual(a, b, smallEpsilon).Should().BeFalse();
+        Assert.True(DoubleUtils.AreEqual(a, b, largeEpsilon));
+        Assert.False(DoubleUtils.AreEqual(a, b, smallEpsilon));
     }
 }

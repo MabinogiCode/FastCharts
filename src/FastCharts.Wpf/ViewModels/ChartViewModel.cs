@@ -1,17 +1,17 @@
 using System;
-using System.ComponentModel;
 using System.Windows.Input;
-using ReactiveUI;
 using FastCharts.Core;
+using FastCharts.Core.Primitives;
 using FastCharts.Core.Services;
+using FastCharts.Wpf.Commands;
 
 namespace FastCharts.Wpf.ViewModels
 {
     /// <summary>
-    /// ViewModel pour le contrôle FastChart, séparant la logique métier de la présentation
-    /// Provides WPF-specific collections and bindings for annotations
+    /// ViewModel for the <see cref="Controls.FastChart"/> control, separating presentation commands from the model.
+    /// Uses standard <see cref="System.ComponentModel.INotifyPropertyChanged"/> with zero external MVVM dependencies.
     /// </summary>
-    public class ChartViewModel : ReactiveObject
+    public class ChartViewModel : ObservableObject
     {
         private readonly IBehaviorManager _behaviorManager;
         private ChartModel _model;
@@ -31,7 +31,8 @@ namespace FastCharts.Wpf.ViewModels
         {
             _model = model ?? throw new ArgumentNullException(nameof(model));
             _behaviorManager = behaviorManager ?? throw new ArgumentNullException(nameof(behaviorManager));
-            InitializeCommands();
+            InitializeCommand = new DelegateCommand(Initialize);
+            AutoFitCommand = new DelegateCommand(() => Model.AutoFitDataRange());
         }
 
         /// <summary>
@@ -40,7 +41,7 @@ namespace FastCharts.Wpf.ViewModels
         public ChartModel Model
         {
             get => _model;
-            set => this.RaiseAndSetIfChanged(ref _model, value);
+            set => SetProperty(ref _model, value);
         }
 
         /// <summary>
@@ -49,23 +50,18 @@ namespace FastCharts.Wpf.ViewModels
         public bool IsInitialized
         {
             get => _isInitialized;
-            private set => this.RaiseAndSetIfChanged(ref _isInitialized, value);
+            private set => SetProperty(ref _isInitialized, value);
         }
 
         /// <summary>
         /// Gets the command that initializes the chart (behaviors and default ranges).
         /// </summary>
-        public ICommand InitializeCommand { get; private set; } = null!;
+        public ICommand InitializeCommand { get; }
+
         /// <summary>
         /// Gets the command that fits the visible ranges to the data.
         /// </summary>
-        public ICommand AutoFitCommand { get; private set; } = null!;
-
-        private void InitializeCommands()
-        {
-            InitializeCommand = ReactiveCommand.Create(Initialize);
-            AutoFitCommand = ReactiveCommand.Create(() => Model.AutoFitDataRange());
-        }
+        public ICommand AutoFitCommand { get; }
 
         private void Initialize()
         {
@@ -74,9 +70,7 @@ namespace FastCharts.Wpf.ViewModels
                 return;
             }
 
-            // Configuration des comportements par défaut via le service
             _behaviorManager.ConfigureDefaultBehaviors(Model.Behaviors);
-
             Model.AutoFitDataRange();
             IsInitialized = true;
         }

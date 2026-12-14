@@ -16,6 +16,11 @@ public sealed class PanBehavior : IBehavior
     /// <inheritdoc />
     public bool OnEvent(ChartModel model, InteractionEvent ev)
     {
+        if (ev.Handled)
+        {
+            return false;
+        }
+
         model.InteractionState ??= new InteractionState();
         var st = model.InteractionState;
 

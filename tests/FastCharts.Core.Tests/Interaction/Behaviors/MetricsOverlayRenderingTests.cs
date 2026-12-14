@@ -6,7 +6,6 @@ using FastCharts.Core.Primitives;
 using FastCharts.Core.Series;
 using FastCharts.Rendering.Skia;
 
-using FluentAssertions;
 
 using Xunit;
 
@@ -31,9 +30,9 @@ public class MetricsOverlayRenderingTests
         var with = ExportBytes(renderer, model);
 
         // Assert
-        with.Should().NotEqual(without);
-        overlay.Metrics.TotalFrames.Should().BeGreaterThan(0);
-        overlay.GetDisplayText().Should().Contain("100 pts");
+        Assert.NotEqual(without, with);
+        Assert.True(overlay.Metrics.TotalFrames > 0);
+        Assert.Contains("100 pts", overlay.GetDisplayText());
     }
 
     [Fact]
@@ -51,9 +50,9 @@ public class MetricsOverlayRenderingTests
         var hidden = ExportBytes(renderer, model);
 
         // Assert
-        handled.Should().BeTrue();
-        overlay.IsVisible.Should().BeFalse();
-        hidden.Should().Equal(without);
+        Assert.True(handled);
+        Assert.False(overlay.IsVisible);
+        Assert.Equal(without, hidden);
     }
 
     [Fact]
@@ -61,7 +60,7 @@ public class MetricsOverlayRenderingTests
     {
         var overlay = new MetricsOverlayBehavior { ShowDetailed = true };
 
-        overlay.GetDisplayText().Should().NotContain("?");
+        Assert.DoesNotContain("?", overlay.GetDisplayText());
     }
 
     private static ChartModel CreateModel()

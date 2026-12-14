@@ -1,7 +1,6 @@
 using System.Collections.Generic;
 using FastCharts.Core.DataBinding;
 using FastCharts.Core.Primitives;
-using FluentAssertions;
 using Xunit;
 
 namespace FastCharts.Core.Tests.DataBinding
@@ -22,11 +21,11 @@ namespace FastCharts.Core.Tests.DataBinding
                     new() { Time = System.DateTime.FromOADate(3), Temperature = 4 },
                 },
             };
-            stored.Should().HaveCount(2);
+            Assert.Equal(2, stored.Count);
 
             binder.ItemsSource = null;
 
-            stored.Should().BeEmpty();
+            Assert.Empty(stored);
         }
     }
 }

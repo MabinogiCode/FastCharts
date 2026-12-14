@@ -2,7 +2,6 @@ using System.Linq;
 using FastCharts.Core.Primitives;
 using FastCharts.Core.Resampling;
 
-using FluentAssertions;
 
 using Xunit;
 
@@ -20,9 +19,9 @@ public class LttbLastBucketTests
         var result = new LttbResampler().Resample(data, 4);
 
         // Assert
-        result.Should().HaveCount(4);
-        result.Should().Contain(new PointD(8, 100));
-        result[0].Should().Be(data[0]);
-        result[result.Count - 1].Should().Be(data[9]);
+        Assert.Equal(4, result.Count);
+        Assert.Contains(new PointD(8, 100), result);
+        Assert.Equal(data[0], result[0]);
+        Assert.Equal(data[9], result[result.Count - 1]);
     }
 }

@@ -2,7 +2,6 @@ using FastCharts.Core;
 using FastCharts.Core.Primitives;
 using FastCharts.Core.Series;
 using FastCharts.Tests.Helpers;
-using FluentAssertions;
 using SkiaSharp;
 using System;
 using System.Linq;
@@ -22,10 +21,10 @@ public class ChartRenderTestHelperTests
         var (bitmap, returnedModel) = ChartRenderTestHelper.Render(model);
 
         // Assert
-        bitmap.Should().NotBeNull();
-        bitmap.Width.Should().Be(420); // Default width
-        bitmap.Height.Should().Be(300); // Default height
-        returnedModel.Should().BeSameAs(model);
+        Assert.NotNull(bitmap);
+        Assert.Equal(420, bitmap.Width); // Default width
+        Assert.Equal(300, bitmap.Height); // Default height
+        Assert.Same(model, returnedModel);
 
         bitmap.Dispose();
     }
@@ -43,10 +42,10 @@ public class ChartRenderTestHelperTests
         var (bitmap, returnedModel) = ChartRenderTestHelper.Render(model, width, height);
 
         // Assert
-        bitmap.Should().NotBeNull();
-        bitmap.Width.Should().Be(width);
-        bitmap.Height.Should().Be(height);
-        returnedModel.Should().BeSameAs(model);
+        Assert.NotNull(bitmap);
+        Assert.Equal(width, bitmap.Width);
+        Assert.Equal(height, bitmap.Height);
+        Assert.Same(model, returnedModel);
 
         bitmap.Dispose();
     }
@@ -68,7 +67,7 @@ public class ChartRenderTestHelperTests
         var (bitmap, _) = ChartRenderTestHelper.Render(model);
 
         // Assert
-        bitmap.Should().NotBeNull();
+        Assert.NotNull(bitmap);
 
         // Verify bitmap contains some non-transparent pixels (indicating content was rendered)
         var hasContent = false;
@@ -83,7 +82,7 @@ public class ChartRenderTestHelperTests
                 }
             }
         }
-        hasContent.Should().BeTrue("Rendered bitmap should contain visible content");
+        Assert.True(hasContent, "Rendered bitmap should contain visible content");
 
         bitmap.Dispose();
     }
@@ -109,7 +108,7 @@ public class ChartRenderTestHelperTests
         var result = ChartRenderTestHelper.CountDifferingPixels(bitmap1, bitmap2);
 
         // Assert
-        result.Should().Be(0);
+        Assert.Equal(0, result);
     }
 
     [Fact]
@@ -133,7 +132,7 @@ public class ChartRenderTestHelperTests
         var result = ChartRenderTestHelper.CountDifferingPixels(bitmap1, bitmap2);
 
         // Assert
-        result.Should().Be(100); // All 100 pixels differ (10x10)
+        Assert.Equal(100, result); // All 100 pixels differ (10x10)
     }
 
     [Fact]
@@ -164,7 +163,7 @@ public class ChartRenderTestHelperTests
         var result = ChartRenderTestHelper.CountDifferingPixels(bitmap1, bitmap2);
 
         // Assert
-        result.Should().Be(40); // Should compare only the overlapping area (5x8 = 40)
+        Assert.Equal(40, result); // Should compare only the overlapping area (5x8 = 40)
     }
 
     [Fact]
@@ -193,7 +192,7 @@ public class ChartRenderTestHelperTests
         var result = ChartRenderTestHelper.CountDifferingPixels(bitmap1, bitmap2);
 
         // Assert
-        result.Should().Be(3); // Only 3 pixels differ
+        Assert.Equal(3, result); // Only 3 pixels differ
     }
 
     [Fact]
@@ -206,10 +205,10 @@ public class ChartRenderTestHelperTests
         ChartRenderTestHelper.SetVisibleRange(model, 10.0, 20.0, 30.0, 40.0);
 
         // Assert
-        model.XAxis.VisibleRange.Min.Should().Be(10.0);
-        model.XAxis.VisibleRange.Max.Should().Be(20.0);
-        model.YAxis.VisibleRange.Min.Should().Be(30.0);
-        model.YAxis.VisibleRange.Max.Should().Be(40.0);
+        Assert.Equal(10.0, model.XAxis.VisibleRange.Min);
+        Assert.Equal(20.0, model.XAxis.VisibleRange.Max);
+        Assert.Equal(30.0, model.YAxis.VisibleRange.Min);
+        Assert.Equal(40.0, model.YAxis.VisibleRange.Max);
     }
 
     [Fact]
@@ -222,10 +221,10 @@ public class ChartRenderTestHelperTests
         ChartRenderTestHelper.SetVisibleRange(model, -100.0, -50.0, -25.0, 75.0);
 
         // Assert
-        model.XAxis.VisibleRange.Min.Should().Be(-100.0);
-        model.XAxis.VisibleRange.Max.Should().Be(-50.0);
-        model.YAxis.VisibleRange.Min.Should().Be(-25.0);
-        model.YAxis.VisibleRange.Max.Should().Be(75.0);
+        Assert.Equal(-100.0, model.XAxis.VisibleRange.Min);
+        Assert.Equal(-50.0, model.XAxis.VisibleRange.Max);
+        Assert.Equal(-25.0, model.YAxis.VisibleRange.Min);
+        Assert.Equal(75.0, model.YAxis.VisibleRange.Max);
     }
 
     [Fact]
@@ -238,10 +237,10 @@ public class ChartRenderTestHelperTests
         ChartRenderTestHelper.SetVisibleRange(model, 0.0, 1.5, -0.5, 2.75);
 
         // Assert
-        model.XAxis.VisibleRange.Min.Should().Be(0.0);
-        model.XAxis.VisibleRange.Max.Should().Be(1.5);
-        model.YAxis.VisibleRange.Min.Should().Be(-0.5);
-        model.YAxis.VisibleRange.Max.Should().Be(2.75);
+        Assert.Equal(0.0, model.XAxis.VisibleRange.Min);
+        Assert.Equal(1.5, model.XAxis.VisibleRange.Max);
+        Assert.Equal(-0.5, model.YAxis.VisibleRange.Min);
+        Assert.Equal(2.75, model.YAxis.VisibleRange.Max);
     }
 
     [Fact]
@@ -264,7 +263,7 @@ public class ChartRenderTestHelperTests
         var differences = ChartRenderTestHelper.CountDifferingPixels(emptyBitmap, dataBitmap);
 
         // Assert
-        differences.Should().BeGreaterThan(0, "Charts with and without data should render differently");
+        Assert.True(differences > 0, "Charts with and without data should render differently");
 
         emptyBitmap.Dispose();
         dataBitmap.Dispose();
@@ -281,10 +280,10 @@ public class ChartRenderTestHelperTests
 
         // Act & Assert
         var renderAction = () => ChartRenderTestHelper.Render(model, 200, 150);
-        renderAction.Should().NotThrow();
+        Assert.Null(Record.Exception(() => _ = renderAction()));
 
         var (bitmap, _) = renderAction.Invoke();
-        bitmap.Should().NotBeNull();
+        Assert.NotNull(bitmap);
         bitmap.Dispose();
     }
 }

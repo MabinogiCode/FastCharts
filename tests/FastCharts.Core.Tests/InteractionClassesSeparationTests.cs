@@ -1,5 +1,4 @@
 using FastCharts.Core.Interaction;
-using FluentAssertions;
 using Xunit;
 
 namespace FastCharts.Core.Tests;
@@ -16,8 +15,8 @@ public class InteractionClassesSeparationTests
         var interactionState = new InteractionState();
 
         // Assert
-        interactionState.Should().NotBeNull();
-        interactionState.ShowCrosshair.Should().BeFalse(); // Default value
+        Assert.NotNull(interactionState);
+        Assert.False(interactionState.ShowCrosshair); // Default value
     }
 
     [Fact]
@@ -27,9 +26,9 @@ public class InteractionClassesSeparationTests
         var legendHit = new LegendHit();
 
         // Assert
-        legendHit.Should().NotBeNull();
-        legendHit.X.Should().Be(0.0); // Default value
-        legendHit.Y.Should().Be(0.0); // Default value
+        Assert.NotNull(legendHit);
+        Assert.Equal(0.0, legendHit.X); // Default value
+        Assert.Equal(0.0, legendHit.Y); // Default value
     }
 
     [Fact]
@@ -39,10 +38,10 @@ public class InteractionClassesSeparationTests
         var tooltipValue = new TooltipSeriesValue();
 
         // Assert
-        tooltipValue.Should().NotBeNull();
-        tooltipValue.Title.Should().BeNull(); // Default value
-        tooltipValue.X.Should().Be(0.0); // Default value
-        tooltipValue.Y.Should().Be(0.0); // Default value
+        Assert.NotNull(tooltipValue);
+        Assert.Null(tooltipValue.Title); // Default value
+        Assert.Equal(0.0, tooltipValue.X); // Default value
+        Assert.Equal(0.0, tooltipValue.Y); // Default value
     }
 
     [Fact]
@@ -52,31 +51,32 @@ public class InteractionClassesSeparationTests
         var interactionState = new InteractionState();
 
         // Act & Assert
-        interactionState.TooltipSeries.Should().NotBeNull();
-        interactionState.TooltipSeries.Should().BeEmpty();
+        Assert.NotNull(interactionState.TooltipSeries);
+        Assert.Empty(interactionState.TooltipSeries);
 
-        interactionState.LegendHits.Should().NotBeNull();
-        interactionState.LegendHits.Should().BeEmpty();
+        Assert.NotNull(interactionState.LegendHits);
+        Assert.Empty(interactionState.LegendHits);
 
         // Should be able to add instances
         interactionState.TooltipSeries.Add(new TooltipSeriesValue { Title = "Test" });
         interactionState.LegendHits.Add(new LegendHit { X = 10, Y = 20 });
 
-        interactionState.TooltipSeries.Should().HaveCount(1);
-        interactionState.LegendHits.Should().HaveCount(1);
+        Assert.Single(interactionState.TooltipSeries);
+        Assert.Single(interactionState.LegendHits);
     }
 
     [Fact]
-    public void AllInteractionClassesShouldSupportReactiveUI()
+    public void AllInteractionClassesShouldSupportLightweightContracts()
     {
         // Arrange
         var interactionState = new InteractionState();
         var legendHit = new LegendHit();
         var tooltipValue = new TooltipSeriesValue();
 
-        // Assert - All should inherit from ReactiveObject
-        interactionState.Should().BeAssignableTo<ReactiveUI.ReactiveObject>();
-        legendHit.Should().BeAssignableTo<ReactiveUI.ReactiveObject>();
-        tooltipValue.Should().BeAssignableTo<ReactiveUI.ReactiveObject>();
+        // Assert - InteractionState implements INotifyPropertyChanged without ReactiveUI;
+        // LegendHit and TooltipSeriesValue are lightweight per-frame DTOs
+        Assert.IsAssignableFrom<System.ComponentModel.INotifyPropertyChanged>(interactionState);
+        Assert.NotNull(legendHit);
+        Assert.NotNull(tooltipValue);
     }
 }

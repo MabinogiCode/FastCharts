@@ -1,6 +1,5 @@
 using System;
 using FastCharts.Core.Axes.Ticks;
-using FluentAssertions;
 using Xunit;
 
 namespace FastCharts.Core.Tests;
@@ -25,36 +24,36 @@ public class DateTickerHelperTests
         switch (days)
         {
             case <= (1.0 / 24.0):
-                unit.Should().Be(TimeUnit.Minute);
-                step.Should().Be(5);
+                Assert.Equal(TimeUnit.Minute, unit);
+                Assert.Equal(5, step);
                 break;
             case <= 2.0:
-                unit.Should().Be(TimeUnit.Hour);
-                step.Should().Be(1);
+                Assert.Equal(TimeUnit.Hour, unit);
+                Assert.Equal(1, step);
                 break;
             case <= 10.0:
-                unit.Should().Be(TimeUnit.Hour);
-                step.Should().Be(6);
+                Assert.Equal(TimeUnit.Hour, unit);
+                Assert.Equal(6, step);
                 break;
             case <= 40.0:
-                unit.Should().Be(TimeUnit.Day);
-                step.Should().Be(1);
+                Assert.Equal(TimeUnit.Day, unit);
+                Assert.Equal(1, step);
                 break;
             case <= 200.0:
-                unit.Should().Be(TimeUnit.Day);
-                step.Should().Be(7);
+                Assert.Equal(TimeUnit.Day, unit);
+                Assert.Equal(7, step);
                 break;
             case <= 800.0:
-                unit.Should().Be(TimeUnit.Month);
-                step.Should().Be(1);
+                Assert.Equal(TimeUnit.Month, unit);
+                Assert.Equal(1, step);
                 break;
             case <= 3650.0:
-                unit.Should().Be(TimeUnit.Month);
-                step.Should().Be(3);
+                Assert.Equal(TimeUnit.Month, unit);
+                Assert.Equal(3, step);
                 break;
             default:
-                unit.Should().Be(TimeUnit.Year);
-                step.Should().Be(1);
+                Assert.Equal(TimeUnit.Year, unit);
+                Assert.Equal(1, step);
                 break;
         }
     }
@@ -70,7 +69,7 @@ public class DateTickerHelperTests
         var result = DateTickerHelper.Align(input, TimeUnit.Second, 30);
 
         // Assert
-        result.Should().Be(expected);
+        Assert.Equal(expected, result);
     }
 
     [Fact]
@@ -84,7 +83,7 @@ public class DateTickerHelperTests
         var result = DateTickerHelper.Align(input, TimeUnit.Minute, 15);
 
         // Assert
-        result.Should().Be(expected);
+        Assert.Equal(expected, result);
     }
 
     [Fact]
@@ -98,7 +97,7 @@ public class DateTickerHelperTests
         var result = DateTickerHelper.Align(input, TimeUnit.Hour, 6);
 
         // Assert
-        result.Should().Be(expected);
+        Assert.Equal(expected, result);
     }
 
     [Fact]
@@ -112,7 +111,7 @@ public class DateTickerHelperTests
         var result = DateTickerHelper.Align(input, TimeUnit.Day, 1);
 
         // Assert
-        result.Should().Be(expected);
+        Assert.Equal(expected, result);
     }
 
     [Fact]
@@ -126,7 +125,7 @@ public class DateTickerHelperTests
         var result = DateTickerHelper.Align(input, TimeUnit.Month, 1);
 
         // Assert
-        result.Should().Be(expected);
+        Assert.Equal(expected, result);
     }
 
     [Fact]
@@ -140,7 +139,7 @@ public class DateTickerHelperTests
         var result = DateTickerHelper.Align(input, TimeUnit.Year, 1);
 
         // Assert
-        result.Should().Be(expected);
+        Assert.Equal(expected, result);
     }
 
     [Fact]
@@ -154,7 +153,7 @@ public class DateTickerHelperTests
         var result = DateTickerHelper.Add(input, TimeUnit.Second, 30);
 
         // Assert
-        result.Should().Be(expected);
+        Assert.Equal(expected, result);
     }
 
     [Fact]
@@ -168,7 +167,7 @@ public class DateTickerHelperTests
         var result = DateTickerHelper.Add(input, TimeUnit.Minute, 15);
 
         // Assert
-        result.Should().Be(expected);
+        Assert.Equal(expected, result);
     }
 
     [Fact]
@@ -182,7 +181,7 @@ public class DateTickerHelperTests
         var result = DateTickerHelper.Add(input, TimeUnit.Hour, 6);
 
         // Assert
-        result.Should().Be(expected);
+        Assert.Equal(expected, result);
     }
 
     [Fact]
@@ -196,7 +195,7 @@ public class DateTickerHelperTests
         var result = DateTickerHelper.Add(input, TimeUnit.Day, 7);
 
         // Assert
-        result.Should().Be(expected);
+        Assert.Equal(expected, result);
     }
 
     [Fact]
@@ -210,7 +209,7 @@ public class DateTickerHelperTests
         var result = DateTickerHelper.Add(input, TimeUnit.Month, 3);
 
         // Assert
-        result.Should().Be(expected);
+        Assert.Equal(expected, result);
     }
 
     [Fact]
@@ -224,7 +223,7 @@ public class DateTickerHelperTests
         var result = DateTickerHelper.Add(input, TimeUnit.Year, 2);
 
         // Assert
-        result.Should().Be(expected);
+        Assert.Equal(expected, result);
     }
 
     [Fact]
@@ -237,20 +236,20 @@ public class DateTickerHelperTests
         var result = DateTickerHelper.ClampOADate(validOADate);
 
         // Assert
-        result.Should().Be(validOADate);
+        Assert.Equal(validOADate, result);
     }
 
     [Fact]
     public void ClampOADateShouldClampToMinValueWhenTooLow()
     {
-        // Arrange
-        var tooLowOADate = DateTime.MinValue.ToOADate() - 1000;
+        // Arrange: below minimum valid OA date (0100-01-01 = -657434.0)
+        var tooLowOADate = -700000.0;
 
         // Act
         var result = DateTickerHelper.ClampOADate(tooLowOADate);
 
         // Assert
-        result.Should().Be(DateTime.MinValue.ToOADate());
+        Assert.Equal(-657434.0, result);
     }
 
     [Fact]
@@ -263,7 +262,7 @@ public class DateTickerHelperTests
         var result = DateTickerHelper.ClampOADate(tooHighOADate);
 
         // Assert
-        result.Should().Be(DateTime.MaxValue.ToOADate());
+        Assert.Equal(DateTime.MaxValue.ToOADate(), result);
     }
 
     [Theory]
@@ -279,12 +278,12 @@ public class DateTickerHelperTests
         var result = DateTickerHelper.Align(input, TimeUnit.Day, step);
 
         // Assert
-        result.Month.Should().Be(input.Month);
-        result.Year.Should().Be(input.Year);
-        result.Hour.Should().Be(0);
-        result.Minute.Should().Be(0);
-        result.Second.Should().Be(0);
-        result.Day.Should().BeLessThanOrEqualTo(DateTime.DaysInMonth(input.Year, input.Month));
+        Assert.Equal(input.Month, result.Month);
+        Assert.Equal(input.Year, result.Year);
+        Assert.Equal(0, result.Hour);
+        Assert.Equal(0, result.Minute);
+        Assert.Equal(0, result.Second);
+        Assert.True(result.Day <= DateTime.DaysInMonth(input.Year, input.Month));
     }
 
     [Fact]
@@ -299,8 +298,8 @@ public class DateTickerHelperTests
         var novemberResult = DateTickerHelper.Align(novemberInput, TimeUnit.Month, 3);
 
         // Assert
-        julyResult.Should().Be(new DateTime(2024, 7, 1, 0, 0, 0)); // Q3
-        novemberResult.Should().Be(new DateTime(2024, 10, 1, 0, 0, 0)); // Q4
+        Assert.Equal(new DateTime(2024, 7, 1, 0, 0, 0), julyResult); // Q3
+        Assert.Equal(new DateTime(2024, 10, 1, 0, 0, 0), novemberResult); // Q4
     }
 
     [Fact]
@@ -315,7 +314,7 @@ public class DateTickerHelperTests
         var result2027 = DateTickerHelper.Align(input2027, TimeUnit.Year, 10);
 
         // Assert
-        result2024.Should().Be(new DateTime(2020, 1, 1, 0, 0, 0)); // 2024 -> 2020 (5-year step)
-        result2027.Should().Be(new DateTime(2020, 1, 1, 0, 0, 0)); // 2027 -> 2020 (10-year step)
+        Assert.Equal(new DateTime(2020, 1, 1, 0, 0, 0), result2024); // 2024 -> 2020 (5-year step)
+        Assert.Equal(new DateTime(2020, 1, 1, 0, 0, 0), result2027); // 2027 -> 2020 (10-year step)
     }
 }

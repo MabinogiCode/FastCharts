@@ -2,7 +2,6 @@ using FastCharts.Core.Interaction.Behaviors;
 using FastCharts.Core.Performance;
 using FastCharts.Core.Primitives;
 using FastCharts.Core.Series;
-using FluentAssertions;
 using System;
 using System.Diagnostics;
 using Xunit;
@@ -23,16 +22,16 @@ namespace FastCharts.Core.Tests.Performance
             var metrics = new RenderMetrics();
 
             // Assert
-            metrics.CurrentFPS.Should().Be(0.0);
-            metrics.LastFrameTimeMs.Should().Be(0.0);
-            metrics.AverageFrameTimeMs.Should().Be(0.0);
-            metrics.MaxFrameTimeMs.Should().Be(0.0);
-            metrics.TotalFrames.Should().Be(0);
-            metrics.DataPointCount.Should().Be(0);
-            metrics.SeriesCount.Should().Be(0);
-            metrics.IsResampled.Should().BeFalse();
-            metrics.ResamplingRatio.Should().Be(1.0);
-            metrics.MemoryUsageBytes.Should().BeGreaterThanOrEqualTo(0); // Memory can be 0 in test environments
+            Assert.Equal(0.0, metrics.CurrentFPS);
+            Assert.Equal(0.0, metrics.LastFrameTimeMs);
+            Assert.Equal(0.0, metrics.AverageFrameTimeMs);
+            Assert.Equal(0.0, metrics.MaxFrameTimeMs);
+            Assert.Equal(0, metrics.TotalFrames);
+            Assert.Equal(0, metrics.DataPointCount);
+            Assert.Equal(0, metrics.SeriesCount);
+            Assert.False(metrics.IsResampled);
+            Assert.Equal(1.0, metrics.ResamplingRatio);
+            Assert.True(metrics.MemoryUsageBytes >= 0); // Memory can be 0 in test environments
         }
 
         [Fact]
@@ -47,11 +46,11 @@ namespace FastCharts.Core.Tests.Performance
             metrics.EndFrame();
 
             // Assert
-            metrics.TotalFrames.Should().Be(1);
-            metrics.LastFrameTimeMs.Should().BeGreaterThan(0);
-            metrics.CurrentFPS.Should().BeGreaterThan(0);
-            metrics.AverageFrameTimeMs.Should().Be(metrics.LastFrameTimeMs);
-            metrics.MaxFrameTimeMs.Should().Be(metrics.LastFrameTimeMs);
+            Assert.Equal(1, metrics.TotalFrames);
+            Assert.True(metrics.LastFrameTimeMs > 0);
+            Assert.True(metrics.CurrentFPS > 0);
+            Assert.Equal(metrics.LastFrameTimeMs, metrics.AverageFrameTimeMs);
+            Assert.Equal(metrics.LastFrameTimeMs, metrics.MaxFrameTimeMs);
         }
 
         [Fact]
@@ -69,12 +68,12 @@ namespace FastCharts.Core.Tests.Performance
             }
 
             // Assert
-            metrics.TotalFrames.Should().Be(5);
+            Assert.Equal(5, metrics.TotalFrames);
             // Frame times might be 0 in fast test environments, so just check structure
-            metrics.LastFrameTimeMs.Should().BeGreaterThanOrEqualTo(0);
-            metrics.AverageFrameTimeMs.Should().BeGreaterThanOrEqualTo(0);
-            metrics.MaxFrameTimeMs.Should().BeGreaterThanOrEqualTo(metrics.AverageFrameTimeMs);
-            metrics.CurrentFPS.Should().BeGreaterThan(0);
+            Assert.True(metrics.LastFrameTimeMs >= 0);
+            Assert.True(metrics.AverageFrameTimeMs >= 0);
+            Assert.True(metrics.MaxFrameTimeMs >= metrics.AverageFrameTimeMs);
+            Assert.True(metrics.CurrentFPS > 0);
         }
 
         [Fact]
@@ -90,10 +89,10 @@ namespace FastCharts.Core.Tests.Performance
             metrics.ResamplingRatio = 0.5;
 
             // Assert
-            metrics.DataPointCount.Should().Be(1000);
-            metrics.SeriesCount.Should().Be(3);
-            metrics.IsResampled.Should().BeTrue();
-            metrics.ResamplingRatio.Should().Be(0.5);
+            Assert.Equal(1000, metrics.DataPointCount);
+            Assert.Equal(3, metrics.SeriesCount);
+            Assert.True(metrics.IsResampled);
+            Assert.Equal(0.5, metrics.ResamplingRatio);
         }
 
         [Fact]
@@ -109,7 +108,7 @@ namespace FastCharts.Core.Tests.Performance
 
             // Assert - Performance status should be valid (any status is acceptable in test environment)
             var status = metrics.GetPerformanceStatus();
-            status.Should().BeOneOf(PerformanceStatus.Excellent, PerformanceStatus.Good, PerformanceStatus.Fair, PerformanceStatus.Poor);
+            Assert.Contains(status, new[] { PerformanceStatus.Excellent, PerformanceStatus.Good, PerformanceStatus.Fair, PerformanceStatus.Poor });
         }
 
         [Fact]
@@ -126,21 +125,21 @@ namespace FastCharts.Core.Tests.Performance
             metrics.SeriesCount = 2;
 
             // Verify we have some data before reset
-            metrics.TotalFrames.Should().BeGreaterThan(0);
+            Assert.True(metrics.TotalFrames > 0);
 
             // Act
             metrics.Reset();
 
             // Assert - All metrics should be reset
-            metrics.TotalFrames.Should().Be(0);
-            metrics.CurrentFPS.Should().Be(0.0);
-            metrics.DataPointCount.Should().Be(0);
-            metrics.SeriesCount.Should().Be(0);
-            metrics.IsResampled.Should().BeFalse();
-            metrics.ResamplingRatio.Should().Be(1.0);
+            Assert.Equal(0, metrics.TotalFrames);
+            Assert.Equal(0.0, metrics.CurrentFPS);
+            Assert.Equal(0, metrics.DataPointCount);
+            Assert.Equal(0, metrics.SeriesCount);
+            Assert.False(metrics.IsResampled);
+            Assert.Equal(1.0, metrics.ResamplingRatio);
 
             // Uptime should be reset to approximately zero (allow generous tolerance for test environment)
-            metrics.Uptime.Should().BeLessThan(TimeSpan.FromMilliseconds(500));
+            Assert.True(metrics.Uptime < TimeSpan.FromMilliseconds(500));
         }
 
         [Fact]
@@ -162,14 +161,14 @@ namespace FastCharts.Core.Tests.Performance
             var summary = metrics.GetSummary();
 
             // Assert - Just check that all major components are present
-            summary.Should().Contain("FPS:");
-            summary.Should().Contain("Frame:");
-            summary.Should().Contain("Points:");
-            summary.Should().Contain("1,500"); // InvariantCulture uses comma separators
-            summary.Should().Contain("Series: 4");
-            summary.Should().Contain("Memory:");
-            summary.Should().Contain("Uptime:");
-            summary.Should().Contain("?"); // Resampling indicator
+            Assert.Contains("FPS:", summary);
+            Assert.Contains("Frame:", summary);
+            Assert.Contains("Points:", summary);
+            Assert.Contains("1,500", summary); // InvariantCulture uses comma separators
+            Assert.Contains("Series: 4", summary);
+            Assert.Contains("Memory:", summary);
+            Assert.Contains("Uptime:", summary);
+            Assert.Contains("→", summary); // Resampling indicator
         }
 
         [Fact]
@@ -182,8 +181,8 @@ namespace FastCharts.Core.Tests.Performance
             var formatted = metrics.MemoryUsageFormatted;
 
             // Assert
-            formatted.Should().NotBeEmpty();
-            formatted.Should().MatchRegex(@"^\d+\.\d+ (B|KB|MB|GB)$");
+            Assert.NotEmpty(formatted);
+            Assert.Matches(@"^\d+\.\d+ (B|KB|MB|GB)$", formatted);
         }
 
         [Fact]
@@ -198,7 +197,7 @@ namespace FastCharts.Core.Tests.Performance
             var laterUptime = metrics.Uptime;
 
             // Assert
-            laterUptime.Should().BeGreaterThan(initialUptime);
+            Assert.True(laterUptime > initialUptime);
         }
 
         [Fact]
@@ -208,11 +207,11 @@ namespace FastCharts.Core.Tests.Performance
             var behavior = new MetricsOverlayBehavior();
 
             // Assert
-            behavior.IsVisible.Should().BeTrue();
-            behavior.Position.Should().Be(MetricsPosition.TopLeft);
-            behavior.ShowDetailed.Should().BeTrue();
-            behavior.BackgroundOpacity.Should().Be(0.8);
-            behavior.Metrics.Should().NotBeNull();
+            Assert.True(behavior.IsVisible);
+            Assert.Equal(MetricsPosition.TopLeft, behavior.Position);
+            Assert.True(behavior.ShowDetailed);
+            Assert.Equal(0.8, behavior.BackgroundOpacity);
+            Assert.NotNull(behavior.Metrics);
         }
 
         [Fact]
@@ -228,8 +227,8 @@ namespace FastCharts.Core.Tests.Performance
             behavior.ToggleDetailLevel();
 
             // Assert
-            behavior.IsVisible.Should().Be(!initialVisibility);
-            behavior.ShowDetailed.Should().Be(!initialDetailLevel);
+            Assert.Equal(!initialVisibility, behavior.IsVisible);
+            Assert.Equal(!initialDetailLevel, behavior.ShowDetailed);
         }
 
         [Fact]
@@ -251,18 +250,18 @@ namespace FastCharts.Core.Tests.Performance
             var basicText = behavior.GetDisplayText();
 
             // Assert
-            detailedText.Should().NotBeEmpty();
-            basicText.Should().NotBeEmpty();
-            detailedText.Length.Should().BeGreaterThan(basicText.Length);
+            Assert.NotEmpty(detailedText);
+            Assert.NotEmpty(basicText);
+            Assert.True(detailedText.Length > basicText.Length);
 
             // Detailed should contain more information
-            detailedText.Should().Contain("RENDER METRICS");
-            detailedText.Should().Contain("Memory:");
-            detailedText.Should().Contain("Uptime:");
+            Assert.Contains("RENDER METRICS", detailedText);
+            Assert.Contains("Memory:", detailedText);
+            Assert.Contains("Uptime:", detailedText);
 
             // Basic should be concise
-            basicText.Should().Contain("FPS:");
-            basicText.Should().NotContain("RENDER METRICS");
+            Assert.Contains("FPS:", basicText);
+            Assert.DoesNotContain("RENDER METRICS", basicText);
         }
 
         [Fact]
@@ -290,10 +289,10 @@ namespace FastCharts.Core.Tests.Performance
                 var (x, y) = behavior.GetOverlayPosition(canvasWidth, canvasHeight);
 
                 // Assert
-                x.Should().BeGreaterThanOrEqualTo(0);
-                y.Should().BeGreaterThanOrEqualTo(0);
-                x.Should().BeLessThan(canvasWidth);
-                y.Should().BeLessThan(canvasHeight);
+                Assert.True(x >= 0);
+                Assert.True(y >= 0);
+                Assert.True(x < canvasWidth);
+                Assert.True(y < canvasHeight);
             }
         }
 
@@ -307,10 +306,10 @@ namespace FastCharts.Core.Tests.Performance
             var color = behavior.GetPerformanceColor();
 
             // Assert
-            color.R.Should().BeInRange(0, 255);
-            color.G.Should().BeInRange(0, 255);
-            color.B.Should().BeInRange(0, 255);
-            color.A.Should().BeInRange(0, 255);
+            Assert.InRange(color.R, 0, 255);
+            Assert.InRange(color.G, 0, 255);
+            Assert.InRange(color.B, 0, 255);
+            Assert.InRange(color.A, 0, 255);
         }
 
         [Fact]
@@ -328,8 +327,8 @@ namespace FastCharts.Core.Tests.Performance
             behavior.EndFrame(model);
 
             // Assert
-            behavior.Metrics.TotalFrames.Should().Be(initialFrames + 1);
-            behavior.Metrics.LastFrameTimeMs.Should().BeGreaterThan(0);
+            Assert.Equal(initialFrames + 1, behavior.Metrics.TotalFrames);
+            Assert.True(behavior.Metrics.LastFrameTimeMs > 0);
         }
 
         /// <summary>

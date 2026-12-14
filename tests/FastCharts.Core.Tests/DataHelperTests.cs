@@ -1,7 +1,6 @@
 using System.Collections.Generic;
 using FastCharts.Core.Primitives;
 using FastCharts.Core.Utilities;
-using FluentAssertions;
 using Xunit;
 
 namespace FastCharts.Core.Tests;
@@ -15,8 +14,8 @@ public class DataHelperTests
 
         var (min, max) = DataHelper.GetMinMax(data, p => p.X);
 
-        min.Should().Be(0);
-        max.Should().Be(0);
+        Assert.Equal(0, min);
+        Assert.Equal(0, max);
     }
 
     [Fact]
@@ -26,8 +25,8 @@ public class DataHelperTests
 
         var (min, max) = DataHelper.GetMinMax(data!, p => p.X);
 
-        min.Should().Be(0);
-        max.Should().Be(0);
+        Assert.Equal(0, min);
+        Assert.Equal(0, max);
     }
 
     [Fact]
@@ -37,8 +36,8 @@ public class DataHelperTests
 
         var (min, max) = DataHelper.GetMinMax(data, p => p.X);
 
-        min.Should().Be(5.0);
-        max.Should().Be(5.0);
+        Assert.Equal(5.0, min);
+        Assert.Equal(5.0, max);
     }
 
     [Fact]
@@ -55,10 +54,10 @@ public class DataHelperTests
         var (minX, maxX) = DataHelper.GetMinMax(data, p => p.X);
         var (minY, maxY) = DataHelper.GetMinMax(data, p => p.Y);
 
-        minX.Should().Be(1.0);
-        maxX.Should().Be(5.0);
-        minY.Should().Be(10.0);
-        maxY.Should().Be(30.0);
+        Assert.Equal(1.0, minX);
+        Assert.Equal(5.0, maxX);
+        Assert.Equal(10.0, minY);
+        Assert.Equal(30.0, maxY);
     }
 
     [Fact]
@@ -74,10 +73,10 @@ public class DataHelperTests
         var (minX, maxX) = DataHelper.GetMinMax(data, p => p.X);
         var (minY, maxY) = DataHelper.GetMinMax(data, p => p.Y);
 
-        minX.Should().Be(-5.0);
-        maxX.Should().Be(-1.0);
-        minY.Should().Be(-20.0);
-        maxY.Should().Be(-10.0);
+        Assert.Equal(-5.0, minX);
+        Assert.Equal(-1.0, maxX);
+        Assert.Equal(-20.0, minY);
+        Assert.Equal(-10.0, maxY);
     }
 
     [Fact]
@@ -87,8 +86,8 @@ public class DataHelperTests
 
         var (min, max) = DataHelper.GetMinMax(data, p => p.Low, p => p.High);
 
-        min.Should().Be(0);
-        max.Should().Be(0);
+        Assert.Equal(0, min);
+        Assert.Equal(0, max);
     }
 
     [Fact]
@@ -98,8 +97,8 @@ public class DataHelperTests
 
         var (min, max) = DataHelper.GetMinMax(data!, p => p.Low, p => p.High);
 
-        min.Should().Be(0);
-        max.Should().Be(0);
+        Assert.Equal(0, min);
+        Assert.Equal(0, max);
     }
 
     [Fact]
@@ -109,8 +108,8 @@ public class DataHelperTests
 
         var (min, max) = DataHelper.GetMinMax(data, p => p.Low, p => p.High);
 
-        min.Should().Be(5.0);
-        max.Should().Be(15.0);
+        Assert.Equal(5.0, min);
+        Assert.Equal(15.0, max);
     }
 
     [Fact]
@@ -126,8 +125,8 @@ public class DataHelperTests
 
         var (min, max) = DataHelper.GetMinMax(data, p => p.Low, p => p.High);
 
-        min.Should().Be(5.0);
-        max.Should().Be(25.0);
+        Assert.Equal(5.0, min);
+        Assert.Equal(25.0, max);
     }
 
     [Fact]
@@ -142,8 +141,8 @@ public class DataHelperTests
 
         var (min, max) = DataHelper.GetMinMax(data, p => p.Low, p => p.High);
 
-        min.Should().Be(-25.0);
-        max.Should().Be(-5.0);
+        Assert.Equal(-25.0, min);
+        Assert.Equal(-5.0, max);
     }
 
     [Fact]
@@ -158,8 +157,8 @@ public class DataHelperTests
 
         var (min, max) = DataHelper.GetMinMax(data, p => p.Low, p => p.High);
 
-        min.Should().Be(-10.0);
-        max.Should().Be(20.0);
+        Assert.Equal(-10.0, min);
+        Assert.Equal(20.0, max);
     }
 
     [Fact]
@@ -174,8 +173,8 @@ public class DataHelperTests
 
         var (minX, maxX) = DataHelper.GetMinMax(data, p => p.X);
 
-        minX.Should().Be(0);
-        maxX.Should().Be(9999);
+        Assert.Equal(0, minX);
+        Assert.Equal(9999, maxX);
     }
 
     [Fact]
@@ -191,12 +190,12 @@ public class DataHelperTests
 
         var (min, max) = DataHelper.GetMinMax(data, p => p.Low, p => p.High);
 
-        min.Should().Be(10.0); // Minimum of all low values
-        max.Should().Be(35.0); // Maximum of all high values
+        Assert.Equal(10.0, min); // Minimum of all low values
+        Assert.Equal(35.0, max); // Maximum of all high values
     }
 
     [Fact]
-    public void GetMinMaxWithSingleSelectorInfinityValuesShouldHandleCorrectly()
+    public void GetMinMaxWithSingleSelectorInfinityValuesShouldIgnoreNonFinite()
     {
         var data = new List<PointD>
         {
@@ -208,9 +207,9 @@ public class DataHelperTests
         var (minX, maxX) = DataHelper.GetMinMax(data, p => p.X);
         var (minY, maxY) = DataHelper.GetMinMax(data, p => p.Y);
 
-        minX.Should().Be(double.NegativeInfinity);
-        maxX.Should().Be(5.0);
-        minY.Should().Be(10.0);
-        maxY.Should().Be(double.PositiveInfinity);
+        Assert.Equal(3.0, minX);
+        Assert.Equal(5.0, maxX);
+        Assert.Equal(10.0, minY);
+        Assert.Equal(15.0, maxY);
     }
 }

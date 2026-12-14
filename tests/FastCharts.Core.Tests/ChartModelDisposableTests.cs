@@ -5,7 +5,6 @@ using FastCharts.Core;
 using FastCharts.Core.Interaction;
 using FastCharts.Core.Series;
 using FastCharts.Core.Primitives;
-using FluentAssertions;
 using Xunit;
 
 namespace FastCharts.Core.Tests;
@@ -22,7 +21,7 @@ public class ChartModelDisposableTests
         var chartModel = new ChartModel();
 
         // Assert
-        chartModel.Should().BeAssignableTo<IDisposable>();
+        Assert.IsAssignableFrom<IDisposable>(chartModel);
     }
 
     [Fact]
@@ -48,9 +47,10 @@ public class ChartModelDisposableTests
         var secondSeries = new LineSeries(new[] { new PointD(1, 1) }) { Title = "After Dispose" };
         chartModel.Series.Add(secondSeries); // Direct add to bypass AddSeries method
 
-        // Assert - Legend should not sync after disposal
+        // Assert - Dispose clears legend items and stops syncing on subsequent adds
+        Assert.Equal(1, initialItemCount);
         var finalItemCount = originalLegend.Items?.Count ?? 0;
-        finalItemCount.Should().Be(initialItemCount, "Legend should not sync after disposal");
+        Assert.Equal(0, finalItemCount);
     }
 
     [Fact]
@@ -65,8 +65,8 @@ public class ChartModelDisposableTests
         chartModel.Dispose();
 
         // Assert - Should not throw or cause issues
-        chartModel.Series.Should().BeEmpty();
-        chartModel.Behaviors.Should().BeEmpty();
+        Assert.Empty(chartModel.Series);
+        Assert.Empty(chartModel.Behaviors);
     }
 
     [Fact]
@@ -78,15 +78,15 @@ public class ChartModelDisposableTests
         chartModel.Behaviors.Add(new TestBehavior());
 
         // Verify collections have items
-        chartModel.Series.Should().HaveCount(1);
-        chartModel.Behaviors.Should().HaveCount(1);
+        Assert.Single(chartModel.Series);
+        Assert.Single(chartModel.Behaviors);
 
         // Act
         chartModel.Dispose();
 
         // Assert
-        chartModel.Series.Should().BeEmpty();
-        chartModel.Behaviors.Should().BeEmpty();
+        Assert.Empty(chartModel.Series);
+        Assert.Empty(chartModel.Behaviors);
     }
 
     [Fact]
@@ -100,13 +100,13 @@ public class ChartModelDisposableTests
         chartModel.Behaviors.Add(disposableBehavior);
         chartModel.Behaviors.Add(nonDisposableBehavior);
 
-        disposableBehavior.IsDisposed.Should().BeFalse();
+        Assert.False(disposableBehavior.IsDisposed);
 
         // Act
         chartModel.Dispose();
 
         // Assert
-        disposableBehavior.IsDisposed.Should().BeTrue();
+        Assert.True(disposableBehavior.IsDisposed);
     }
 
     [Fact]
@@ -124,7 +124,7 @@ public class ChartModelDisposableTests
 
         // Assert - Legend should not have been updated
         var finalLegendItemCount = chartModel.Legend.Items?.Count ?? 0;
-        finalLegendItemCount.Should().Be(initialLegendItemCount);
+        Assert.Equal(initialLegendItemCount, finalLegendItemCount);
     }
 
     [Fact]
@@ -137,11 +137,11 @@ public class ChartModelDisposableTests
         chartModel.Dispose();
 
         // Assert - Basic properties should still work
-        chartModel.Invoking(x => x.UpdateScales(800, 600)).Should().NotThrow();
-        chartModel.Invoking(x => x.AutoFitDataRange()).Should().NotThrow();
-        chartModel.Theme.Should().NotBeNull();
-        chartModel.XAxis.Should().NotBeNull();
-        chartModel.YAxis.Should().NotBeNull();
+        Assert.Null(Record.Exception(() => chartModel.UpdateScales(800, 600)));
+        Assert.Null(Record.Exception(() => chartModel.AutoFitDataRange()));
+        Assert.NotNull(chartModel.Theme);
+        Assert.NotNull(chartModel.XAxis);
+        Assert.NotNull(chartModel.YAxis);
     }
 
     [Fact]
@@ -155,10 +155,10 @@ public class ChartModelDisposableTests
         {
             behavior = new DisposableTestBehavior();
             chartModel.Behaviors.Add(behavior);
-            behavior.IsDisposed.Should().BeFalse();
+            Assert.False(behavior.IsDisposed);
         } // Dispose called automatically here
 
         // Assert
-        behavior.IsDisposed.Should().BeTrue();
+        Assert.True(behavior.IsDisposed);
     }
 }

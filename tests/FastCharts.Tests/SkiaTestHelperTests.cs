@@ -1,5 +1,4 @@
 using FastCharts.Tests.Helpers;
-using FluentAssertions;
 using SkiaSharp;
 using System.Drawing;
 using Xunit;
@@ -19,7 +18,7 @@ public class SkiaTestHelperTests
         var result = SkiaTestHelper.SameColor(color1, color2);
 
         // Assert
-        result.Should().BeTrue();
+        Assert.True(result);
     }
 
     [Fact]
@@ -34,7 +33,7 @@ public class SkiaTestHelperTests
         var result = SkiaTestHelper.SameColor(color1, color2, tolerance);
 
         // Assert
-        result.Should().BeTrue();
+        Assert.True(result);
     }
 
     [Fact]
@@ -49,7 +48,7 @@ public class SkiaTestHelperTests
         var result = SkiaTestHelper.SameColor(color1, color2, tolerance);
 
         // Assert
-        result.Should().BeFalse();
+        Assert.False(result);
     }
 
     [Theory]
@@ -71,7 +70,7 @@ public class SkiaTestHelperTests
         var result = SkiaTestHelper.SameColor(color1, color2, tolerance);
 
         // Assert
-        result.Should().Be(expected);
+        Assert.Equal(expected, result);
     }
 
     [Fact]
@@ -85,7 +84,7 @@ public class SkiaTestHelperTests
         var result = SkiaTestHelper.SameColor(color1, color2);
 
         // Assert
-        result.Should().BeTrue();
+        Assert.True(result);
     }
 
     [Fact]
@@ -114,7 +113,7 @@ public class SkiaTestHelperTests
         var result = SkiaTestHelper.ProbeNotColor(bitmap, center, forbiddenColor, radius);
 
         // Assert
-        result.Should().BeTrue();
+        Assert.True(result);
     }
 
     [Fact]
@@ -140,7 +139,7 @@ public class SkiaTestHelperTests
         var result = SkiaTestHelper.ProbeNotColor(bitmap, center, forbiddenColor, radius);
 
         // Assert
-        result.Should().BeFalse();
+        Assert.False(result);
     }
 
     [Fact]
@@ -165,7 +164,7 @@ public class SkiaTestHelperTests
 
         // Act & Assert
         var result = SkiaTestHelper.ProbeNotColor(bitmap, center, forbiddenColor, radius);
-        result.Should().BeFalse(); // All visible pixels are red
+        Assert.False(result); // All visible pixels are red
     }
 
     [Fact]
@@ -194,7 +193,7 @@ public class SkiaTestHelperTests
         var result = SkiaTestHelper.ProbeNotColor(bitmap, center, forbiddenColor, radius);
 
         // Assert
-        result.Should().BeFalse(); // Blue pixel is outside radius, so only red found within radius
+        Assert.False(result); // Blue pixel is outside radius, so only red found within radius
     }
 
     [Fact]
@@ -220,7 +219,7 @@ public class SkiaTestHelperTests
         var result = SkiaTestHelper.ProbeNotColor(bitmap, center, forbiddenColor, radius);
 
         // Assert
-        result.Should().BeFalse(); // Colors should be considered same within default tolerance
+        Assert.False(result); // Colors should be considered same within default tolerance
     }
 
     [Theory]
@@ -246,6 +245,6 @@ public class SkiaTestHelperTests
 
         // Act & Assert - Should not throw regardless of radius
         var result = SkiaTestHelper.ProbeNotColor(bitmap, center, forbiddenColor, radius);
-        result.Should().BeFalse(); // All pixels are red
+        Assert.False(result); // All pixels are red
     }
 }

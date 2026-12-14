@@ -2,7 +2,6 @@ using FastCharts.Core;
 using FastCharts.Core.Primitives;
 using FastCharts.Core.Series;
 using FastCharts.Rendering.Skia.Helpers;
-using FluentAssertions;
 using Xunit;
 
 namespace FastCharts.Core.Tests;
@@ -36,7 +35,7 @@ public class SeriesColorResolverTests
         var result = SeriesColorResolver.ResolveSeriesColor(_testModel, series, null!);
 
         // Assert
-        result.Should().Be(_testModel.Theme.PrimarySeriesColor);
+        Assert.Equal(_testModel.Theme.PrimarySeriesColor, result);
     }
 
     [Theory]
@@ -52,7 +51,7 @@ public class SeriesColorResolverTests
         var result = SeriesColorResolver.ResolveSeriesColor(_testModel, series, palette);
 
         // Assert
-        result.Should().Be(_testModel.Theme.PrimarySeriesColor);
+        Assert.Equal(_testModel.Theme.PrimarySeriesColor, result);
     }
 
     [Theory]
@@ -73,7 +72,7 @@ public class SeriesColorResolverTests
         var result = SeriesColorResolver.ResolveSeriesColor(_testModel, series[seriesIndex], _testPalette);
 
         // Assert
-        result.Should().Be(_testPalette[expectedColorIndex]);
+        Assert.Equal(_testPalette[expectedColorIndex], result);
     }
 
     private LineSeries[] CreateMultipleSeries()
@@ -102,7 +101,7 @@ public class SeriesColorResolverTests
         var result = SeriesColorResolver.ResolveSeriesColor(model, series, _testPalette);
 
         // Assert
-        result.Should().Be(_testPalette[2]); // Should use third color (blue)
+        Assert.Equal(_testPalette[2], result); // Should use third color (blue)
     }
 
     [Fact]
@@ -123,17 +122,17 @@ public class SeriesColorResolverTests
         var result = SeriesColorResolver.ResolveSeriesColor(model, series, palette);
 
         // Assert
-        result.Should().Be(palette[0]); // Should get first color
+        Assert.Equal(palette[0], result); // Should get first color
     }
 
     [Fact]
-    public void ResolveSeriesColorWithIndexOutOfRangeReturnsPrimaryColor()
+    public void ResolveSeriesColorWithIndexOutOfRangeWrapsAroundPalette()
     {
         // Arrange
         var model = new ChartModel();
         var series = new LineSeries(new[] { new PointD(1, 1) })
         {
-            PaletteIndex = 10 // Index beyond palette size
+            PaletteIndex = 10 // Index beyond palette size wraps via modulo
         };
 
         var palette = new[]
@@ -146,7 +145,7 @@ public class SeriesColorResolverTests
         var result = SeriesColorResolver.ResolveSeriesColor(model, series, palette);
 
         // Assert
-        result.Should().Be(model.Theme.PrimarySeriesColor);
+        Assert.Equal(palette[10 % palette.Length], result);
     }
 
     [Fact]
@@ -165,7 +164,7 @@ public class SeriesColorResolverTests
         var result = SeriesColorResolver.ResolveSeriesColor(model, unknownObject, palette);
 
         // Assert
-        result.Should().Be(model.Theme.PrimarySeriesColor);
+        Assert.Equal(model.Theme.PrimarySeriesColor, result);
     }
 
     [Fact]
@@ -183,7 +182,7 @@ public class SeriesColorResolverTests
         var result = SeriesColorResolver.ResolveSeriesColor(model, second, _testPalette);
 
         // Assert
-        result.Should().Be(_testPalette[1]);
+        Assert.Equal(_testPalette[1], result);
     }
 
     [Fact]
@@ -201,7 +200,7 @@ public class SeriesColorResolverTests
         var areaColor = SeriesColorResolver.ResolveSeriesColor(model, area, _testPalette);
 
         // Assert
-        lineColor.Should().Be(_testPalette[0]);
-        areaColor.Should().Be(_testPalette[0]);
+        Assert.Equal(_testPalette[0], lineColor);
+        Assert.Equal(_testPalette[0], areaColor);
     }
 }

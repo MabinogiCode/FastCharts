@@ -51,6 +51,11 @@ public sealed class MultiSeriesTooltipBehavior : IBehavior
     /// <inheritdoc />
     public bool OnEvent(ChartModel model, InteractionEvent ev)
     {
+        if (ev.Handled)
+        {
+            return false;
+        }
+
         model.InteractionState ??= new InteractionState();
         var st = model.InteractionState;
         if (ev.Type == PointerEventType.Down && ev.Button == PointerButton.Left)
@@ -122,11 +127,11 @@ public sealed class MultiSeriesTooltipBehavior : IBehavior
             st.TooltipSeries.Capacity = MaxSeries;
         }
 
-        void AddPoint(string? title, double px, double py, int? paletteIndex)
+        void AddPoint(SeriesBase seriesRef, string? title, double px, double py, int? paletteIndex)
         {
             if (st.TooltipSeries.Count < MaxSeries)
             {
-                st.TooltipSeries.Add(new TooltipSeriesValue { Title = title ?? "?", X = px, Y = py, PaletteIndex = paletteIndex });
+                st.TooltipSeries.Add(new TooltipSeriesValue { Title = title ?? "?", X = px, Y = py, PaletteIndex = paletteIndex, SeriesReference = seriesRef });
             }
         }
 
@@ -169,13 +174,12 @@ public sealed class MultiSeriesTooltipBehavior : IBehavior
         st.TooltipText = sb.ToString();
     }
 
-    private void AddSeriesValues(InteractionState st, SeriesBase s, double x, double tol, Action<string?, double, double, int?> addPoint)
+    private void AddSeriesValues(InteractionState st, SeriesBase s, double x, double tol, Action<SeriesBase, string?, double, double, int?> addPoint)
     {
         switch (s)
         {
             case LineSeries ls:
                 {
-                    // Line, area, step and streaming series: binary search on X-sorted data
                     var start = 0;
                     var end = ls.Data.Count;
                     if (ls.TryGetIndexRange(x - tol, x + tol, out var first, out var last))
@@ -183,19 +187,20 @@ public sealed class MultiSeriesTooltipBehavior : IBehavior
                         start = first;
                         end = last;
                     }
-                    AddClosest(st, ls.Data, start, end, x, tol, ls.Title, ls.PaletteIndex);
+                    AddClosest(st, ls, ls.Data, start, end, x, tol, ls.Title, ls.PaletteIndex);
                     break;
                 }
             case ScatterSeries sc:
-                { AddClosest(st, sc.Data, 0, sc.Data.Count, x, tol, sc.Title, sc.PaletteIndex); break; }
+                { AddClosest(st, sc, sc.Data, 0, sc.Data.Count, x, tol, sc.Title, sc.PaletteIndex); break; }
             case BarSeries bar:
                 {
                     var halfW = bar.GetWidthFor(0) * 0.5;
-                    foreach (var p in bar.Data)
+                    for (var i = 0; i < bar.Data.Count; i++)
                     {
+                        var p = bar.Data[i];
                         if (Math.Abs(p.X - x) <= halfW)
                         {
-                            addPoint(bar.Title ?? "Bar", p.X, p.Y, bar.PaletteIndex);
+                            addPoint(bar, bar.Title ?? "Bar", p.X, p.Y, bar.PaletteIndex);
                         }
                     }
                     break;
@@ -203,33 +208,42 @@ public sealed class MultiSeriesTooltipBehavior : IBehavior
             case StackedBarSeries sbar:
                 {
                     var halfW = sbar.GetWidthFor(0) * 0.5;
-                    foreach (var p in sbar.Data)
+                    for (var i = 0; i < sbar.Data.Count; i++)
                     {
+                        var p = sbar.Data[i];
                         if (Math.Abs(p.X - x) <= halfW && p.Values != null)
                         {
-                            addPoint(sbar.Title ?? "Stack", p.X, p.Values.Sum(), sbar.PaletteIndex);
+                            var total = 0.0;
+                            for (var v = 0; v < p.Values.Length; v++)
+                            {
+                                total += p.Values[v];
+                            }
+
+                            addPoint(sbar, sbar.Title ?? "Stack", p.X, total, sbar.PaletteIndex);
                         }
                     }
                     break;
                 }
             case OhlcSeries ohlc:
                 {
-                    foreach (var p in ohlc.Data)
+                    for (var i = 0; i < ohlc.Data.Count; i++)
                     {
+                        var p = ohlc.Data[i];
                         if (Math.Abs(p.X - x) <= tol)
                         {
-                            addPoint(ohlc.Title ?? "OHLC", p.X, p.Close, ohlc.PaletteIndex);
+                            addPoint(ohlc, ohlc.Title ?? "OHLC", p.X, p.Close, ohlc.PaletteIndex);
                         }
                     }
                     break;
                 }
             case ErrorBarSeries err:
                 {
-                    foreach (var p in err.Data)
+                    for (var i = 0; i < err.Data.Count; i++)
                     {
+                        var p = err.Data[i];
                         if (Math.Abs(p.X - x) <= tol)
                         {
-                            addPoint(err.Title ?? "Err", p.X, p.Y, err.PaletteIndex);
+                            addPoint(err, err.Title ?? "Err", p.X, p.Y, err.PaletteIndex);
                         }
                     }
                     break;
@@ -241,14 +255,16 @@ public sealed class MultiSeriesTooltipBehavior : IBehavior
 
     /// <summary>
     /// Adds up to the 3 points of data[start..end) closest to <paramref name="x"/> (within
-    /// <paramref name="tol"/>), nearest first — single pass, no sorting or allocation.
+    /// <paramref name="tol"/>), nearest first — single pass, zero array allocations.
     /// </summary>
-    private void AddClosest(InteractionState st, System.Collections.Generic.IList<FastCharts.Core.Primitives.PointD> data, int start, int end, double x, double tol, string? title, int? paletteIndex)
+    private void AddClosest(InteractionState st, SeriesBase seriesRef, System.Collections.Generic.IList<FastCharts.Core.Primitives.PointD> data, int start, int end, double x, double tol, string? title, int? paletteIndex)
     {
-        const int MaxPerSeries = 3;
-        var bestIndex = new int[MaxPerSeries];
-        var bestDistance = new double[MaxPerSeries];
-        var found = 0;
+        var i0 = -1;
+        var i1 = -1;
+        var i2 = -1;
+        var d0 = double.PositiveInfinity;
+        var d1 = double.PositiveInfinity;
+        var d2 = double.PositiveInfinity;
 
         for (var i = start; i < end; i++)
         {
@@ -258,33 +274,40 @@ public sealed class MultiSeriesTooltipBehavior : IBehavior
                 continue;
             }
 
-            // Insertion into the small sorted top-k (stable: earlier points win ties)
-            var slot = found;
-            while (slot > 0 && d < bestDistance[slot - 1])
+            if (d < d0)
             {
-                slot--;
+                d2 = d1; i2 = i1;
+                d1 = d0; i1 = i0;
+                d0 = d; i0 = i;
             }
-            if (slot >= MaxPerSeries)
+            else if (d < d1)
             {
-                continue;
+                d2 = d1; i2 = i1;
+                d1 = d; i1 = i;
             }
-            for (var k = Math.Min(found, MaxPerSeries - 1); k > slot; k--)
+            else if (d < d2)
             {
-                bestIndex[k] = bestIndex[k - 1];
-                bestDistance[k] = bestDistance[k - 1];
-            }
-            bestIndex[slot] = i;
-            bestDistance[slot] = d;
-            if (found < MaxPerSeries)
-            {
-                found++;
+                d2 = d; i2 = i;
             }
         }
 
-        for (var k = 0; k < found && st.TooltipSeries.Count < MaxSeries; k++)
+        var resolvedTitle = title ?? "Line";
+        if (i0 >= 0 && st.TooltipSeries.Count < MaxSeries)
         {
-            var p = data[bestIndex[k]];
-            st.TooltipSeries.Add(new TooltipSeriesValue { Title = title ?? "Line", X = p.X, Y = p.Y, PaletteIndex = paletteIndex });
+            var p = data[i0];
+            st.TooltipSeries.Add(new TooltipSeriesValue { Title = resolvedTitle, X = p.X, Y = p.Y, PaletteIndex = paletteIndex, SeriesReference = seriesRef });
+        }
+
+        if (i1 >= 0 && st.TooltipSeries.Count < MaxSeries)
+        {
+            var p = data[i1];
+            st.TooltipSeries.Add(new TooltipSeriesValue { Title = resolvedTitle, X = p.X, Y = p.Y, PaletteIndex = paletteIndex, SeriesReference = seriesRef });
+        }
+
+        if (i2 >= 0 && st.TooltipSeries.Count < MaxSeries)
+        {
+            var p = data[i2];
+            st.TooltipSeries.Add(new TooltipSeriesValue { Title = resolvedTitle, X = p.X, Y = p.Y, PaletteIndex = paletteIndex, SeriesReference = seriesRef });
         }
     }
 }

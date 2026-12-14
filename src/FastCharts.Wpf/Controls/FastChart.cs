@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Specialized;
 using System.ComponentModel;
-using System.Linq;
+using System.Diagnostics;
 using System.Threading;
 using System.Threading.Tasks;
 using System.Windows;
@@ -13,7 +13,7 @@ using FastCharts.Core.Axes;
 using FastCharts.Core.Helpers;
 using FastCharts.Core.Interaction;
 using FastCharts.Core.Interaction.Behaviors;
-using FastCharts.Core.Primitives;
+using FastCharts.Core.Services;
 using FastCharts.Rendering.Skia;
 using SkiaSharp;
 using SkiaSharp.Views.Desktop;
@@ -23,14 +23,9 @@ namespace FastCharts.Wpf.Controls
 {
     /// <summary>
     /// WPF host control for FastCharts with Skia rendering and user interactions (zoom/pan).
-    /// Default renderer: SkiaChartRenderer (from FastCharts.Rendering.Skia)
-    /// The renderer is fixed (no public renderer extension point); the GPU backend is opt-in via <see cref="UseGpu"/>.
-    /// Includes redraw throttling to coalesce rapid interaction events.
-    /// Redraws automatically when the model changes (theme, axes, series collection, annotations,
-    /// visible ranges, series data via <see cref="FastCharts.Core.Series.SeriesBase.Changed"/>, or <see cref="ChartModel.Invalidate"/>),
-    /// including changes raised from background threads.
-    /// Set <see cref="UseGpu"/> to true to render through an OpenGL-backed surface
-    /// (<see cref="SKGLElement"/>) instead of the default CPU surface (<see cref="SKElement"/>).
+    /// Supports CPU (<see cref="SKElement"/>) and opt-in OpenGL GPU (<see cref="SKGLElement"/> via <see cref="UseGpu"/>).
+    /// Automatically redraws on model changes, including changes raised from background threads,
+    /// with monotonic frame-rate throttling (<see cref="MaxRefreshRate"/>).
     /// </summary>
     [TemplatePart(Name = PartHost, Type = typeof(Border))]
     [TemplatePart(Name = PartSkia, Type = typeof(SKElement))]
@@ -41,16 +36,19 @@ namespace FastCharts.Wpf.Controls
         private const int MinRefreshRate = 1;
         private const int MaxRefreshRateLimit = 240;
         private const int DefaultRefreshRate = 60;
-        private const double DefaultFrameTimeMs = 16.6; // ~60 FPS
+        private const double DefaultFrameTimeMs = 16.6;
+
+        private readonly SkiaChartRenderer renderer = new SkiaChartRenderer();
+        private readonly BehaviorManager behaviorManager = new BehaviorManager();
 
         private Border? host;
         private SKElement? rasterElement;
         private FrameworkElement? surfaceElement;
-        private bool userChangedView;
-        private DateTime lastRedrawUtc = DateTime.MinValue;
+        private bool initializedForCurrentModel;
+        private long lastRedrawTimestamp;
         private bool redrawScheduled;
+        private int redrawGeneration;
         private TimeSpan minRedrawInterval = TimeSpan.FromMilliseconds(DefaultFrameTimeMs);
-        private readonly SkiaChartRenderer renderer = new SkiaChartRenderer();
         private ChartModel? attachedModel;
         private AxisBase? attachedXAxis;
         private AxisBase? attachedYAxis;
@@ -88,6 +86,26 @@ namespace FastCharts.Wpf.Controls
                 typeof(FastChart),
                 new PropertyMetadata(false, OnUseGpuChanged));
 
+        /// <summary>
+        /// Identifies the <see cref="AutoFitOnLoad"/> dependency property.
+        /// </summary>
+        public static readonly DependencyProperty AutoFitOnLoadProperty =
+            DependencyProperty.Register(
+                nameof(AutoFitOnLoad),
+                typeof(bool),
+                typeof(FastChart),
+                new PropertyMetadata(true));
+
+        /// <summary>
+        /// Identifies the <see cref="UseDefaultBehaviors"/> dependency property.
+        /// </summary>
+        public static readonly DependencyProperty UseDefaultBehaviorsProperty =
+            DependencyProperty.Register(
+                nameof(UseDefaultBehaviors),
+                typeof(bool),
+                typeof(FastChart),
+                new PropertyMetadata(true));
+
         static FastChart()
         {
             DefaultStyleKeyProperty.OverrideMetadata(
@@ -100,14 +118,22 @@ namespace FastCharts.Wpf.Controls
         /// </summary>
         public FastChart()
         {
-            // Model subscriptions live only while the control is in the visual tree, so a
-            // long-lived model (e.g. owned by a view model) never keeps a closed view alive.
             Loaded += OnLoaded;
             Unloaded += OnUnloaded;
         }
 
         /// <summary>
-        /// Maximum redraw rate (frames per second). Default 60. Set lower to reduce CPU usage.
+        /// Raised when an exception occurs during Skia rendering instead of failing silently.
+        /// </summary>
+        public event EventHandler<Exception>? RenderError;
+
+        /// <summary>
+        /// Gets the underlying <see cref="SkiaChartRenderer"/> used by this control (e.g. to register custom series/annotation renderers).
+        /// </summary>
+        public SkiaChartRenderer Renderer => renderer;
+
+        /// <summary>
+        /// Maximum redraw rate (frames per second). Default 60. Clamped to [1, 240].
         /// </summary>
         public int MaxRefreshRate
         {
@@ -118,22 +144,40 @@ namespace FastCharts.Wpf.Controls
         /// <summary>
         /// Gets or sets the chart model to display. Redraws automatically when the model changes.
         /// </summary>
-        public ChartModel Model
+        public ChartModel? Model
         {
-            get => (ChartModel)GetValue(ModelProperty);
+            get => (ChartModel?)GetValue(ModelProperty);
             set => SetValue(ModelProperty, value);
         }
 
         /// <summary>
         /// When true, renders through an OpenGL-backed <see cref="SKGLElement"/> surface;
         /// when false (default) renders through the CPU <see cref="SKElement"/> surface.
-        /// Opt-in: the default keeps the zero-dependency raster path. Requires a working
-        /// OpenGL context on the machine; switching at runtime rebuilds the surface.
         /// </summary>
         public bool UseGpu
         {
             get => (bool)GetValue(UseGpuProperty);
             set => SetValue(UseGpuProperty, value);
+        }
+
+        /// <summary>
+        /// Gets or sets whether the control calls <see cref="ChartModel.AutoFitDataRange"/> once when a model is first displayed.
+        /// Set to <c>false</c> to preserve programmatic visible ranges configured before load. Default is <c>true</c>.
+        /// </summary>
+        public bool AutoFitOnLoad
+        {
+            get => (bool)GetValue(AutoFitOnLoadProperty);
+            set => SetValue(AutoFitOnLoadProperty, value);
+        }
+
+        /// <summary>
+        /// Gets or sets whether default interaction behaviors are installed when <see cref="ChartModel.Behaviors"/> is empty.
+        /// Existing user-configured behaviors are never overwritten or augmented. Default is <c>true</c>.
+        /// </summary>
+        public bool UseDefaultBehaviors
+        {
+            get => (bool)GetValue(UseDefaultBehaviorsProperty);
+            set => SetValue(UseDefaultBehaviorsProperty, value);
         }
 
         /// <summary>
@@ -154,9 +198,9 @@ namespace FastCharts.Wpf.Controls
 
             CreateSurface();
 
-            this.Focusable = true;
-            this.KeyDown -= OnChartKeyDown;
-            this.KeyDown += OnChartKeyDown;
+            Focusable = true;
+            KeyDown -= OnChartKeyDown;
+            KeyDown += OnChartKeyDown;
         }
 
         /// <summary>
@@ -168,11 +212,6 @@ namespace FastCharts.Wpf.Controls
             RequestRedrawFromAnyThread();
         }
 
-        /// <summary>
-        /// Selects the active surface: the template's CPU <see cref="SKElement"/> by default,
-        /// or a code-created OpenGL <see cref="SKGLElement"/> when <see cref="UseGpu"/> is set.
-        /// The default path reuses the templated element untouched (zero behavioral change).
-        /// </summary>
         private void CreateSurface()
         {
             if (host == null)
@@ -188,7 +227,7 @@ namespace FastCharts.Wpf.Controls
                     VerticalAlignment = VerticalAlignment.Stretch
                 };
                 gl.PaintSurface += OnGlPaintSurface;
-                host.Child = gl; // replaces the templated raster element in the tree
+                host.Child = gl;
                 surfaceElement = gl;
             }
             else
@@ -213,19 +252,20 @@ namespace FastCharts.Wpf.Controls
             surfaceElement.MouseLeave += OnSkiaMouseLeave;
             surfaceElement.MouseWheel += OnSkiaMouseWheel;
             surfaceElement.KeyDown += OnSkiaKeyDown;
-            surfaceElement.Focusable = true; // focused on click, not on template application
+            surfaceElement.LostMouseCapture += OnSkiaLostMouseCapture;
+            surfaceElement.Focusable = true;
         }
 
-        /// <summary>
-        /// Unsubscribes from the current surface (if any) before rebuild/teardown. A GPU
-        /// surface is also detached from the visual tree; the templated raster element is
-        /// left in place for reuse.
-        /// </summary>
         private void DetachSurface()
         {
             if (surfaceElement == null)
             {
                 return;
+            }
+
+            if (surfaceElement.IsMouseCaptured)
+            {
+                surfaceElement.ReleaseMouseCapture();
             }
 
             if (surfaceElement is SKGLElement gl)
@@ -247,6 +287,7 @@ namespace FastCharts.Wpf.Controls
             surfaceElement.MouseLeave -= OnSkiaMouseLeave;
             surfaceElement.MouseWheel -= OnSkiaMouseWheel;
             surfaceElement.KeyDown -= OnSkiaKeyDown;
+            surfaceElement.LostMouseCapture -= OnSkiaLostMouseCapture;
 
             surfaceElement = null;
         }
@@ -282,7 +323,7 @@ namespace FastCharts.Wpf.Controls
         private static void OnModelChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
         {
             var chart = (FastChart)d;
-            chart.userChangedView = false; // allow initial AutoFit
+            chart.initializedForCurrentModel = false;
             if (chart.IsLoaded)
             {
                 chart.AttachModel(e.NewValue as ChartModel);
@@ -294,8 +335,6 @@ namespace FastCharts.Wpf.Controls
 
         private static void OnUseGpuChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
         {
-            // Rebuild the surface only if the template is already applied; otherwise
-            // OnApplyTemplate will pick up the new value when it runs.
             if (d is FastChart chart && chart.host != null)
             {
                 chart.DetachSurface();
@@ -314,8 +353,14 @@ namespace FastCharts.Wpf.Controls
         private void OnUnloaded(object sender, RoutedEventArgs e)
         {
             DetachModel();
+            renderer.ClearCaches();
             if (surfaceElement != null)
             {
+                if (surfaceElement.IsMouseCaptured)
+                {
+                    surfaceElement.ReleaseMouseCapture();
+                }
+
                 surfaceElement.Cursor = null;
             }
         }
@@ -356,9 +401,6 @@ namespace FastCharts.Wpf.Controls
             attachedModel = null;
         }
 
-        /// <summary>
-        /// Visible-range changes cover programmatic zoom/pan and linked charts (ChartLinkGroup).
-        /// </summary>
         private void AttachAxes()
         {
             DetachAxes();
@@ -370,28 +412,42 @@ namespace FastCharts.Wpf.Controls
             attachedXAxis = attachedModel.XAxis as AxisBase;
             attachedYAxis = attachedModel.YAxis as AxisBase;
             attachedYAxisSecondary = attachedModel.YAxisSecondary as AxisBase;
-            foreach (var axis in new[] { attachedXAxis, attachedYAxis, attachedYAxisSecondary })
+
+            if (attachedXAxis != null)
             {
-                if (axis != null)
-                {
-                    axis.VisibleRangeChanged += OnAxisVisibleRangeChanged;
-                }
+                attachedXAxis.VisibleRangeChanged += OnAxisVisibleRangeChanged;
+            }
+
+            if (attachedYAxis != null)
+            {
+                attachedYAxis.VisibleRangeChanged += OnAxisVisibleRangeChanged;
+            }
+
+            if (attachedYAxisSecondary != null)
+            {
+                attachedYAxisSecondary.VisibleRangeChanged += OnAxisVisibleRangeChanged;
             }
         }
 
         private void DetachAxes()
         {
-            foreach (var axis in new[] { attachedXAxis, attachedYAxis, attachedYAxisSecondary })
+            if (attachedXAxis != null)
             {
-                if (axis != null)
-                {
-                    axis.VisibleRangeChanged -= OnAxisVisibleRangeChanged;
-                }
+                attachedXAxis.VisibleRangeChanged -= OnAxisVisibleRangeChanged;
+                attachedXAxis = null;
             }
 
-            attachedXAxis = null;
-            attachedYAxis = null;
-            attachedYAxisSecondary = null;
+            if (attachedYAxis != null)
+            {
+                attachedYAxis.VisibleRangeChanged -= OnAxisVisibleRangeChanged;
+                attachedYAxis = null;
+            }
+
+            if (attachedYAxisSecondary != null)
+            {
+                attachedYAxisSecondary.VisibleRangeChanged -= OnAxisVisibleRangeChanged;
+                attachedYAxisSecondary = null;
+            }
         }
 
         private void OnModelPropertyChanged(object? sender, PropertyChangedEventArgs e)
@@ -429,16 +485,10 @@ namespace FastCharts.Wpf.Controls
             RequestRedrawFromAnyThread();
         }
 
-        /// <summary>
-        /// Thread-safe redraw request: on the UI thread it goes straight to the throttled
-        /// <see cref="RequestRedraw"/>; from other threads at most one dispatcher hop is queued
-        /// at a time, so high-frequency streaming cannot flood the dispatcher.
-        /// </summary>
         private void RequestRedrawFromAnyThread()
         {
             if (Dispatcher.CheckAccess())
             {
-                // Changes made by the renderer itself while painting must not loop into new frames
                 if (!isPainting)
                 {
                     RequestRedraw();
@@ -461,70 +511,21 @@ namespace FastCharts.Wpf.Controls
 
         private void InitializeChartIfNeeded()
         {
-            if (Model == null)
+            if (Model == null || initializedForCurrentModel)
             {
                 return;
             }
 
-            if (!userChangedView)
+            initializedForCurrentModel = true;
+
+            if (AutoFitOnLoad)
             {
                 Model.AutoFitDataRange();
             }
 
-            ConfigureDefaultBehaviors();
-        }
-
-        private void ConfigureDefaultBehaviors()
-        {
-            if (Model == null)
+            if (UseDefaultBehaviors && Model.Behaviors.Count == 0)
             {
-                return;
-            }
-
-            if (Model.Behaviors.Count == 0)
-            {
-                AddDefaultBehaviors();
-            }
-            else
-            {
-                EnsureTooltipBehavior();
-            }
-        }
-
-        private void AddDefaultBehaviors()
-        {
-            if (Model == null)
-            {
-                return;
-            }
-
-            var defaultBehaviors = new IBehavior[]
-            {
-                new CrosshairBehavior(),
-                new MultiSeriesTooltipBehavior(),
-                new ZoomRectBehavior(),
-                new NearestPointBehavior(),
-                new LegendToggleBehavior(),
-                new ZoomWheelBehavior(),
-                new PanBehavior()
-            };
-
-            foreach (var behavior in defaultBehaviors)
-            {
-                Model.Behaviors.Add(behavior);
-            }
-        }
-
-        private void EnsureTooltipBehavior()
-        {
-            if (Model == null)
-            {
-                return;
-            }
-
-            if (!Model.Behaviors.Any(b => b is MultiSeriesTooltipBehavior))
-            {
-                Model.Behaviors.Insert(1, new MultiSeriesTooltipBehavior());
+                behaviorManager.ConfigureDefaultBehaviors(Model.Behaviors);
             }
         }
 
@@ -540,6 +541,11 @@ namespace FastCharts.Wpf.Controls
 
         private void PaintChart(SKSurface surface, int width, int height)
         {
+            if (width <= 0 || height <= 0)
+            {
+                return;
+            }
+
             isPainting = true;
             var canvas = surface.Canvas;
             var saveCount = canvas.Save();
@@ -550,26 +556,20 @@ namespace FastCharts.Wpf.Controls
                     return;
                 }
 
-                // Surfaces are sized in device pixels while mouse input, margins and fonts are in
-                // WPF device-independent units: render in DIPs on a scaled canvas so interactions
-                // line up on high-DPI displays (and output stays crisp).
                 var logicalWidth = surfaceElement != null && surfaceElement.ActualWidth > 0 ? surfaceElement.ActualWidth : width;
                 var logicalHeight = surfaceElement != null && surfaceElement.ActualHeight > 0 ? surfaceElement.ActualHeight : height;
-                canvas.Scale((float)(width / logicalWidth), (float)(height / logicalHeight));
+                if (logicalWidth <= 0 || logicalHeight <= 0)
+                {
+                    return;
+                }
 
+                canvas.Scale((float)(width / logicalWidth), (float)(height / logicalHeight));
                 renderer.Render(Model, canvas, Math.Max(1, (int)Math.Round(logicalWidth)), Math.Max(1, (int)Math.Round(logicalHeight)));
-            }
-            catch (ArgumentException ex)
-            {
-                System.Diagnostics.Debug.WriteLine($"Chart rendering validation error: {ex.Message}");
-            }
-            catch (InvalidOperationException ex)
-            {
-                System.Diagnostics.Debug.WriteLine($"Chart rendering state error: {ex.Message}");
             }
             catch (Exception ex)
             {
-                System.Diagnostics.Debug.WriteLine($"Unexpected chart rendering error: {ex}");
+                Debug.WriteLine($"FastChart rendering error: {ex}");
+                RenderError?.Invoke(this, ex);
             }
             finally
             {
@@ -585,7 +585,7 @@ namespace FastCharts.Wpf.Controls
                 return;
             }
 
-            surfaceElement.Focus(); // keyboard shortcuts (Escape) apply to the clicked chart
+            surfaceElement.Focus();
             var pos = e.GetPosition(surfaceElement);
             var ev = new InteractionEvent(
                 PointerEventType.Down,
@@ -605,6 +605,11 @@ namespace FastCharts.Wpf.Controls
 
             if (RouteToBehaviors(ev))
             {
+                if (Model?.InteractionState?.IsPanning == true || Model?.InteractionState?.ShowSelectionRect == true)
+                {
+                    surfaceElement.CaptureMouse();
+                }
+
                 RequestRedraw();
             }
         }
@@ -630,10 +635,12 @@ namespace FastCharts.Wpf.Controls
                 surfaceElement.ActualHeight);
 
             var handled = RouteToBehaviors(ev);
-            userChangedView |= handled;
-            // Element cursor, not the application-wide Mouse.OverrideCursor the host may rely on
-            surfaceElement.Cursor = (Model?.InteractionState?.IsPanning == true) ? Cursors.Hand : null;
-            RequestRedraw();
+            surfaceElement.Cursor = Model?.InteractionState?.IsPanning == true ? Cursors.Hand : null;
+
+            if (handled)
+            {
+                RequestRedraw();
+            }
         }
 
         private void OnSkiaMouseUp(object sender, MouseButtonEventArgs e)
@@ -665,6 +672,13 @@ namespace FastCharts.Wpf.Controls
                 RequestRedraw();
             }
 
+            if (surfaceElement.IsMouseCaptured &&
+                Model?.InteractionState?.IsPanning != true &&
+                Model?.InteractionState?.ShowSelectionRect != true)
+            {
+                surfaceElement.ReleaseMouseCapture();
+            }
+
             if (Model?.InteractionState?.IsPanning != true)
             {
                 surfaceElement.Cursor = null;
@@ -673,26 +687,59 @@ namespace FastCharts.Wpf.Controls
 
         private void OnSkiaMouseLeave(object sender, MouseEventArgs e)
         {
-            if (surfaceElement != null)
+            if (surfaceElement == null)
             {
-                var pos = e.GetPosition(surfaceElement);
-                var ev = new InteractionEvent(
-                    PointerEventType.Leave,
-                    PointerButton.None,
-                    new PointerModifiers(),
-                    pos.X,
-                    pos.Y,
-                    0,
-                    surfaceElement.ActualWidth,
-                    surfaceElement.ActualHeight);
-
-                if (RouteToBehaviors(ev))
-                {
-                    RequestRedraw();
-                }
-
-                surfaceElement.Cursor = null;
+                return;
             }
+
+            if (surfaceElement.IsMouseCaptured)
+            {
+                // Keep drag active while mouse is captured
+                return;
+            }
+
+            var pos = e.GetPosition(surfaceElement);
+            var ev = new InteractionEvent(
+                PointerEventType.Leave,
+                PointerButton.None,
+                new PointerModifiers(),
+                pos.X,
+                pos.Y,
+                0,
+                surfaceElement.ActualWidth,
+                surfaceElement.ActualHeight);
+
+            if (RouteToBehaviors(ev))
+            {
+                RequestRedraw();
+            }
+
+            surfaceElement.Cursor = null;
+        }
+
+        private void OnSkiaLostMouseCapture(object sender, MouseEventArgs e)
+        {
+            if (surfaceElement == null)
+            {
+                return;
+            }
+
+            var ev = new InteractionEvent(
+                PointerEventType.Leave,
+                PointerButton.None,
+                new PointerModifiers(),
+                0,
+                0,
+                0,
+                surfaceElement.ActualWidth,
+                surfaceElement.ActualHeight);
+
+            if (RouteToBehaviors(ev))
+            {
+                RequestRedraw();
+            }
+
+            surfaceElement.Cursor = null;
         }
 
         private void OnSkiaMouseWheel(object sender, MouseWheelEventArgs e)
@@ -702,7 +749,6 @@ namespace FastCharts.Wpf.Controls
                 return;
             }
 
-            userChangedView = true;
             var pos = (sender is IInputElement el) ? Mouse.GetPosition(el) : e.GetPosition(surfaceElement);
             var ev = new InteractionEvent(
                 PointerEventType.Wheel,
@@ -724,7 +770,6 @@ namespace FastCharts.Wpf.Controls
 
         private void OnSkiaKeyDown(object sender, KeyEventArgs e)
         {
-            // Raised by the surface, then bubbled to the control: handle it only once
             if (e.Handled)
             {
                 return;
@@ -741,7 +786,6 @@ namespace FastCharts.Wpf.Controls
                 return;
             }
 
-            // Keyboard shortcuts implemented by behaviors (e.g. F3/F4/F5 for MetricsOverlayBehavior)
             if (surfaceElement != null)
             {
                 var key = e.Key == Key.System ? e.SystemKey : e.Key;
@@ -769,7 +813,7 @@ namespace FastCharts.Wpf.Controls
             OnSkiaKeyDown(sender, e);
         }
 
-        private PointerModifiers BuildModifiers()
+        private static PointerModifiers BuildModifiers()
         {
             return new PointerModifiers
             {
@@ -779,9 +823,6 @@ namespace FastCharts.Wpf.Controls
             };
         }
 
-        /// <summary>
-        /// Coalesces rapid redraw requests and enforces MaxRefreshRate.
-        /// </summary>
         private void RequestRedraw(bool forceImmediate = false)
         {
             if (surfaceElement == null)
@@ -791,23 +832,32 @@ namespace FastCharts.Wpf.Controls
 
             if (forceImmediate)
             {
+                redrawGeneration++;
                 redrawScheduled = false;
-                lastRedrawUtc = DateTime.UtcNow;
+                lastRedrawTimestamp = Stopwatch.GetTimestamp();
                 surfaceElement.InvalidateVisual();
                 return;
             }
 
-            var now = DateTime.UtcNow;
-            var elapsed = now - lastRedrawUtc;
+            var nowTicks = Stopwatch.GetTimestamp();
+            var elapsed = lastRedrawTimestamp == 0
+                ? minRedrawInterval
+                : TimeSpan.FromSeconds((double)(nowTicks - lastRedrawTimestamp) / Stopwatch.Frequency);
 
             if (elapsed >= minRedrawInterval && !redrawScheduled)
             {
                 redrawScheduled = true;
+                var gen = ++redrawGeneration;
                 surfaceElement.Dispatcher.BeginInvoke(new Action(() =>
                 {
+                    if (gen != redrawGeneration)
+                    {
+                        return;
+                    }
+
                     redrawScheduled = false;
-                    lastRedrawUtc = DateTime.UtcNow;
-                    surfaceElement?.InvalidateVisual(); // surface may have been rebuilt meanwhile
+                    lastRedrawTimestamp = Stopwatch.GetTimestamp();
+                    surfaceElement?.InvalidateVisual();
                 }), DispatcherPriority.Background);
             }
             else if (!redrawScheduled)
@@ -819,11 +869,12 @@ namespace FastCharts.Wpf.Controls
                 }
 
                 redrawScheduled = true;
-                _ = ScheduleDelayedRedraw(delay);
+                var gen = ++redrawGeneration;
+                _ = ScheduleDelayedRedraw(delay, gen);
             }
         }
 
-        private async Task ScheduleDelayedRedraw(TimeSpan delay)
+        private async Task ScheduleDelayedRedraw(TimeSpan delay, int generation)
         {
             try
             {
@@ -831,17 +882,20 @@ namespace FastCharts.Wpf.Controls
             }
             catch
             {
-                redrawScheduled = false;
+                if (generation == redrawGeneration)
+                {
+                    redrawScheduled = false;
+                }
+
                 return;
             }
 
-            if (surfaceElement == null)
+            if (generation != redrawGeneration || surfaceElement == null)
             {
-                redrawScheduled = false;
                 return;
             }
 
-            lastRedrawUtc = DateTime.UtcNow;
+            lastRedrawTimestamp = Stopwatch.GetTimestamp();
             redrawScheduled = false;
             surfaceElement.InvalidateVisual();
         }
@@ -892,7 +946,6 @@ namespace FastCharts.Wpf.Controls
                 return;
             }
 
-            // Same transform as the renderer (logarithmic axes included)
             var x = AxisCoordinates.FromNormalized(Model.XAxis, px / plotW);
             var y = AxisCoordinates.FromNormalized(Model.YAxis, 1 - (py / plotH));
 

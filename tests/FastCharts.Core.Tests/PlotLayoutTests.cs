@@ -4,7 +4,6 @@ using FastCharts.Core.Interaction.Behaviors;
 using FastCharts.Core.Primitives;
 using FastCharts.Core.Series;
 
-using FluentAssertions;
 
 using Xunit;
 
@@ -21,10 +20,10 @@ public class PlotLayoutTests
     {
         var area = PlotLayout.Compute(new Margins(48, 16, 16, 36), false, 500, 300);
 
-        area.Left.Should().Be(48);
-        area.Top.Should().Be(16);
-        area.Width.Should().Be(500 - 48 - 16);
-        area.Height.Should().Be(300 - 16 - 36);
+        Assert.Equal(48, area.Left);
+        Assert.Equal(16, area.Top);
+        Assert.Equal(500 - 48 - 16, area.Width);
+        Assert.Equal(300 - 16 - 36, area.Height);
     }
 
     [Fact]
@@ -32,7 +31,7 @@ public class PlotLayoutTests
     {
         var area = PlotLayout.Compute(new Margins(48, 16, 16, 36), true, 500, 300);
 
-        area.Width.Should().Be(500 - 48 - PlotLayout.SecondaryAxisMinRightMargin);
+        Assert.Equal(500 - 48 - PlotLayout.SecondaryAxisMinRightMargin, area.Width);
     }
 
     [Fact]
@@ -40,8 +39,8 @@ public class PlotLayoutTests
     {
         var area = PlotLayout.Compute(new Margins(48, 16, 16, 36), false, 20, 20);
 
-        area.IsEmpty.Should().BeTrue();
-        area.Width.Should().Be(0);
+        Assert.True(area.IsEmpty);
+        Assert.Equal(0, area.Width);
     }
 
     [Fact]
@@ -58,7 +57,7 @@ public class PlotLayoutTests
         new NearestPointBehavior { MaxPixelDistance = 2 }.OnEvent(model, ev);
 
         // Assert
-        model.InteractionState!.ShowNearest.Should().BeTrue();
-        model.InteractionState.NearestDataX.Should().Be(10);
+        Assert.True(model.InteractionState!.ShowNearest);
+        Assert.Equal(10, model.InteractionState.NearestDataX);
     }
 }

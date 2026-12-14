@@ -1,7 +1,7 @@
 using FastCharts.Core.Axes.Ticks;
 using FastCharts.Core.Primitives;
-using FluentAssertions;
 using System;
+using System.Linq;
 using Xunit;
 
 namespace FastCharts.Core.Tests.Axes
@@ -15,71 +15,71 @@ namespace FastCharts.Core.Tests.Axes
         public void LogTickerConstructorDefaultBase10InitializesCorrectly()
         {
             // Arrange & Act
-            var ticker = new LogTicker();
+            var ticker = new LogarithmicTicker();
 
             // Assert
-            ticker.LogBase.Should().Be(10.0);
+            Assert.Equal(10.0, ticker.LogBase);
         }
 
         [Fact]
         public void LogTickerConstructorInvalidBaseThrowsException()
         {
             // Act & Assert
-            Action act = () => new LogTicker(0);
-            act.Should().Throw<ArgumentException>();
+            Action act = () => new LogarithmicTicker(0);
+            Assert.Throws<ArgumentException>(act);
         }
 
         [Fact]
         public void GetTicksValidRangeReturnsCorrectTicks()
         {
             // Arrange
-            var ticker = new LogTicker();
+            var ticker = new LogarithmicTicker();
             var range = new FRange(1, 1000); // 10^0 to 10^3
 
             // Act
             var ticks = ticker.GetTicks(range, 1);
 
             // Assert
-            ticks.Should().NotBeEmpty();
-            ticks.Should().Contain(1);    // 10^0
-            ticks.Should().Contain(10);   // 10^1
-            ticks.Should().Contain(100);  // 10^2
-            ticks.Should().Contain(1000); // 10^3
-            ticks.Should().BeInAscendingOrder();
+            Assert.NotEmpty(ticks);
+            Assert.Contains(1, ticks);    // 10^0
+            Assert.Contains(10, ticks);   // 10^1
+            Assert.Contains(100, ticks);  // 10^2
+            Assert.Contains(1000, ticks); // 10^3
+            Assert.Equal(ticks.OrderBy(t => t), ticks);
         }
 
         [Fact]
         public void GetTicksLargeRangeLimitsDensity()
         {
             // Arrange
-            var ticker = new LogTicker();
+            var ticker = new LogarithmicTicker();
             var range = new FRange(1e-10, 1e10); // 20 decades
 
             // Act
             var ticks = ticker.GetTicks(range, 1);
 
             // Assert
-            ticks.Should().NotBeEmpty();
-            ticks.Count.Should().BeLessThanOrEqualTo(15); // Should limit density
+            Assert.NotEmpty(ticks);
+            Assert.True(ticks.Count <= 15); // Should limit density
         }
 
         [Fact]
         public void GetTicksInvalidRangeReturnsEmpty()
         {
             // Arrange
-            var ticker = new LogTicker();
+            var ticker = new LogarithmicTicker();
 
             // Act & Assert
-            ticker.GetTicks(new FRange(-1, 10), 1).Should().BeEmpty(); // Negative min
-            ticker.GetTicks(new FRange(0, 10), 1).Should().BeEmpty();  // Zero min
-            ticker.GetTicks(new FRange(10, 1), 1).Should().BeEmpty();  // Inverted range
+            Assert.Empty(ticker.GetTicks(new FRange(-1, 10), 1)); // Negative min
+            Assert.Empty(ticker.GetTicks(new FRange(0, 10), 1));  // Zero min
+            Assert.Empty(ticker.GetTicks(new FRange(10, 1), 1));  // Inverted range
         }
 
         [Fact]
         public void GetMinorTicksValidMajorTicksReturnsIntermediateValues()
         {
             // Arrange
-            var ticker = new LogTicker();
+            var ticker = new LogarithmicTicker();
             var range = new FRange(1, 100);
             var majorTicks = new[] { 1.0, 10.0, 100.0 };
 
@@ -87,20 +87,20 @@ namespace FastCharts.Core.Tests.Axes
             var minorTicks = ticker.GetMinorTicks(range, majorTicks);
 
             // Assert
-            minorTicks.Should().NotBeEmpty();
-            minorTicks.Should().Contain(2);  // 2 × 10^0
-            minorTicks.Should().Contain(5);  // 5 × 10^0
-            minorTicks.Should().Contain(20); // 2 × 10^1
-            minorTicks.Should().Contain(50); // 5 × 10^1
-            minorTicks.Should().NotContain(majorTicks); // Should not duplicate major ticks
-            minorTicks.Should().BeInAscendingOrder();
+            Assert.NotEmpty(minorTicks);
+            Assert.Contains(2, minorTicks);  // 2 × 10^0
+            Assert.Contains(5, minorTicks);  // 5 × 10^0
+            Assert.Contains(20, minorTicks); // 2 × 10^1
+            Assert.Contains(50, minorTicks); // 5 × 10^1
+            Assert.All(majorTicks, m => Assert.DoesNotContain(m, minorTicks)); // Should not duplicate major ticks
+            Assert.Equal(minorTicks.OrderBy(t => t), minorTicks);
         }
 
         [Fact]
         public void GetMinorTicksBase2ReturnsAppropriateMinors()
         {
             // Arrange
-            var ticker = new LogTicker(2.0);
+            var ticker = new LogarithmicTicker(2.0);
             var range = new FRange(1, 8);
             var majorTicks = new[] { 1.0, 2.0, 4.0, 8.0 };
 
@@ -108,10 +108,10 @@ namespace FastCharts.Core.Tests.Axes
             var minorTicks = ticker.GetMinorTicks(range, majorTicks);
 
             // Assert
-            minorTicks.Should().NotBeEmpty();
-            minorTicks.Should().Contain(1.5); // Between 1 and 2
-            minorTicks.Should().Contain(3.0); // Between 2 and 4
-            minorTicks.Should().Contain(6.0); // Between 4 and 8
+            Assert.NotEmpty(minorTicks);
+            Assert.Contains(1.5, minorTicks); // Between 1 and 2
+            Assert.Contains(3.0, minorTicks); // Between 2 and 4
+            Assert.Contains(6.0, minorTicks); // Between 4 and 8
         }
     }
 }

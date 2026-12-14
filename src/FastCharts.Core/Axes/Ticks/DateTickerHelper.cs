@@ -4,52 +4,83 @@ namespace FastCharts.Core.Axes.Ticks;
 
 internal static class DateTickerHelper
 {
+    private const double MinValidOADate = -657434.0; // 0100-01-01
+    private static readonly double MaxValidOADate = DateTime.MaxValue.ToOADate(); // 9999-12-31
+
     public static void ChooseUnit(double days, out TimeUnit unit, out int step)
     {
+        if (days <= (30.0 / 86400.0))
+        {
+            unit = TimeUnit.Second;
+            step = 1;
+            return;
+        }
+
+        if (days <= (2.0 / 1440.0))
+        {
+            unit = TimeUnit.Second;
+            step = 10;
+            return;
+        }
+
+        if (days <= (10.0 / 1440.0))
+        {
+            unit = TimeUnit.Minute;
+            step = 1;
+            return;
+        }
+
         if (days <= (1.0 / 24.0))
         {
             unit = TimeUnit.Minute;
             step = 5;
             return;
         }
+
         if (days <= 2.0)
         {
             unit = TimeUnit.Hour;
             step = 1;
             return;
         }
+
         if (days <= 10.0)
         {
             unit = TimeUnit.Hour;
             step = 6;
             return;
         }
+
         if (days <= 40.0)
         {
             unit = TimeUnit.Day;
             step = 1;
             return;
         }
+
         if (days <= 200.0)
         {
             unit = TimeUnit.Day;
             step = 7;
             return;
         }
+
         if (days <= 800.0)
         {
             unit = TimeUnit.Month;
             step = 1;
             return;
         }
+
         if (days <= 3650.0)
         {
             unit = TimeUnit.Month;
             step = 3;
             return;
         }
+
         unit = TimeUnit.Year;
-        step = NiceYearStep(days / 365.25 / 20.0); // at most ~20 ticks even when zoomed out over centuries
+        step = NiceYearStep(days / 365.25 / 20.0);
     }
 
     private static int NiceYearStep(double approxYears)
@@ -70,9 +101,9 @@ internal static class DateTickerHelper
     {
         return unit switch
         {
-            TimeUnit.Second => new DateTime(t.Year, t.Month, t.Day, t.Hour, t.Minute, ((t.Second / step) * step), DateTimeKind.Local),
-            TimeUnit.Minute => new DateTime(t.Year, t.Month, t.Day, t.Hour, ((t.Minute / step) * step), 0, DateTimeKind.Local),
-            TimeUnit.Hour => new DateTime(t.Year, t.Month, t.Day, ((t.Hour / step) * step), 0, 0, DateTimeKind.Local),
+            TimeUnit.Second => new DateTime(t.Year, t.Month, t.Day, t.Hour, t.Minute, (t.Second / step) * step, DateTimeKind.Local),
+            TimeUnit.Minute => new DateTime(t.Year, t.Month, t.Day, t.Hour, (t.Minute / step) * step, 0, DateTimeKind.Local),
+            TimeUnit.Hour => new DateTime(t.Year, t.Month, t.Day, (t.Hour / step) * step, 0, 0, DateTimeKind.Local),
             TimeUnit.Day => AlignDay(t, step),
             TimeUnit.Month => new DateTime(t.Year, (((t.Month - 1) / step) * step) + 1, 1, 0, 0, 0, DateTimeKind.Local),
             TimeUnit.Year => new DateTime(Math.Max(1, (t.Year / step) * step), 1, 1, 0, 0, 0, DateTimeKind.Local),
@@ -114,14 +145,16 @@ internal static class DateTickerHelper
 
     public static double ClampOADate(double oa)
     {
-        if (oa < DateTime.MinValue.ToOADate())
+        if (double.IsNaN(oa) || oa < MinValidOADate)
         {
-            return DateTime.MinValue.ToOADate();
+            return MinValidOADate;
         }
-        if (oa > DateTime.MaxValue.ToOADate())
+
+        if (oa > MaxValidOADate)
         {
-            return DateTime.MaxValue.ToOADate();
+            return MaxValidOADate;
         }
+
         return oa;
     }
 

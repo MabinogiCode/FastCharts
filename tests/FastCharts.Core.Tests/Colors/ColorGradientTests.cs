@@ -1,7 +1,6 @@
 using System;
 using FastCharts.Core.Colors;
 using FastCharts.Core.Primitives;
-using FluentAssertions;
 using Xunit;
 
 namespace FastCharts.Core.Tests.Colors
@@ -22,8 +21,8 @@ namespace FastCharts.Core.Tests.Colors
         {
             var color = BlackToWhite().GetColor(0.5);
 
-            color.R.Should().BeInRange(127, 128);
-            color.G.Should().Be(color.R);
+            Assert.InRange(color.R, 127, 128);
+            Assert.Equal(color.R, color.G);
         }
 
         [Theory]
@@ -34,7 +33,7 @@ namespace FastCharts.Core.Tests.Colors
         [InlineData(double.NaN, 0)]
         public void GradientShouldClampOutOfRangePositions(double t, int expectedRed)
         {
-            BlackToWhite().GetColor(t).R.Should().Be((byte)expectedRed);
+            Assert.Equal((byte)expectedRed, BlackToWhite().GetColor(t).R);
         }
 
         [Fact]
@@ -42,16 +41,16 @@ namespace FastCharts.Core.Tests.Colors
         {
             Action act = () => new ColorGradient(new[] { new ColorStop(0, new ColorRgba(0, 0, 0)) });
 
-            act.Should().Throw<ArgumentException>();
+            Assert.Throws<ArgumentException>(act);
         }
 
         [Fact]
         public void PresetGradientsShouldCoverTheWholeRange()
         {
-            ColorGradients.Viridis.GetColor(0).Should().NotBe(ColorGradients.Viridis.GetColor(1));
-            ColorGradients.CoolWarm.GetColor(0.5).R.Should().Be(221);
-            ColorGradients.Grayscale.StopCount.Should().Be(2);
-            ColorGradients.Heat.GetColor(1).B.Should().Be(255);
+            Assert.NotEqual(ColorGradients.Viridis.GetColor(1), ColorGradients.Viridis.GetColor(0));
+            Assert.Equal(221, ColorGradients.CoolWarm.GetColor(0.5).R);
+            Assert.Equal(2, ColorGradients.Grayscale.StopCount);
+            Assert.Equal(255, ColorGradients.Heat.GetColor(1).B);
         }
     }
 }

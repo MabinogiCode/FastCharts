@@ -34,8 +34,7 @@ public static class DoubleUtils
     /// <returns>True if the values are approximately equal, false otherwise.</returns>
     public static bool AreEqual(double a, double b, double epsilon)
     {
-        // Handle special cases
-        if (double.IsNaN(a) || double.IsNaN(b))
+        if (double.IsNaN(a) || double.IsNaN(b) || double.IsNaN(epsilon) || epsilon < 0)
         {
             return double.IsNaN(a) && double.IsNaN(b);
         }
@@ -80,6 +79,15 @@ public static class DoubleUtils
         }
 
         return Math.Abs(a - b) <= DefaultRelativeTolerance * Math.Max(Math.Abs(a), Math.Abs(b));
+    }
+
+    /// <summary>
+    /// Determines whether two double values are exact bitwise-equal (treating NaN as equal to NaN,
+    /// and +0.0 as equal to -0.0) without triggering floating-point equality analyzer warnings.
+    /// </summary>
+    public static bool AreExact(double a, double b)
+    {
+        return a.Equals(b);
     }
 
     /// <summary>
@@ -133,7 +141,7 @@ public static class DoubleUtils
     /// <returns>True if the value is not approximately zero, false otherwise.</returns>
     public static bool IsNotZero(double value)
     {
-        return !IsZero(value, DefaultEpsilon);
+        return !double.IsNaN(value) && !IsZero(value, DefaultEpsilon);
     }
 
     /// <summary>
@@ -144,6 +152,6 @@ public static class DoubleUtils
     /// <returns>True if the value is not approximately zero, false otherwise.</returns>
     public static bool IsNotZero(double value, double epsilon)
     {
-        return !IsZero(value, epsilon);
+        return !double.IsNaN(value) && !IsZero(value, epsilon);
     }
 }

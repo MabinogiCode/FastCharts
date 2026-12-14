@@ -17,11 +17,11 @@ namespace FastCharts.Core.Services
                 return;
             }
 
+            behaviors.Add(new Interaction.Behaviors.LegendToggleBehavior());
             behaviors.Add(new Interaction.Behaviors.CrosshairBehavior());
             behaviors.Add(new Interaction.Behaviors.MultiSeriesTooltipBehavior());
             behaviors.Add(new Interaction.Behaviors.ZoomRectBehavior());
             behaviors.Add(new Interaction.Behaviors.NearestPointBehavior());
-            behaviors.Add(new Interaction.Behaviors.LegendToggleBehavior());
             behaviors.Add(new Interaction.Behaviors.ZoomWheelBehavior());
             behaviors.Add(new Interaction.Behaviors.PanBehavior());
         }

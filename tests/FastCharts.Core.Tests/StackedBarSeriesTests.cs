@@ -1,6 +1,5 @@
 using FastCharts.Core.Series;
 
-using FluentAssertions;
 
 using Xunit;
 
@@ -24,8 +23,8 @@ public class StackedBarSeriesTests
         var s = new StackedBarSeries(SampleA) { Baseline = 0 };
 
         var yr = s.GetYRange();
-        yr.Min.Should().BeLessThanOrEqualTo(-1.5);
-        yr.Max.Should().BeGreaterThanOrEqualTo(3.0);
+        Assert.True(yr.Min <= -1.5);
+        Assert.True(yr.Max >= 3.0);
     }
 
     [Fact]
@@ -34,7 +33,7 @@ public class StackedBarSeriesTests
         var s = new StackedBarSeries(SampleB);
 
         var xr = s.GetXRange();
-        xr.Min.Should().BeLessThan(10);
-        xr.Max.Should().BeGreaterThan(20);
+        Assert.True(xr.Min < 10);
+        Assert.True(xr.Max > 20);
     }
 }

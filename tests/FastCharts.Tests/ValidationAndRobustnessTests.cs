@@ -3,7 +3,6 @@ using System.IO;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
-using FluentAssertions;
 using FastCharts.Core;
 using FastCharts.Core.Axes;
 using FastCharts.Core.Helpers;
@@ -29,22 +28,18 @@ namespace FastCharts.Tests
             model.YAxis.SetVisibleRange(0, 100);
 
             // Act & Assert - Invalid zoom factors
-            model.Invoking(m => m.ZoomAt(double.NaN, 1.0, 50, 50))
-                .Should().Throw<ArgumentOutOfRangeException>()
-                .WithParameterName("factorX");
+            var ex1 = Assert.Throws<ArgumentOutOfRangeException>(() => model.ZoomAt(double.NaN, 1.0, 50, 50));
+            Assert.Equal("factorX", ex1.ParamName);
 
-            model.Invoking(m => m.ZoomAt(0, 1.0, 50, 50))
-                .Should().Throw<ArgumentOutOfRangeException>()
-                .WithParameterName("factorX");
+            var ex2 = Assert.Throws<ArgumentOutOfRangeException>(() => model.ZoomAt(0, 1.0, 50, 50));
+            Assert.Equal("factorX", ex2.ParamName);
 
-            model.Invoking(m => m.ZoomAt(1.0, double.PositiveInfinity, 50, 50))
-                .Should().Throw<ArgumentOutOfRangeException>()
-                .WithParameterName("factorY");
+            var ex3 = Assert.Throws<ArgumentOutOfRangeException>(() => model.ZoomAt(1.0, double.PositiveInfinity, 50, 50));
+            Assert.Equal("factorY", ex3.ParamName);
 
             // Invalid center coordinates
-            model.Invoking(m => m.ZoomAt(1.0, 1.0, double.NaN, 50))
-                .Should().Throw<ArgumentOutOfRangeException>()
-                .WithParameterName("centerDataX");
+            var ex4 = Assert.Throws<ArgumentOutOfRangeException>(() => model.ZoomAt(1.0, 1.0, double.NaN, 50));
+            Assert.Equal("centerDataX", ex4.ParamName);
         }
 
         [Fact]
@@ -56,13 +51,11 @@ namespace FastCharts.Tests
             model.YAxis.SetVisibleRange(0, 100);
 
             // Act & Assert
-            model.Invoking(m => m.Pan(double.NaN, 10))
-                .Should().Throw<ArgumentOutOfRangeException>()
-                .WithParameterName("deltaDataX");
+            var ex1 = Assert.Throws<ArgumentOutOfRangeException>(() => model.Pan(double.NaN, 10));
+            Assert.Equal("deltaDataX", ex1.ParamName);
 
-            model.Invoking(m => m.Pan(10, double.PositiveInfinity))
-                .Should().Throw<ArgumentOutOfRangeException>()
-                .WithParameterName("deltaDataY");
+            var ex2 = Assert.Throws<ArgumentOutOfRangeException>(() => model.Pan(10, double.PositiveInfinity));
+            Assert.Equal("deltaDataY", ex2.ParamName);
         }
 
         [Fact]
@@ -75,21 +68,17 @@ namespace FastCharts.Tests
             using var canvas = new SKCanvas(bitmap);
 
             // Act & Assert
-            renderer.Invoking(r => r.Render(null!, canvas, 100, 100))
-                .Should().Throw<ArgumentNullException>()
-                .WithParameterName("model");
+            var ex1 = Assert.Throws<ArgumentNullException>(() => renderer.Render(null!, canvas, 100, 100));
+            Assert.Equal("model", ex1.ParamName);
 
-            renderer.Invoking(r => r.Render(model, null!, 100, 100))
-                .Should().Throw<ArgumentNullException>()
-                .WithParameterName("canvas");
+            var ex2 = Assert.Throws<ArgumentNullException>(() => renderer.Render(model, null!, 100, 100));
+            Assert.Equal("canvas", ex2.ParamName);
 
-            renderer.Invoking(r => r.Render(model, canvas, 0, 100))
-                .Should().Throw<ArgumentOutOfRangeException>()
-                .WithParameterName("pixelWidth");
+            var ex3 = Assert.Throws<ArgumentOutOfRangeException>(() => renderer.Render(model, canvas, 0, 100));
+            Assert.Equal("pixelWidth", ex3.ParamName);
 
-            renderer.Invoking(r => r.Render(model, canvas, 100, -5))
-                .Should().Throw<ArgumentOutOfRangeException>()
-                .WithParameterName("pixelHeight");
+            var ex4 = Assert.Throws<ArgumentOutOfRangeException>(() => renderer.Render(model, canvas, 100, -5));
+            Assert.Equal("pixelHeight", ex4.ParamName);
         }
 
         [Fact]
@@ -110,9 +99,8 @@ namespace FastCharts.Tests
             using var canvas = new SKCanvas(bitmap);
 
             // Act & Assert
-            renderer.Invoking(r => r.Render(model, canvas, 100, 100))
-                .Should().Throw<InvalidOperationException>()
-                .WithMessage("*X-axis visible range is invalid*");
+            var ex = Assert.Throws<InvalidOperationException>(() => renderer.Render(model, canvas, 100, 100));
+            Assert.Contains("X-axis visible range is invalid", ex.Message);
         }
 
         [Fact]
@@ -134,8 +122,7 @@ namespace FastCharts.Tests
             cts.Cancel(); // Cancel immediately
 
             // Assert
-            await renderer.Invoking(r => r.RenderAsync(model, canvas, 1000, 1000, cts.Token))
-                .Should().ThrowAsync<OperationCanceledException>();
+            await Assert.ThrowsAsync<OperationCanceledException>(() => renderer.RenderAsync(model, canvas, 1000, 1000, cts.Token));
         }
 
         [Fact]
@@ -153,13 +140,13 @@ namespace FastCharts.Tests
             await renderer.ExportPngAsync(model, stream, 200, 200);
 
             // Assert
-            stream.Length.Should().BeGreaterThan(0);
+            Assert.True(stream.Length > 0);
             stream.Position = 0;
 
             // Verify PNG header
             var header = new byte[8];
             await stream.ReadAsync(header, 0, 8);
-            header.Should().StartWith(new byte[] { 0x89, 0x50, 0x4E, 0x47 }); // PNG signature
+            Assert.Equal(new byte[] { 0x89, 0x50, 0x4E, 0x47 }, header.Take(4).ToArray()); // PNG signature
         }
 
         [Fact]
@@ -171,10 +158,10 @@ namespace FastCharts.Tests
             model.AddSeries(new LineSeries(points));
 
             // Act & Assert - Should not throw
-            model.Invoking(m => m.Dispose()).Should().NotThrow();
+            Assert.Null(Record.Exception(() => model.Dispose()));
 
             // Multiple dispose calls should be safe
-            model.Invoking(m => m.Dispose()).Should().NotThrow();
+            Assert.Null(Record.Exception(() => model.Dispose()));
         }
     }
 }

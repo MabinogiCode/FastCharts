@@ -19,9 +19,9 @@ namespace FastCharts.Tests
             // Assert
             Assert.Equal(10.0, axis.LogBase);
             Assert.Equal(1.0, axis.DataRange.Min);
-            Assert.Equal(10.0, axis.DataRange.Max);
+            Assert.Equal(100.0, axis.DataRange.Max);
             Assert.Equal(1.0, axis.VisibleRange.Min);
-            Assert.Equal(10.0, axis.VisibleRange.Max);
+            Assert.Equal(100.0, axis.VisibleRange.Max);
             Assert.IsType<LogarithmicTicker>(axis.Ticker);
             Assert.NotNull(axis.NumberFormatter);
         }

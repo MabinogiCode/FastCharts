@@ -134,7 +134,7 @@ namespace FastCharts.Core.Performance
         public string GetSummary()
         {
             return $"FPS: {CurrentFPS.ToString("F1", CultureInfo.InvariantCulture)} | Frame: {LastFrameTimeMs.ToString("F1", CultureInfo.InvariantCulture)}ms | Points: {DataPointCount.ToString("N0", CultureInfo.InvariantCulture)}" +
-                   $"{(IsResampled ? $" (?{ResamplingRatio.ToString("P0", CultureInfo.InvariantCulture)})" : "")} | Series: {SeriesCount} | " +
+                   $"{(IsResampled ? $" (→{ResamplingRatio.ToString("P0", CultureInfo.InvariantCulture)})" : "")} | Series: {SeriesCount} | " +
                    $"Memory: {MemoryUsageFormatted} | Uptime: {Uptime:hh\\:mm\\:ss}";
         }
 

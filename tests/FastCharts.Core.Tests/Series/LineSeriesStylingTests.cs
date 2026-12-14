@@ -1,7 +1,6 @@
 using System.Collections.Generic;
 using FastCharts.Core;
 using FastCharts.Core.Series;
-using FluentAssertions;
 using Xunit;
 
 namespace FastCharts.Core.Tests.Series
@@ -16,10 +15,10 @@ namespace FastCharts.Core.Tests.Series
         {
             var series = new LineSeries();
 
-            series.ShowMarkers.Should().BeFalse();
-            series.MarkerSize.Should().Be(5.0);
-            series.MarkerShape.Should().Be(MarkerShape.Circle);
-            series.Smoothing.Should().Be(LineSmoothing.None);
+            Assert.False(series.ShowMarkers);
+            Assert.Equal(5.0, series.MarkerSize);
+            Assert.Equal(MarkerShape.Circle, series.MarkerShape);
+            Assert.Equal(LineSmoothing.None, series.Smoothing);
         }
 
         [Fact]
@@ -32,20 +31,20 @@ namespace FastCharts.Core.Tests.Series
             };
 
             LineSeries asBase = series;
-            asBase.ShowMarkers.Should().BeTrue();
-            asBase.MarkerShape.Should().Be(MarkerShape.Diamond);
+            Assert.True(asBase.ShowMarkers);
+            Assert.Equal(MarkerShape.Diamond, asBase.MarkerShape);
         }
 
         [Fact]
         public void MarkerShapeHasExtendedShapes()
         {
             // Extended in 1.2 — values must stay stable for the renderer contract
-            ((int)MarkerShape.Circle).Should().Be(0);
-            ((int)MarkerShape.Square).Should().Be(1);
-            ((int)MarkerShape.Triangle).Should().Be(2);
-            ((int)MarkerShape.Diamond).Should().Be(3);
-            ((int)MarkerShape.Cross).Should().Be(4);
-            ((int)MarkerShape.Plus).Should().Be(5);
+            Assert.Equal(0, ((int)MarkerShape.Circle));
+            Assert.Equal(1, ((int)MarkerShape.Square));
+            Assert.Equal(2, ((int)MarkerShape.Triangle));
+            Assert.Equal(3, ((int)MarkerShape.Diamond));
+            Assert.Equal(4, ((int)MarkerShape.Cross));
+            Assert.Equal(5, ((int)MarkerShape.Plus));
         }
 
         [Theory]
@@ -61,9 +60,9 @@ namespace FastCharts.Core.Tests.Series
 
             var series = model.AddSeries(data, kind, "S");
 
-            series.Should().BeOfType(expectedType);
-            series.Title.Should().Be("S");
-            model.Series.Should().Contain(series);
+            Assert.IsType(expectedType, series);
+            Assert.Equal("S", series.Title);
+            Assert.Contains(series, model.Series);
         }
 
         [Fact]
@@ -74,8 +73,8 @@ namespace FastCharts.Core.Tests.Series
 
             var series = (ScatterSeries)model.AddSeries(data, ChartKind.Scatter);
 
-            series.Data[0].X.Should().Be(1);
-            series.Data[2].X.Should().Be(3);
+            Assert.Equal(1, series.Data[0].X);
+            Assert.Equal(3, series.Data[2].X);
         }
     }
 }

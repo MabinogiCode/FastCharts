@@ -5,7 +5,6 @@ using FastCharts.Core;
 using FastCharts.Core.DataBinding;
 using FastCharts.Core.DataBinding.Series;
 using FastCharts.Core.Series;
-using FluentAssertions;
 using Xunit;
 
 namespace FastCharts.Core.Tests.DataBinding
@@ -21,20 +20,20 @@ namespace FastCharts.Core.Tests.DataBinding
         {
             var series = new ObservableLineSeries();
 
-            series.Should().BeAssignableTo<SeriesBase>();
-            series.Should().BeAssignableTo<LineSeries>();
+            Assert.IsAssignableFrom<SeriesBase>(series);
+            Assert.IsAssignableFrom<LineSeries>(series);
         }
 
         [Fact]
         public void ObservableScatterSeriesIsARenderableSeries()
         {
-            new ObservableScatterSeries().Should().BeAssignableTo<ScatterSeries>();
+            Assert.IsAssignableFrom<ScatterSeries>(new ObservableScatterSeries());
         }
 
         [Fact]
         public void ObservableBarSeriesIsARenderableSeries()
         {
-            new ObservableBarSeries().Should().BeAssignableTo<BarSeries>();
+            Assert.IsAssignableFrom<BarSeries>(new ObservableBarSeries());
         }
 
         [Fact]
@@ -50,9 +49,9 @@ namespace FastCharts.Core.Tests.DataBinding
             using var series = new ObservableLineSeries(source, nameof(SensorReading.Time), nameof(SensorReading.Temperature));
             model.AddSeries(series);
 
-            model.Series.Should().Contain(series);
-            model.YAxis.DataRange.Min.Should().BeLessThanOrEqualTo(5.0);
-            model.YAxis.DataRange.Max.Should().BeGreaterThanOrEqualTo(15.0);
+            Assert.Contains(series, model.Series);
+            Assert.True(model.YAxis.DataRange.Min <= 5.0);
+            Assert.True(model.YAxis.DataRange.Max >= 15.0);
         }
 
         [Fact]
@@ -68,8 +67,8 @@ namespace FastCharts.Core.Tests.DataBinding
             // Default RefreshThrottle is zero => synchronous refresh on collection change
             source.Add(new SensorReading { Time = DateTime.FromOADate(2), Temperature = 2.0 });
 
-            series.Data.Should().HaveCount(2);
-            series.GetRenderData(800).Should().HaveCount(2);
+            Assert.Equal(2, series.Data.Count);
+            Assert.Equal(2, series.GetRenderData(800).Count);
         }
 
         [Fact]
@@ -88,8 +87,8 @@ namespace FastCharts.Core.Tests.DataBinding
             // Mutating the late-added item must trigger a rebind
             lateItem.Temperature = 42.0;
 
-            series.Data.Should().HaveCount(2);
-            series.Data[1].Y.Should().Be(42.0);
+            Assert.Equal(2, series.Data.Count);
+            Assert.Equal(42.0, series.Data[1].Y);
         }
 
         [Fact]
@@ -106,8 +105,8 @@ namespace FastCharts.Core.Tests.DataBinding
 
             item.Temperature = 99.0; // Must not trigger anything anymore
 
-            updates.Should().Be(0);
-            series.Data.Should().BeEmpty();
+            Assert.Equal(0, updates);
+            Assert.Empty(series.Data);
         }
 
         [Fact]
@@ -128,10 +127,10 @@ namespace FastCharts.Core.Tests.DataBinding
             }
 
             // Wait past the throttle window for the coalesced refresh to land
-            SpinWait.SpinUntil(() => Volatile.Read(ref updates) > 0, TimeSpan.FromSeconds(2)).Should().BeTrue();
+            Assert.True(SpinWait.SpinUntil(() => Volatile.Read(ref updates) > 0, TimeSpan.FromSeconds(2)));
 
-            Volatile.Read(ref updates).Should().Be(1, "10 rapid adds within the throttle window must coalesce into one refresh");
-            series.Data.Should().HaveCount(10);
+            Assert.Equal(1, Volatile.Read(ref updates));
+            Assert.Equal(10, series.Data.Count);
         }
 
         [Fact]
@@ -148,10 +147,10 @@ namespace FastCharts.Core.Tests.DataBinding
             };
 
             source.Add(new SensorReading { Time = DateTime.FromOADate(2), Temperature = 2.0 });
-            series.Data.Should().HaveCount(1);
+            Assert.Single(series.Data);
 
             series.RefreshData();
-            series.Data.Should().HaveCount(2);
+            Assert.Equal(2, series.Data.Count);
         }
     }
 }

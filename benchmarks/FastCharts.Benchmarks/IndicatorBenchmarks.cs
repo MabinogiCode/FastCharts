@@ -11,7 +11,7 @@ namespace FastCharts.Benchmarks
 {
     /// <summary>
     /// Indicator computation cost over realistic daily/tick history sizes.
-    /// SMA/EMA are O(n) sliding-window; Bollinger recomputes each window (O(n·p)).
+    /// SMA, EMA and Bollinger Bands all use O(n) sliding windows.
     /// </summary>
     [MemoryDiagnoser]
     public class IndicatorBenchmarks

@@ -207,11 +207,10 @@ namespace FastCharts.Tests.Export
         }
 
         [Fact]
-        public void ExportPngNullStreamDoesNotThrow()
+        public void ExportPngNullStreamThrowsArgumentNullException()
         {
-            // Act & Assert - The current implementation returns early for null streams
-            var exception = Record.Exception(() => _renderer.ExportPng(_testChart, null!, 800, 600));
-            Assert.Null(exception);
+            // Act & Assert
+            Assert.Throws<ArgumentNullException>(() => _renderer.ExportPng(_testChart, null!, 800, 600));
         }
 
         [Fact]

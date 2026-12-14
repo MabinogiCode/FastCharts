@@ -1,7 +1,6 @@
 using FastCharts.Core.Interactivity;
 using FastCharts.Core.Primitives;
 
-using FluentAssertions;
 
 using Xunit;
 
@@ -16,10 +15,10 @@ public class ViewportTests
 
         vp.Pan(dxData: 2, dyData: -1);
 
-        vp.X.Min.Should().Be(2);
-        vp.X.Max.Should().Be(12);
-        vp.Y.Min.Should().Be(-1);
-        vp.Y.Max.Should().Be(4);
+        Assert.Equal(2, vp.X.Min);
+        Assert.Equal(12, vp.X.Max);
+        Assert.Equal(-1, vp.Y.Min);
+        Assert.Equal(4, vp.Y.Max);
     }
 
     [Fact]
@@ -30,10 +29,10 @@ public class ViewportTests
 
         vp.Zoom(scaleX: 2, scaleY: 2, pivotData: pivot);
 
-        vp.X.Min.Should().Be(2.5);
-        vp.X.Max.Should().Be(7.5);
-        vp.Y.Min.Should().Be(2.5);
-        vp.Y.Max.Should().Be(7.5);
+        Assert.Equal(2.5, vp.X.Min);
+        Assert.Equal(7.5, vp.X.Max);
+        Assert.Equal(2.5, vp.Y.Min);
+        Assert.Equal(7.5, vp.Y.Max);
     }
 
     [Fact]
@@ -44,9 +43,9 @@ public class ViewportTests
 
         vp.Zoom(scaleX: 0.5, scaleY: 0.5, pivotData: pivot);
 
-        vp.X.Min.Should().Be(-5);
-        vp.X.Max.Should().Be(15);
-        vp.Y.Min.Should().Be(-5);
-        vp.Y.Max.Should().Be(15);
+        Assert.Equal(-5, vp.X.Min);
+        Assert.Equal(15, vp.X.Max);
+        Assert.Equal(-5, vp.Y.Min);
+        Assert.Equal(15, vp.Y.Max);
     }
 }

@@ -1,6 +1,5 @@
 using FastCharts.Core.Series;
 
-using FluentAssertions;
 
 using Xunit;
 
@@ -18,10 +17,10 @@ public class OhlcAndErrorBarSeriesTests
         });
         var xr = s.GetXRange();
         var yr = s.GetYRange();
-        xr.Min.Should().BeLessThan(10);
-        xr.Max.Should().BeGreaterThan(20);
-        yr.Min.Should().Be(4);
-        yr.Max.Should().Be(11);
+        Assert.True(xr.Min < 10);
+        Assert.True(xr.Max > 20);
+        Assert.Equal(4, yr.Min);
+        Assert.Equal(11, yr.Max);
     }
 
     [Fact]
@@ -34,9 +33,9 @@ public class OhlcAndErrorBarSeriesTests
         });
         var xr = s.GetXRange();
         var yr = s.GetYRange();
-        xr.Min.Should().BeLessThan(0);
-        xr.Max.Should().BeGreaterThan(10);
-        yr.Min.Should().Be(10 - 1);
-        yr.Max.Should().Be(20 + 3);
+        Assert.True(xr.Min < 0);
+        Assert.True(xr.Max > 10);
+        Assert.Equal(10 - 1, yr.Min);
+        Assert.Equal(20 + 3, yr.Max);
     }
 }

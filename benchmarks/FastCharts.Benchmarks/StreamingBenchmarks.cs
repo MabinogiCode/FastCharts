@@ -16,7 +16,7 @@ namespace FastCharts.Benchmarks
         private PointD[] _batch = System.Array.Empty<PointD>();
         private double _x;
 
-        [Params(10_000)]
+        [Params(10_000, 100_000)]
         public int WindowSize { get; set; }
 
         [GlobalSetup]

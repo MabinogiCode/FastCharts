@@ -1,101 +1,227 @@
+using System;
 using FastCharts.Core.Series;
 using FastCharts.Rendering.Skia.Helpers;
-
 using SkiaSharp;
 
-namespace FastCharts.Rendering.Skia.Rendering.Layers
+namespace FastCharts.Rendering.Skia.Rendering.Layers;
+
+internal sealed class AreaBandLayer : ISeriesSubLayer
 {
-    internal sealed class AreaBandLayer : ISeriesSubLayer
+    public void Render(RenderContext ctx)
     {
-        public void Render(RenderContext ctx)
+        var seriesList = ctx.Model.Series;
+        for (var i = 0; i < seriesList.Count; i++)
         {
-            var model = ctx.Model;
-            var pr = ctx.PlotRect;
-            var palette = model.Theme.SeriesPalette;
-            // First pass: area series
-            foreach (var s in model.Series)
+            if (seriesList[i] is AreaSeries area)
             {
-                if (s is not AreaSeries area || area.IsEmpty || !area.IsVisible)
+                RenderArea(ctx, area);
+            }
+        }
+
+        for (var i = 0; i < seriesList.Count; i++)
+        {
+            if (seriesList[i] is BandSeries bs)
+            {
+                RenderBand(ctx, bs);
+            }
+        }
+    }
+
+    public static void RenderArea(RenderContext ctx, AreaSeries area)
+    {
+        if (area.IsEmpty || !area.IsVisible)
+        {
+            return;
+        }
+
+        var model = ctx.Model;
+        var pr = ctx.PlotRect;
+        var useSecondary = area.YAxisIndex == 1 && model.YAxisSecondary != null && ctx.SecondaryYRange.HasValue;
+        var yAxis = useSecondary ? model.YAxisSecondary! : model.YAxis;
+        var xr = ctx.XRange;
+        var yr = useSecondary ? ctx.SecondaryYRange!.Value : ctx.YRange;
+
+        lock (area.SyncRoot)
+        {
+            if (area.IsEmpty)
+            {
+                return;
+            }
+
+            var data = area.GetRenderData(Math.Max(1, (int)pr.Width), xr);
+            var baseY = PixelMapper.Y(area.Baseline, yAxis, yr, pr);
+            if (!PixelMapper.IsFinite(baseY))
+            {
+                baseY = pr.Bottom;
+            }
+
+            var chosen = SeriesColorResolver.ResolveSeriesColor(model, area, model.Theme.SeriesPalette);
+            var alpha = (byte)(RenderMath.Clamp01(area.FillOpacity) * chosen.A);
+            using var fill = new SKPaint { IsAntialias = true, Style = SKPaintStyle.Fill, Color = new SKColor(chosen.R, chosen.G, chosen.B, alpha) };
+            using var fillPath = new SKPath();
+            using var strokePath = area.StrokeThickness > 0 ? new SKPath() : null;
+
+            var started = false;
+            var segFirstX = 0f;
+            var segLastX = 0f;
+
+            for (var i = 0; i < data.Count; i++)
+            {
+                var p = data[i];
+                var px = PixelMapper.X(p.X, model.XAxis, xr, pr);
+                var py = PixelMapper.Y(p.Y, yAxis, yr, pr);
+                if (!PixelMapper.IsFinite(px) || !PixelMapper.IsFinite(py))
                 {
+                    if (started)
+                    {
+                        fillPath.LineTo(segLastX, baseY);
+                        fillPath.LineTo(segFirstX, baseY);
+                        fillPath.Close();
+                        started = false;
+                    }
+
                     continue;
                 }
-                // The series may be fed from another thread: read it under its lock
-                lock (area.SyncRoot)
+
+                if (!started)
                 {
-                    var chosen = SeriesColorResolver.ResolveSeriesColor(model, area, palette);
-                    using var path = new SKPath();
-                    bool started = false;
-                    var yAxis = (area.YAxisIndex == 1 && model.YAxisSecondary != null) ? model.YAxisSecondary : model.YAxis;
-                    foreach (var p in area.Data)
+                    fillPath.MoveTo(px, py);
+                    strokePath?.MoveTo(px, py);
+                    segFirstX = px;
+                    segLastX = px;
+                    started = true;
+                }
+                else
+                {
+                    fillPath.LineTo(px, py);
+                    strokePath?.LineTo(px, py);
+                    segLastX = px;
+                }
+            }
+
+            if (started)
+            {
+                fillPath.LineTo(segLastX, baseY);
+                fillPath.LineTo(segFirstX, baseY);
+                fillPath.Close();
+            }
+
+            if (fillPath.PointCount > 0)
+            {
+                ctx.Canvas.Save();
+                ctx.Canvas.ClipRect(pr);
+                ctx.Canvas.DrawPath(fillPath, fill);
+
+                if (strokePath != null && strokePath.PointCount > 0)
+                {
+                    using var stroke = new SKPaint
                     {
-                        float px = PixelMapper.X(p.X, model.XAxis, pr);
-                        float py = PixelMapper.Y(p.Y, yAxis, pr);
-                        if (!started)
+                        IsAntialias = true,
+                        Style = SKPaintStyle.Stroke,
+                        StrokeWidth = (float)area.StrokeThickness,
+                        Color = new SKColor(chosen.R, chosen.G, chosen.B, chosen.A)
+                    };
+                    ctx.Canvas.DrawPath(strokePath, stroke);
+                }
+
+                ctx.Canvas.Restore();
+            }
+        }
+    }
+
+    public static void RenderBand(RenderContext ctx, BandSeries bs)
+    {
+        if (bs.IsEmpty || !bs.IsVisible)
+        {
+            return;
+        }
+
+        var model = ctx.Model;
+        var pr = ctx.PlotRect;
+        var useSecondary = bs.YAxisIndex == 1 && model.YAxisSecondary != null && ctx.SecondaryYRange.HasValue;
+        var yAxis = useSecondary ? model.YAxisSecondary! : model.YAxis;
+        var xr = ctx.XRange;
+        var yr = useSecondary ? ctx.SecondaryYRange!.Value : ctx.YRange;
+
+        lock (bs.SyncRoot)
+        {
+            if (bs.IsEmpty)
+            {
+                return;
+            }
+
+            var col = SeriesColorResolver.ResolveSeriesColor(model, bs, model.Theme.SeriesPalette);
+            var alpha = (byte)(RenderMath.Clamp01(bs.FillOpacity) * col.A);
+            using var fillPaint = new SKPaint { IsAntialias = true, Style = SKPaintStyle.Fill, Color = new SKColor(col.R, col.G, col.B, alpha) };
+            using var bandPath = new SKPath();
+
+            var count = bs.Data.Count;
+            var segStart = 0;
+
+            while (segStart < count)
+            {
+                while (segStart < count && !IsFiniteBandPoint(bs.Data[segStart]))
+                {
+                    segStart++;
+                }
+
+                if (segStart >= count)
+                {
+                    break;
+                }
+
+                var segEnd = segStart;
+                while (segEnd < count && IsFiniteBandPoint(bs.Data[segEnd]))
+                {
+                    segEnd++;
+                }
+
+                var segLen = segEnd - segStart;
+                if (segLen >= 2)
+                {
+                    for (var i = segStart; i < segEnd; i++)
+                    {
+                        var p = bs.Data[i];
+                        var px = PixelMapper.X(p.X, model.XAxis, xr, pr);
+                        var pyHigh = PixelMapper.Y(p.YHigh, yAxis, yr, pr);
+                        if (i == segStart)
                         {
-                            path.MoveTo(px, py);
-                            started = true;
+                            bandPath.MoveTo(px, pyHigh);
                         }
                         else
                         {
-                            path.LineTo(px, py);
+                            bandPath.LineTo(px, pyHigh);
                         }
                     }
-                    if (started)
+
+                    for (var i = segEnd - 1; i >= segStart; i--)
                     {
-                        int lastIdx = area.Data.Count - 1;
-                        float lastX = lastIdx >= 0 ? PixelMapper.X(area.Data[lastIdx].X, model.XAxis, pr) : 0f;
-                        float baseY = PixelMapper.Y(area.Baseline, yAxis, pr);
-                        float firstX = PixelMapper.X(area.Data[0].X, model.XAxis, pr);
-                        path.LineTo(lastX, baseY);
-                        path.LineTo(firstX, baseY);
-                        path.Close();
-                        byte alpha = (byte)(RenderMath.Clamp01(area.FillOpacity) * chosen.A);
-                        using var fill = new SKPaint { IsAntialias = true, Style = SKPaintStyle.Fill, Color = new SKColor(chosen.R, chosen.G, chosen.B, alpha) };
-                        ctx.Canvas.Save();
-                        ctx.Canvas.ClipRect(pr);
-                        ctx.Canvas.DrawPath(path, fill);
-                        ctx.Canvas.Restore();
+                        var p = bs.Data[i];
+                        var px = PixelMapper.X(p.X, model.XAxis, xr, pr);
+                        var pyLow = PixelMapper.Y(p.YLow, yAxis, yr, pr);
+                        bandPath.LineTo(px, pyLow);
                     }
+
+                    bandPath.Close();
                 }
+
+                segStart = segEnd;
             }
-            // Band series
-            foreach (var s in model.Series)
+
+            if (bandPath.PointCount > 0)
             {
-                if (s is not BandSeries bs || bs.IsEmpty || !bs.IsVisible)
-                {
-                    continue;
-                }
-                // The series may be fed from another thread: read it under its lock
-                lock (bs.SyncRoot)
-                {
-                    var col = SeriesColorResolver.ResolveSeriesColor(model, bs, palette);
-                    byte alpha2 = (byte)(RenderMath.Clamp01(bs.FillOpacity) * col.A);
-                    using var fillPaint = new SKPaint { IsAntialias = true, Style = SKPaintStyle.Fill, Color = new SKColor(col.R, col.G, col.B, alpha2) };
-                    using var strokePaint = new SKPaint { IsAntialias = true, Style = SKPaintStyle.Stroke, StrokeWidth = (float)bs.StrokeThickness, Color = new SKColor(col.R, col.G, col.B, col.A) };
-                    using var pathHigh = new SKPath(); using var pathLow = new SKPath(); bool startedB = false;
-                    var yAxis = (bs.YAxisIndex == 1 && model.YAxisSecondary != null) ? model.YAxisSecondary : model.YAxis;
-                    for (int i = 0; i < bs.Data.Count; i++)
-                    {
-                        var p = bs.Data[i];
-                        float px = PixelMapper.X(p.X, model.XAxis, pr);
-                        float pyHigh = PixelMapper.Y(p.YHigh, yAxis, pr);
-                        if (!startedB) { pathHigh.MoveTo(px, pyHigh); startedB = true; }
-                        else { pathHigh.LineTo(px, pyHigh); }
-                    }
-                    for (int i = bs.Data.Count - 1; i >= 0; i--)
-                    {
-                        var p = bs.Data[i];
-                        float px = PixelMapper.X(p.X, model.XAxis, pr);
-                        float pyLow = PixelMapper.Y(p.YLow, yAxis, pr);
-                        pathHigh.LineTo(px, pyLow);
-                    }
-                    if (startedB)
-                    {
-                        pathHigh.Close();
-                        ctx.Canvas.Save(); ctx.Canvas.ClipRect(pr); ctx.Canvas.DrawPath(pathHigh, fillPaint); ctx.Canvas.Restore();
-                    }
-                }
+                ctx.Canvas.Save();
+                ctx.Canvas.ClipRect(pr);
+                ctx.Canvas.DrawPath(bandPath, fillPaint);
+                ctx.Canvas.Restore();
             }
         }
+    }
+
+    private static bool IsFiniteBandPoint(Core.Series.BandPoint p)
+    {
+        return !double.IsNaN(p.X) && !double.IsInfinity(p.X) &&
+               !double.IsNaN(p.YLow) && !double.IsInfinity(p.YLow) &&
+               !double.IsNaN(p.YHigh) && !double.IsInfinity(p.YHigh);
     }
 }

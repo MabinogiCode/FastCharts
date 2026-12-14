@@ -1,6 +1,5 @@
 using System;
 using FastCharts.Core.Formatting;
-using FluentAssertions;
 using Xunit;
 
 namespace FastCharts.Core.Tests;
@@ -21,7 +20,7 @@ public class AdaptiveDateTimeFormatterTests
         var result = formatter.Format(_testDateTime);
 
         // Assert
-        result.Should().Be(expected);
+        Assert.Equal(expected, result);
     }
 
     [Theory]
@@ -37,7 +36,7 @@ public class AdaptiveDateTimeFormatterTests
         var result = formatter.Format(_testDateTime);
 
         // Assert
-        result.Should().Be(expected);
+        Assert.Equal(expected, result);
     }
 
     [Theory]
@@ -53,7 +52,7 @@ public class AdaptiveDateTimeFormatterTests
         var result = formatter.Format(_testDateTime);
 
         // Assert
-        result.Should().Be(expected);
+        Assert.Equal(expected, result);
     }
 
     [Theory]
@@ -69,7 +68,7 @@ public class AdaptiveDateTimeFormatterTests
         var result = formatter.Format(_testDateTime);
 
         // Assert
-        result.Should().Be(expected);
+        Assert.Equal(expected, result);
     }
 
     [Theory]
@@ -85,7 +84,7 @@ public class AdaptiveDateTimeFormatterTests
         var result = formatter.Format(_testDateTime);
 
         // Assert
-        result.Should().Be(expected);
+        Assert.Equal(expected, result);
     }
 
     [Fact]
@@ -98,7 +97,7 @@ public class AdaptiveDateTimeFormatterTests
         var result = formatter.Format(_testDateTime);
 
         // Assert
-        result.Should().Be("14:27\nJul 15"); // Should use 1-day format
+        Assert.Equal("14:27\nJul 15", result); // Should use 1-day format
     }
 
     [Theory]
@@ -115,7 +114,7 @@ public class AdaptiveDateTimeFormatterTests
         var result = formatter.Format(dateTime);
 
         // Assert
-        result.Should().Be(expected);
+        Assert.Equal(expected, result);
     }
 
     [Fact]
@@ -126,7 +125,7 @@ public class AdaptiveDateTimeFormatterTests
 
         // Act & Assert - Should not throw
         var result = formatter.Format(DateTime.MinValue);
-        result.Should().NotBeNullOrEmpty();
+        Assert.False(string.IsNullOrEmpty(result));
     }
 
     [Fact]
@@ -137,7 +136,7 @@ public class AdaptiveDateTimeFormatterTests
 
         // Act & Assert - Should not throw
         var result = formatter.Format(DateTime.MaxValue);
-        result.Should().NotBeNullOrEmpty();
+        Assert.False(string.IsNullOrEmpty(result));
     }
 
     [Theory]
@@ -160,23 +159,23 @@ public class AdaptiveDateTimeFormatterTests
         // Assert - Check pattern rather than exact match for boundary cases
         if (expectedPattern.Contains(':') && expectedPattern.Contains('\n'))
         {
-            result.Should().MatchRegex(@"\d{2}:\d{2}\n\w{3} \d{1,2}");
+            Assert.Matches(@"\d{2}:\d{2}\n\w{3} \d{1,2}", result);
         }
         else if (expectedPattern.Contains(':'))
         {
-            result.Should().MatchRegex(@"\d{2}:\d{2}:\d{2}");
+            Assert.Matches(@"\d{2}:\d{2}:\d{2}", result);
         }
         else if (expectedPattern.Contains(' ') && expectedPattern.Length <= 6)
         {
-            result.Should().MatchRegex(@"\w{3} \d{1,2}");
+            Assert.Matches(@"\w{3} \d{1,2}", result);
         }
         else if (expectedPattern.Contains(' '))
         {
-            result.Should().MatchRegex(@"\w{3} \d{4}");
+            Assert.Matches(@"\w{3} \d{4}", result);
         }
         else
         {
-            result.Should().MatchRegex(@"\d{4}");
+            Assert.Matches(@"\d{4}", result);
         }
     }
 
@@ -190,7 +189,7 @@ public class AdaptiveDateTimeFormatterTests
 
         // Act & Assert - Should not throw
         var result = () => formatter.Format(_testDateTime);
-        result.Should().NotThrow();
+        Assert.Null(Record.Exception(result));
     }
 
     [Fact]
@@ -203,6 +202,6 @@ public class AdaptiveDateTimeFormatterTests
         formatter.VisibleSpanDaysHint = 42.5;
 
         // Assert
-        formatter.VisibleSpanDaysHint.Should().Be(42.5);
+        Assert.Equal(42.5, formatter.VisibleSpanDaysHint);
     }
 }

@@ -1,7 +1,6 @@
 using FastCharts.Core.Abstractions;
 using FastCharts.Core.Primitives;
 using FastCharts.Core.Series;
-using FluentAssertions;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -22,11 +21,11 @@ namespace FastCharts.Core.Tests.Series
             var series = new StreamingLineSeries(maxPointCount: 1000, rollingWindow: TimeSpan.FromMinutes(30));
 
             // Assert
-            series.MaxPointCount.Should().Be(1000);
-            series.RollingWindowDuration.Should().Be(TimeSpan.FromMinutes(30));
-            series.PointCount.Should().Be(0);
-            series.IsEmpty.Should().BeTrue();
-            series.EnableAutoResampling.Should().BeTrue();
+            Assert.Equal(1000, series.MaxPointCount);
+            Assert.Equal(TimeSpan.FromMinutes(30), series.RollingWindowDuration);
+            Assert.Equal(0, series.PointCount);
+            Assert.True(series.IsEmpty);
+            Assert.True(series.EnableAutoResampling);
         }
 
         [Fact]
@@ -44,9 +43,9 @@ namespace FastCharts.Core.Tests.Series
             var series = new StreamingLineSeries(initialData, maxPointCount: 1000);
 
             // Assert
-            series.PointCount.Should().Be(3);
-            series.Data.Should().BeEquivalentTo(initialData);
-            series.IsEmpty.Should().BeFalse();
+            Assert.Equal(3, series.PointCount);
+            Assert.Equal(initialData, series.Data);
+            Assert.False(series.IsEmpty);
         }
 
         [Fact]
@@ -63,9 +62,9 @@ namespace FastCharts.Core.Tests.Series
             series.AppendPoint(newPoint);
 
             // Assert
-            series.PointCount.Should().Be(1);
-            series.Data.Should().Contain(newPoint);
-            pointsAddedEventFired.Should().BeTrue();
+            Assert.Equal(1, series.PointCount);
+            Assert.Contains(newPoint, series.Data);
+            Assert.True(pointsAddedEventFired);
         }
 
         [Fact]
@@ -87,11 +86,11 @@ namespace FastCharts.Core.Tests.Series
             series.AppendPoints(newPoints);
 
             // Assert
-            series.PointCount.Should().Be(3);
-            series.Data.Should().BeEquivalentTo(newPoints);
-            lastEvent.Should().NotBeNull();
-            lastEvent!.PointsAdded.Should().Be(3);
-            lastEvent.PointCount.Should().Be(3);
+            Assert.Equal(3, series.PointCount);
+            Assert.Equal(newPoints, series.Data);
+            Assert.NotNull(lastEvent);
+            Assert.Equal(3, lastEvent!.PointsAdded);
+            Assert.Equal(3, lastEvent.PointCount);
         }
 
         [Fact]
@@ -109,15 +108,17 @@ namespace FastCharts.Core.Tests.Series
             }
 
             // Assert - Should keep only the last 3 points
-            series.PointCount.Should().Be(3);
-            series.Data.Should().BeEquivalentTo(new[]
-            {
-                new PointD(2, 20),
-                new PointD(3, 30),
-                new PointD(4, 40)
-            });
-            lastRemovedEvent.Should().NotBeNull();
-            lastRemovedEvent!.PointsRemoved.Should().BeGreaterThan(0);
+            Assert.Equal(3, series.PointCount);
+            Assert.Equal(
+                new[]
+                {
+                    new PointD(2, 20),
+                    new PointD(3, 30),
+                    new PointD(4, 40)
+                },
+                series.Data);
+            Assert.NotNull(lastRemovedEvent);
+            Assert.True(lastRemovedEvent!.PointsRemoved > 0);
         }
 
         [Fact]
@@ -135,9 +136,9 @@ namespace FastCharts.Core.Tests.Series
             series.AppendPoint(new PointD(baseTime.ToOADate(), 30)); // Current - should stay
 
             // Assert
-            series.PointCount.Should().Be(2); // Old point should be trimmed
-            lastRemovedEvent.Should().NotBeNull();
-            lastRemovedEvent!.PointsRemoved.Should().Be(1);
+            Assert.Equal(2, series.PointCount); // Old point should be trimmed
+            Assert.NotNull(lastRemovedEvent);
+            Assert.Equal(1, lastRemovedEvent!.PointsRemoved);
         }
 
         [Fact]
@@ -151,13 +152,13 @@ namespace FastCharts.Core.Tests.Series
             series.AppendRealTimePoint(42.5, testTime);
 
             // Assert
-            series.PointCount.Should().Be(1);
+            Assert.Equal(1, series.PointCount);
             var addedPoint = series.Data[0];
-            addedPoint.Y.Should().Be(42.5);
+            Assert.Equal(42.5, addedPoint.Y);
 
             // Check time is approximately correct (within 1 second tolerance)
             var pointTime = DateTime.FromOADate(addedPoint.X);
-            Math.Abs((pointTime - testTime).TotalSeconds).Should().BeLessThan(1.0);
+            Assert.True(Math.Abs((pointTime - testTime).TotalSeconds) < 1.0);
         }
 
         [Fact]
@@ -177,8 +178,8 @@ namespace FastCharts.Core.Tests.Series
             series.AppendRealTimePoints(testData);
 
             // Assert
-            series.PointCount.Should().Be(3);
-            series.Data.Select(p => p.Y).Should().BeEquivalentTo(new[] { 10.0, 20.0, 30.0 });
+            Assert.Equal(3, series.PointCount);
+            Assert.Equal(new[] { 10.0, 20.0, 30.0 }, series.Data.Select(p => p.Y).ToArray());
         }
 
         [Fact]
@@ -200,15 +201,17 @@ namespace FastCharts.Core.Tests.Series
             series.TrimToWindow();
 
             // Assert
-            series.PointCount.Should().Be(5);
-            series.Data.Should().BeEquivalentTo(new[]
-            {
-                new PointD(5, 5),
-                new PointD(6, 6),
-                new PointD(7, 7),
-                new PointD(8, 8),
-                new PointD(9, 9)
-            });
+            Assert.Equal(5, series.PointCount);
+            Assert.Equal(
+                new[]
+                {
+                    new PointD(5, 5),
+                    new PointD(6, 6),
+                    new PointD(7, 7),
+                    new PointD(8, 8),
+                    new PointD(9, 9)
+                },
+                series.Data);
         }
 
         [Fact]
@@ -226,10 +229,10 @@ namespace FastCharts.Core.Tests.Series
             var renderData = series.GetRenderData(800); // 800px viewport
 
             // Assert
-            renderData.Count.Should().BeLessThan(5000); // Should be resampled
-            renderData.Count.Should().BeGreaterThan(100); // Should have reasonable detail
-            renderData[0].Should().Be(largeDataset[0]); // Should preserve endpoints
-            renderData[renderData.Count - 1].Should().Be(largeDataset[largeDataset.Length - 1]);
+            Assert.True(renderData.Count < 5000); // Should be resampled
+            Assert.True(renderData.Count > 100); // Should have reasonable detail
+            Assert.Equal(largeDataset[0], renderData[0]); // Should preserve endpoints
+            Assert.Equal(largeDataset[largeDataset.Length - 1], renderData[renderData.Count - 1]);
         }
 
         [Fact]
@@ -247,8 +250,8 @@ namespace FastCharts.Core.Tests.Series
             var age = series.OldestPointAge;
 
             // Assert
-            age.Should().NotBeNull();
-            age!.Value.Should().BeCloseTo(TimeSpan.FromMinutes(10), TimeSpan.FromSeconds(5));
+            Assert.NotNull(age);
+            Assert.True(Math.Abs((age!.Value - TimeSpan.FromMinutes(10)).TotalSeconds) <= 5.0);
         }
 
         [Fact]
@@ -261,7 +264,7 @@ namespace FastCharts.Core.Tests.Series
             var age = series.OldestPointAge;
 
             // Assert
-            age.Should().BeNull();
+            Assert.Null(age);
         }
 
         [Fact]
@@ -271,12 +274,12 @@ namespace FastCharts.Core.Tests.Series
             var series = StreamingLineSeries.CreateRealTime(maxPoints: 5000, rollingWindow: TimeSpan.FromMinutes(45), title: "Test Streaming");
 
             // Assert
-            series.MaxPointCount.Should().Be(5000);
-            series.RollingWindowDuration.Should().Be(TimeSpan.FromMinutes(45));
-            series.Title.Should().Be("Test Streaming");
-            series.EnableAutoResampling.Should().BeTrue();
-            series.AutoResampleThreshold.Should().Be(2000);
-            series.StrokeThickness.Should().Be(1.5);
+            Assert.Equal(5000, series.MaxPointCount);
+            Assert.Equal(TimeSpan.FromMinutes(45), series.RollingWindowDuration);
+            Assert.Equal("Test Streaming", series.Title);
+            Assert.True(series.EnableAutoResampling);
+            Assert.Equal(2000, series.AutoResampleThreshold);
+            Assert.Equal(1.5, series.StrokeThickness);
         }
 
         [Fact]
@@ -298,19 +301,19 @@ namespace FastCharts.Core.Tests.Series
             var elapsed = DateTime.UtcNow - startTime;
 
             // Assert - Performance characteristics
-            series.PointCount.Should().BeLessThanOrEqualTo(5000); // Respects max count
-            series.PointCount.Should().BeGreaterThan(1000); // Should have significant data
-            totalPointsAdded.Should().Be(10000); // All points were processed
-            elapsed.Should().BeLessThan(TimeSpan.FromSeconds(5)); // Should be fast
+            Assert.True(series.PointCount <= 5000); // Respects max count
+            Assert.True(series.PointCount > 1000); // Should have significant data
+            Assert.Equal(10000, totalPointsAdded); // All points were processed
+            Assert.True(elapsed < TimeSpan.FromSeconds(5)); // Should be fast
 
             // Verify data integrity
-            series.Data.Should().NotBeEmpty();
+            Assert.NotEmpty(series.Data);
             var lastPoint = series.Data[series.Data.Count - 1];
 
             // Check time is approximately current (within 1 minute tolerance)
             var expectedTime = DateTime.UtcNow.ToOADate();
             var timeDifferenceInDays = Math.Abs(lastPoint.X - expectedTime);
-            timeDifferenceInDays.Should().BeLessThan(TimeSpan.FromMinutes(1).TotalDays);
+            Assert.True(timeDifferenceInDays < TimeSpan.FromMinutes(1).TotalDays);
         }
 
         [Fact]
@@ -331,12 +334,12 @@ namespace FastCharts.Core.Tests.Series
             series.AppendPoint(new PointD(4, 40)); // Add + Remove events (exceeds limit)
 
             // Assert
-            addEvents.Count.Should().Be(4); // All additions recorded
-            removeEvents.Count.Should().BeGreaterThanOrEqualTo(1); // At least one removal
+            Assert.Equal(4, addEvents.Count); // All additions recorded
+            Assert.True(removeEvents.Count >= 1); // At least one removal
 
             var lastAddEvent = addEvents[addEvents.Count - 1];
-            lastAddEvent.PointsAdded.Should().Be(1);
-            lastAddEvent.PointCount.Should().Be(3); // Final count after trimming
+            Assert.Equal(1, lastAddEvent.PointsAdded);
+            Assert.Equal(3, lastAddEvent.PointCount); // Final count after trimming
         }
 
         [Fact]
@@ -350,7 +353,7 @@ namespace FastCharts.Core.Tests.Series
             {
                 series.AppendPoint(new PointD(i, i));
             }
-            series.PointCount.Should().Be(3); // Should be limited
+            Assert.Equal(3, series.PointCount); // Should be limited
 
             // Act - Disable limit
             series.MaxPointCount = null;
@@ -360,7 +363,7 @@ namespace FastCharts.Core.Tests.Series
             }
 
             // Assert - Should now allow unlimited points
-            series.PointCount.Should().Be(8); // 3 original + 5 new
+            Assert.Equal(8, series.PointCount); // 3 original + 5 new
         }
 
         [Fact]
@@ -383,10 +386,10 @@ namespace FastCharts.Core.Tests.Series
             var xRange = series.GetXRange();
             var yRange = series.GetYRange();
 
-            xRange.Min.Should().Be(1);
-            xRange.Max.Should().Be(4);
-            yRange.Min.Should().Be(5);
-            yRange.Max.Should().Be(20);
+            Assert.Equal(1, xRange.Min);
+            Assert.Equal(4, xRange.Max);
+            Assert.Equal(5, yRange.Min);
+            Assert.Equal(20, yRange.Max);
         }
     }
 }

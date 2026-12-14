@@ -18,6 +18,8 @@ internal sealed class LineGeometryCacheEntry : IDisposable
 
     public int DataVersion { get; set; } = -1;
 
+    public int DataCount { get; set; } = -1;
+
     public double XMin { get; set; }
 
     public double XMax { get; set; }
@@ -37,6 +39,10 @@ internal sealed class LineGeometryCacheEntry : IDisposable
     public object? XAxis { get; set; }
 
     public object? YAxis { get; set; }
+
+    public bool XInverted { get; set; }
+
+    public bool YInverted { get; set; }
 
     public bool Seen { get; set; }
 
