@@ -13,8 +13,9 @@ jobs:
 
     permissions:
       contents: write # create the GitHub pre-release
+      id-token: write # OIDC token for NuGet.org Trusted Publishing
     
-    environment: nuget-prerelease
+    environment: nuget-prerelease # Must match the Environment field in the NuGet.org Trusted Publishing policy
     
     steps:
       - name: Checkout
@@ -66,12 +67,27 @@ jobs:
             echo "ERROR: ./nupkg directory not found!"
           }
 
+      - name: Verify NuGet Trusted Publishing configuration
+        env:
+          NUGET_USER: ${{ vars.NUGET_USER }}
+        run: |
+          if (-not $env:NUGET_USER) {
+            echo "ERROR: Repository variable NUGET_USER is not configured (Settings -> Secrets and variables -> Actions -> Variables)."
+            exit 1
+          }
+
+      - name: NuGet login (Trusted Publishing / OIDC)
+        id: nuget-login
+        uses: NuGet/login@v1
+        with:
+          user: ${{ vars.NUGET_USER }}
+
       - name: Publish to NuGet.org (Prerelease)
         env:
-          NUGET_API_KEY: ${{ secrets.NUGET_API_KEY }}
+          NUGET_API_KEY: ${{ steps.nuget-login.outputs.NUGET_API_KEY }}
         run: |
           if (-not $env:NUGET_API_KEY) {
-            echo "ERROR: NUGET_API_KEY secret not configured"
+            echo "ERROR: NuGet/login did not return a temporary API key. Verify the NuGet.org Trusted Publishing policy."
             exit 1
           }
           
