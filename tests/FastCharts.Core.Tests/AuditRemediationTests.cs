@@ -1,6 +1,8 @@
 using System;
+using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
+using System.Diagnostics;
 using System.IO;
 using System.Linq;
 using System.Threading;
@@ -156,24 +158,38 @@ public class AuditRemediationTests
         var previous = SynchronizationContext.Current;
         SynchronizationContext.SetSynchronizationContext(null);
         var refreshes = 0;
-        var collection = new ObservableCollection<Point2D>();
+        var errors = new ConcurrentQueue<Exception>();
+        var item = new ObservableSensorReading
+        {
+            Time = new DateTime(2025, 1, 1, 0, 0, 0, DateTimeKind.Utc),
+            Temperature = 0.0
+        };
+        var collection = new ObservableCollection<ObservableSensorReading> { item };
         try
         {
             using var binder = new SeriesDataBinder(_ => Interlocked.Increment(ref refreshes), () => 0)
             {
-                RefreshThrottle = TimeSpan.FromMilliseconds(35),
-                XPath = nameof(Point2D.X),
-                YPath = nameof(Point2D.Y),
+                XPath = nameof(ObservableSensorReading.Time),
+                YPath = nameof(ObservableSensorReading.Temperature),
                 ItemsSource = collection
             };
+            binder.BindingError += (_, ex) => errors.Enqueue(ex);
 
-            for (var i = 0; i < 18; i++)
+            // Reset counter after the initial synchronous bind, then enable a 40ms throttle
+            Interlocked.Exchange(ref refreshes, 0);
+            binder.RefreshThrottle = TimeSpan.FromMilliseconds(40);
+
+            // Emit continuous PropertyChanged events faster than the throttle interval (10ms < 40ms)
+            // without structurally mutating the collection concurrently with background enumeration.
+            var sw = Stopwatch.StartNew();
+            var step = 0;
+            while (Volatile.Read(ref refreshes) < 2 && sw.Elapsed < TimeSpan.FromSeconds(3))
             {
-                collection.Add(new Point2D { X = i, Y = i });
+                item.Temperature = ++step;
                 Thread.Sleep(10);
             }
 
-            // Under true throttling, at least 2 refreshes should already have fired before the stream stops
+            Assert.Empty(errors);
             var midCount = Volatile.Read(ref refreshes);
             Assert.True(midCount >= 2, $"Expected throttle to fire during continuous stream, got {midCount}");
         }
